@@ -42,8 +42,24 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.path == "/health":
+        path = self.path.split("?")[0]
+        if path == "/health":
             return self._send(200, {"ok": True})
+        if path == "/memory" and hasattr(SYSTEM, "inspect"):          # read-only view for the demo console
+            return self._send(200, SYSTEM.inspect())
+        if path in ("/demo", "/demo/"):                               # the demo console: one static page
+            try:
+                with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "web", "demo.html"), "rb") as f:
+                    body = f.read()
+            except OSError:
+                return self._send(404, {"error": "not found"})
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+            return
         self._send(404, {"error": "not found"})
 
     def do_POST(self):

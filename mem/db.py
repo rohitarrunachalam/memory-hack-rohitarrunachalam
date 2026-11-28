@@ -234,6 +234,13 @@ class Store:
         with self._lock:
             self._db.execute("DELETE FROM fingerprints WHERE h=?", (h,))
 
+    def table_count(self, table: str) -> int:
+        """Row count of one of our own tables (whitelisted)."""
+        if table not in ("notes", "cards", "state", "tombstones", "fingerprints"):
+            raise ValueError("unknown table")
+        with self._lock:
+            return self._db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+
     def count(self) -> int:
         with self._lock:
             return self._db.execute("SELECT COUNT(*) FROM notes").fetchone()[0]

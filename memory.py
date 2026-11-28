@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from mem.agent import SAFE_REPLY, run_job
 from mem.answer import ABSTAIN, answer_question
-from mem.cards import CardStore
+from mem.cards import CardStore, active_rules, card_line, current, open_line, open_loops, upcoming
 from mem.db import Store
 from mem.extract import Extractor
 from mem.forget import ForgetGuard, forget_request, user_text
@@ -20,7 +20,7 @@ from mem.log import log
 from mem.notes import render_text
 from mem.retrieval import Retriever
 from mem.vectors import VectorIndex
-from mem.structured import StateStore
+from mem.structured import StateStore, state_line
 from mem.timeguard import DEADLINES, Deadline, RunClock
 
 
@@ -80,6 +80,35 @@ class MemorySystem:
                         self.guard.forget(message, words, self.llm, dl, budget)
         except Exception as e:
             log("message_error", id=mid, err=type(e).__name__)
+
+    def inspect(self) -> dict:
+        """Read-only view of what is remembered, for the demo console (GET /memory). Everything passes through the
+        forget redaction; raw notes, forgotten terms and fingerprints are never shown (only their counts)."""
+        try:
+            now, red = self.store.now(), self.guard.redact
+            allc = self.cards.all()
+            ups = upcoming(allc, now)
+            cards = []
+            for c in allc[-300:]:
+                cur = current(c["versions"], now)
+                cards.append({"cid": c["cid"], "type": c["type"], "subject": red(c["subject"], cur["said_at"]),
+                              "key": red(c["key"], cur["said_at"]), "value": red(cur["value"], cur["said_at"]),
+                              "status": cur["status"], "said_by": cur["said_by"], "attribution": cur["attribution"],
+                              "imp": cur["imp"], "start": cur["start"], "versions": len(c["versions"]),
+                              "sources": sorted({v["source"] for v in c["versions"]})[-3:]})
+            return {
+                "now": now,
+                "counts": {t: self.store.table_count(t) for t in ("notes", "cards", "state", "tombstones", "fingerprints")},
+                "open_loops": [red(open_line(c, now), None) for c in open_loops(allc, now, exclude={c["cid"] for c in ups})],
+                "upcoming": [card_line(c, now, quote=False, history=True, redact=red) for c in ups],
+                "rules": [card_line(c, now, quote=False, history=False, redact=red) for c in active_rules(allc, now)],
+                "state": [state_line(r, red, now) for r in self.state.all()][:60],
+                "cards": cards,
+            }
+        except Exception as e:
+            log("inspect_error", err=type(e).__name__)
+            return {"error": type(e).__name__, "now": "", "counts": {}, "open_loops": [], "upcoming": [],
+                    "rules": [], "state": [], "cards": []}
 
     def answer(self, question: str) -> dict:
         try:

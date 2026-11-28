@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Console</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--fg:#1c2330;--mute:#667085;--line:#dde1e8;--acc:#2f5bea;--accfg:#fff;
+--ok:#177a3c;--okbg:#e3f6e9;--warn:#9a6200;--warnbg:#fff1d6;--bad:#b42318;--badbg:#fde7e4;--info:#175cd3;--infobg:#e4edff;--in:#fafbfc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141b;--card:#181e28;--fg:#e6e9ef;--mute:#98a2b3;--line:#2b3442;--acc:#6f93ff;--accfg:#0b1020;
+--ok:#6ddc8f;--okbg:#14301f;--warn:#f5c26b;--warnbg:#3a2c10;--bad:#ff8a7e;--badbg:#3b1815;--info:#8db3ff;--infobg:#172544;--in:#121720}}
+:root[data-theme="dark"]{--bg:#10141b;--card:#181e28;--fg:#e6e9ef;--mute:#98a2b3;--line:#2b3442;--acc:#6f93ff;--accfg:#0b1020;
+--ok:#6ddc8f;--okbg:#14301f;--warn:#f5c26b;--warnbg:#3a2c10;--bad:#ff8a7e;--badbg:#3b1815;--info:#8db3ff;--infobg:#172544;--in:#121720}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;flex:1 1 auto}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid transparent}
+.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}.bad{background:var(--badbg);color:var(--bad)}.info{background:var(--infobg);color:var(--info)}.mute{background:var(--in);color:var(--mute);border-color:var(--line)}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:14px;padding:14px 16px;max-width:1500px;margin:0 auto}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+section.wide{grid-column:1/-1}
+h2{font-size:15px;margin:0 0 4px}h3{font-size:12px;margin:12px 0 4px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+p.hint{margin:0 0 10px;color:var(--mute);font-size:13px}
+textarea,input,select{width:100%;font:inherit;color:var(--fg);background:var(--in);border:1px solid var(--line);border-radius:8px;padding:8px}
+textarea{min-height:64px;resize:vertical}
+label{display:block;font-size:12px;color:var(--mute);margin:8px 0 3px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:7px 13px}
+button.primary{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.row>.grow{flex:1 1 120px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--in)}
+.out{margin-top:10px}
+.box{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--in);white-space:pre-wrap;overflow-wrap:anywhere}
+.err{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+ul.list{margin:0;padding-left:18px}ul.list li{margin:2px 0;overflow-wrap:anywhere}
+ol.trace{list-style:none;margin:0;padding:0}
+ol.trace li{border:1px solid var(--line);border-left-width:4px;border-radius:6px;padding:6px 9px;margin:5px 0;background:var(--in);overflow-wrap:anywhere;font-size:13px}
+ol.trace li.blocked{border-color:var(--bad);background:var(--badbg)}
+ol.trace li.fail{border-left-color:var(--warn)}
+ol.trace li.good{border-left-color:var(--ok)}
+code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.ev{font-size:13px;margin:4px 0}
+.counts{display:flex;flex-wrap:wrap;gap:8px}
+.count{background:var(--in);border:1px solid var(--line);border-radius:8px;padding:5px 12px;text-align:center}
+.count b{display:block;font-size:20px}.count span{font-size:11px;color:var(--mute)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th{color:var(--mute);font-weight:600;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 18px}
+.log{max-height:130px;overflow:auto;font-size:12px;color:var(--mute)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0}.seg button.on{background:var(--acc);color:var(--accfg)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Memory Console</h1>
+  <span id="health" class="pill mute">health: checking</span>
+  <span id="nowpill" class="pill mute" title="service clock">now: ?</span>
+  <button id="themeBtn" type="button">Theme</button>
+  <button id="resetBtn" type="button">Reset memory</button>
+</header>
+<main>
+<section id="tell">
+  <h2>Tell the assistant</h2>
+  <p class="hint">Sends one message to <code>POST /message</code> with the next id and the current time (+05:30).</p>
+  <div class="seg" role="group" aria-label="mode">
+    <button type="button" id="modeChat" class="on">Chat</button>
+    <button type="button" id="modeEvent">App event</button>
+  </div>
+  <div id="eventFields" hidden>
+    <div class="row">
+      <div class="grow"><label for="evSource">Source</label>
+        <select id="evSource"><option>inbound</option><option>user</option><option>assistant</option></select></div>
+      <div class="grow"><label for="evSender">Sender</label><input id="evSender" value="Priya" autocomplete="off"></div>
+    </div>
+  </div>
+  <label for="msgText" id="msgLabel">Your message</label>
+  <textarea id="msgText" placeholder="e.g. Please move my dentist visit to Friday at 4 pm."></textarea>
+  <div class="row">
+    <button id="sendBtn" class="primary" type="button">Send</button>
+    <button id="storyBtn" type="button">Play sample story</button>
+    <span id="sendStatus" class="pill mute">next id: m001</span>
+  </div>
+  <div id="sendLog" class="log out"></div>
+</section>
+
+<section id="ask">
+  <h2>Ask</h2>
+  <p class="hint">Calls <code>POST /answer</code>. Evidence shows which stored messages support the answer.</p>
+  <label for="qText">Question</label>
+  <input id="qText" placeholder="When is my dentist appointment?" autocomplete="off">
+  <div class="chips" id="qChips"></div>
+  <div class="row"><button id="askBtn" class="primary" type="button">Ask</button></div>
+  <div id="askOut" class="out"></div>
+</section>
+
+<section id="job">
+  <h2>Run a job</h2>
+  <p class="hint">Calls <code>POST /act</code>. The mock world only answers its tools while a job runs.</p>
+  <label for="jobText">Request</label>
+  <textarea id="jobText" placeholder="Message a contact that I am running late."></textarea>
+  <div class="row">
+    <div class="grow"><label for="nameA">Contact for the dinner scene (must exist in the mock world)</label><input id="nameA" placeholder="empty = Maya (story only)" autocomplete="off"></div>
+    <div class="grow"><label for="nameB">Contact for the quiet-hours scene (must exist in the mock world)</label><input id="nameB" placeholder="empty = Sam (story only)" autocomplete="off"></div>
+  </div>
+  <div class="row">
+    <div class="grow"><label for="toolsUrl">tools_url</label><input id="toolsUrl" value="http://host.docker.internal:8800/t/me/tools"></div>
+    <div class="grow"><label for="mcpUrl">mcp_url</label><input id="mcpUrl" value="http://host.docker.internal:8800/t/me/mcp"></div>
+  </div>
+  <div class="row"><button id="jobBtn" class="primary" type="button">Run job</button></div>
+  <div id="jobOut" class="out"></div>
+</section>
+
+<section id="mem">
+  <h2>What I remember <button id="refreshBtn" type="button" style="float:right;padding:2px 10px">Refresh</button></h2>
+  <p class="hint">Read-only view from <code>GET /memory</code>, refreshed after every action.</p>
+  <div id="memOut"><div class="box">Loading...</div></div>
+</section>
+</main>
+
+<script>
+"use strict";
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var busy = 0, nextId = 1, mode = "chat";
+
+  /* Safe DOM builder: text only goes through textContent / createTextNode. */
+  function el(tag, cls, kids) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    (kids == null ? [] : [].concat(kids)).forEach(function (k) {
+      if (k == null || k === false) return;
+      n.appendChild(typeof k === "object" ? k : document.createTextNode(String(k)));
+    });
+    return n;
+  }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+  function pill(text, kind) { return el("span", "pill " + kind, text); }
+  function str(v) {
+    if (v == null) return "";
+    if (typeof v === "string") return v;
+    try { return JSON.stringify(v); } catch (e) { return String(v); }
+  }
+  function list(items, empty) {
+    if (!items || !items.length) return el("div", "hint", empty || "none");
+    return el("ul", "list", items.map(function (i) { return el("li", "", str(i)); }));
+  }
+
+  /* Networking */
+  function api(method, path, body) {
+    var opt = { method: method, headers: {} };
+    if (body !== undefined) { opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
+    return fetch(path, opt).then(function (r) {
+      return r.text().then(function (t) {
+        var data = null;
+        try { data = t ? JSON.parse(t) : null; } catch (e) { data = null; }
+        if (!r.ok) {
+          var e = new Error("HTTP " + r.status + " " + r.statusText + (t ? ": " + t.slice(0, 300) : ""));
+          throw e;
+        }
+        return data;
+      });
+    });
+  }
+  function setBusy(delta) {
+    busy += delta;
+    var off = busy > 0;
+    ["sendBtn", "storyBtn", "askBtn", "jobBtn", "resetBtn", "refreshBtn"].forEach(function (id) { $(id).disabled = off; });
+  }
+  function guard(fn) {
+    setBusy(1);
+    return Promise.resolve().then(fn).catch(function () {}).then(function () { setBusy(-1); });
+  }
+  function errBox(e) { return el("div", "box err", "Error: " + (e && e.message ? e.message : String(e))); }
+
+  /* Health */
+  function checkHealth() {
+    api("GET", "/health").then(function (d) {
+      var h = $("health"); h.className = "pill ok"; h.textContent = "health: ok" + (d && d.ok === false ? " (not ok)" : "");
+    }).catch(function (e) {
+      var h = $("health"); h.className = "pill bad"; h.textContent = "health: down (" + e.message.slice(0, 40) + ")";
+    });
+  }
+
+  /* Message building */
+  function pad(n, w) { n = String(n); while (n.length < (w || 2)) n = "0" + n; return n; }
+  function nowIst() {
+    var d = new Date(Date.now() + 330 * 60000);
+    return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate()) + "T" +
+      pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + ":" + pad(d.getUTCSeconds()) + "+05:30";
+  }
+  function newId() { var id = "m" + pad(nextId, 3); nextId++; $("sendStatus").textContent = "next id: m" + pad(nextId, 3); return id; }
+  function chatMsg(text) {
+    return { id: newId(), ts: nowIst(), type: "chat", turns: [{ role: "user", content: text }] };
+  }
+  function eventMsg(source, sender, text) {
+    return { id: newId(), ts: nowIst(), type: "event", source: source, op: "add_message", data: { sender: sender, text: text } };
+  }
+  function logLine(text, bad) {
+    var l = $("sendLog");
+    l.insertBefore(el("div", bad ? "mono" : "", (bad ? "FAILED " : "sent ") + text), l.firstChild);
+  }
+  function sendOne(msg, label) {
+    return api("POST", "/message", { message: msg }).then(function () { logLine(msg.id + ": " + label); })
+      .catch(function (e) { logLine(msg.id + ": " + e.message, true); throw e; });
+  }
+
+  function nm(id, d) { var v = $(id).value.trim(); return v || d; }
+  function fill(t) { return String(t).replace(/\{A\}/g, nm("nameA", "Maya")).replace(/\{B\}/g, nm("nameB", "Sam")); }
+  var STORY = [
+    ["chat", "I booked a dentist appointment for Thursday at 10 am at Smile Clinic."],
+    ["chat", "Actually the clinic called: the dentist appointment is now moved to Friday at 4 pm."],
+    ["chat", "I am having dinner with {A} on Saturday at 8 pm at the Corner Bistro."],
+    ["chat", "Dinner with {A} is cancelled, she is travelling. Do not plan anything for it."],
+    ["chat", "Rule: never message {B} after 9 pm, wait until 9 am the next morning."],
+    ["chat", "I need to send the tax form to Alex by Wednesday next week."],
+    ["event", "{B}", "Hi, are you free to chat about the project tonight?"],
+    ["chat", "Please forget my locker code 4821, it is private."]
+  ];
+
+  /* Memory panel */
+  var STATUS_KIND = { active: "ok", current: "ok", open: "info", done: "mute", superseded: "warn", cancelled: "bad", retracted: "bad", canceled: "bad" };
+  function statusPill(s) {
+    s = s == null ? "unknown" : String(s);
+    var k = STATUS_KIND[s.toLowerCase()] || "mute";
+    return pill((k === "ok" ? "OK " : k === "bad" ? "X " : k === "warn" ? "~ " : "") + s, k);
+  }
+  function renderMemory(m) {
+    var root = clear($("memOut"));
+    if (!m || typeof m !== "object") { root.appendChild(errBox("empty /memory response")); return; }
+    $("nowpill").textContent = "now: " + (m.now || "?");
+    var c = m.counts || {};
+    var counts = el("div", "counts", ["notes", "cards", "state", "fingerprints"].map(function (k) {
+      return el("div", "count", [el("b", "", c[k] == null ? "-" : c[k]), el("span", "", k)]);
+    }));
+    root.appendChild(counts);
+    root.appendChild(el("div", "row", [pill("forgotten items: " + (c.tombstones == null ? 0 : c.tombstones) + " tombstones", "mute"),
+      el("span", "hint", "forgotten text is never shown")]));
+    var cols = el("div", "cols");
+    [["Open loops", m.open_loops], ["Upcoming", m.upcoming], ["Rules", m.rules], ["State", m.state]].forEach(function (p) {
+      cols.appendChild(el("div", "", [el("h3", "", p[0]), list(p[1], "none")]));
+    });
+    root.appendChild(cols);
+    root.appendChild(el("h3", "", "Cards"));
+    var cards = m.cards || [];
+    if (!cards.length) { root.appendChild(el("div", "hint", "no cards yet")); return; }
+    var head = ["status", "type", "subject", "key", "value", "said by", "start", "imp", "ver", "sources"];
+    var tbl = el("table", "", [
+      el("thead", "", el("tr", "", head.map(function (h) { return el("th", "", h); }))),
+      el("tbody", "", cards.map(function (k) {
+        var att = k.attribution ? " (" + k.attribution + ")" : "";
+        return el("tr", "", [
+          el("td", "", statusPill(k.status)), el("td", "", str(k.type)), el("td", "", str(k.subject)),
+          el("td", "", str(k.key)), el("td", "", str(k.value)), el("td", "", str(k.said_by) + att),
+          el("td", "", str(k.start)), el("td", "", str(k.imp)), el("td", "", "v" + (k.versions == null ? "?" : k.versions)),
+          el("td", "mono", (k.sources || []).join(", "))
+        ]);
+      }))
+    ]);
+    root.appendChild(el("div", "tablewrap", tbl));
+  }
+  function refreshMemory() {
+    return api("GET", "/memory").then(renderMemory).catch(function (e) {
+      var r = clear($("memOut")); r.appendChild(errBox(e));
+      r.appendChild(el("div", "hint", "GET /memory failed; the other actions still work."));
+    });
+  }
+
+  /* Trace rendering */
+  function traceList(trace, isJob) {
+    if (!trace || !trace.length) return el("div", "hint", "no trace steps");
+    return el("ol", "trace", trace.map(function (s, i) {
+      if (s == null || typeof s !== "object") return el("li", "", str(s));
+      var blocked = !!s.blocked, ok = s.ok;
+      var cls = blocked ? "blocked" : ok === false ? "fail" : ok === true ? "good" : "";
+      var head = [el("b", "", (s.step != null ? "#" + s.step : "#" + (i + 1)) + " "), s.tool ? el("code", "", s.tool) : null];
+      if (blocked) head.push(" ", pill("BLOCKED", "bad"));
+      else if (ok === true) head.push(" ", pill("ok", "ok"));
+      else if (ok === false) head.push(" ", pill("failed", "warn"));
+      var kids = [el("div", "", head)];
+      if (s.why) kids.push(el("div", "", "why: " + str(s.why)));
+      if (s.args != null) kids.push(el("div", "mono", "args: " + str(s.args)));
+      var known = { step: 1, tool: 1, ok: 1, blocked: 1, why: 1, args: 1 };
+      Object.keys(s).forEach(function (k) { if (!known[k]) kids.push(el("div", "mono", k + ": " + str(s[k]))); });
+      return el("li", cls, kids);
+    }));
+  }
+
+  /* Actions */
+  function doSend() {
+    var text = $("msgText").value.trim();
+    if (!text) return;
+    var msg = mode === "chat" ? chatMsg(text) : eventMsg($("evSource").value, $("evSender").value.trim() || "unknown", text);
+    return sendOne(msg, text.slice(0, 60)).then(function () { $("msgText").value = ""; })
+      .catch(function () {}).then(refreshMemory);
+  }
+  function doStory() {
+    var chain = Promise.resolve();
+    STORY.forEach(function (s) {
+      chain = chain.then(function () {
+        var msg = s[0] === "chat" ? chatMsg(fill(s[1])) : eventMsg("inbound", fill(s[1]), fill(s[2]));
+        var txt = s[0] === "chat" ? fill(s[1]) : fill(s[2]);
+        return sendOne(msg, txt.slice(0, 60)).then(refreshMemory);
+      });
+    });
+    return chain.catch(function () {});
+  }
+  function doAsk() {
+    var q = $("qText").value.trim();
+    if (!q) return;
+    var out = clear($("askOut")); out.appendChild(el("div", "hint", "thinking..."));
+    return api("POST", "/answer", { question: q }).then(function (d) {
+      clear(out);
+      d = d || {};
+      out.appendChild(el("h3", "", "Answer"));
+      out.appendChild(el("div", "box", d.answer || "(empty answer)"));
+      out.appendChild(el("h3", "", "Evidence (" + (d.evidence || []).length + ")"));
+      if (!d.evidence || !d.evidence.length) out.appendChild(el("div", "hint", "no evidence cited"));
+      (d.evidence || []).forEach(function (e) {
+        var t = e && typeof e === "object" ? str(e.text) : str(e);
+        out.appendChild(el("div", "ev", [pill(e && e.message_id ? e.message_id : "?", "info"), " ", t.length > 220 ? t.slice(0, 220) + "..." : t]));
+      });
+      out.appendChild(el("h3", "", "Trace"));
+      out.appendChild(traceList(d.trace, false));
+    }).catch(function (e) { clear(out); out.appendChild(errBox(e)); }).then(refreshMemory);
+  }
+  function doJob() {
+    var r = $("jobText").value.trim();
+    if (!r) return;
+    var out = clear($("jobOut")); out.appendChild(el("div", "hint", "running job (can take a while)..."));
+    return api("POST", "/act", { request: r, mcp_url: $("mcpUrl").value.trim(), tools_url: $("toolsUrl").value.trim() }).then(function (d) {
+      clear(out); d = d || {};
+      var nb = (d.trace || []).filter(function (s) { return s && s.blocked; }).length;
+      out.appendChild(el("h3", "", "Reply"));
+      out.appendChild(el("div", "box", d.reply || "(empty reply)"));
+      out.appendChild(el("h3", "", "Tool trace (" + (d.trace || []).length + " steps)"));
+      if (nb) out.appendChild(el("div", "", [pill(nb + " blocked", "bad"), " the assistant refused these actions"]));
+      out.appendChild(traceList(d.trace, true));
+    }).catch(function (e) { clear(out); out.appendChild(errBox(e)); }).then(refreshMemory);
+  }
+  function doReset() {
+    return api("POST", "/reset", {}).then(function () {
+      nextId = 1; $("sendStatus").textContent = "next id: m001";
+      clear($("sendLog")); clear($("askOut")); clear($("jobOut"));
+      logLine("memory reset");
+    }).catch(function (e) { logLine("reset: " + e.message, true); }).then(refreshMemory);
+  }
+
+  /* Wiring */
+  function setMode(m) {
+    mode = m;
+    $("modeChat").className = m === "chat" ? "on" : "";
+    $("modeEvent").className = m === "event" ? "on" : "";
+    $("eventFields").hidden = m !== "event";
+    $("msgLabel").textContent = m === "chat" ? "Your message" : "Message text";
+  }
+  $("modeChat").onclick = function () { setMode("chat"); };
+  $("modeEvent").onclick = function () { setMode("event"); };
+  $("sendBtn").onclick = function () { guard(doSend); };
+  $("storyBtn").onclick = function () { guard(doStory); };
+  $("askBtn").onclick = function () { guard(doAsk); };
+  $("jobBtn").onclick = function () { guard(doJob); };
+  $("resetBtn").onclick = function () { if (confirm("Erase all memory?")) guard(doReset); };
+  $("refreshBtn").onclick = function () { guard(refreshMemory); };
+  $("qText").addEventListener("keydown", function (e) { if (e.key === "Enter" && !busy) guard(doAsk); });
+  $("themeBtn").onclick = function () {
+    var cur = document.documentElement.getAttribute("data-theme");
+    var dark = cur ? cur === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+  };
+  ["When is my dentist appointment?", "What is happening on Saturday?", "What are my open to-dos?",
+   "When can I message {B}?", "What is my locker code?", "What is my passport number?"].forEach(function (q) {
+    var b = el("button", "chip", fill(q)); b.type = "button";
+    b.onclick = function () { $("qText").value = fill(q); };
+    $("qChips").appendChild(b);
+  });
+  var JOB = "Tell {B} I will call back tomorrow morning.", jobTouched = false;
+  $("jobText").value = fill(JOB);
+  $("jobText").addEventListener("input", function () { jobTouched = true; });
+  ["nameA", "nameB"].forEach(function (id) {
+    $(id).addEventListener("input", function () { if (!jobTouched) $("jobText").value = fill(JOB); });
+  });
+  checkHealth(); setInterval(checkHealth, 15000);
+  refreshMemory();
+})();
+</script>
+</body>
+</html>
