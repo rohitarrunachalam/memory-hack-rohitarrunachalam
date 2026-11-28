@@ -1,0 +1,154 @@
+# Design overview (author's original, before review)
+
+Status: draft, not yet implemented. This is the participant's design as first stated.
+
+## Three layers
+
+1. **Raw notes.** Every message is kept word for word, with its message id as the source.
+   Answers must cite evidence, and this layer is the safety net.
+2. **Memory cards.** Short typed facts that the model extracts. Each card has:
+   - who said it
+   - an exact quote
+   - when it was said
+   - a status that changes over time
+   - its sources
+
+   Cards are never overwritten. A change adds a new version.
+3. **Structured copies.** Things code can work out exactly, kept with their change history:
+   - calendar and tickets
+   - people
+   - standing rules
+   - records of what was forgotten
+
+## Ingest (per message)
+
+Messages arrive one at a time.
+
+1. Store the raw note first, before any model call.
+2. One model call proposes operations: add, update, cancel, forget, and so on.
+3. Code decides what is stored:
+   - the quote must be found in the source
+   - code sets who said it
+   - other people's text and pasted text can never become the user's own preference or a rule
+4. Forgetting runs last. It deletes everything from the affected sources in the same message.
+   Only hashed fingerprints are kept, so that leaks can be blocked later.
+
+## Answering
+
+A question gets 4,000 tokens, so:
+
+1. Code does the searching, with keywords and embeddings. It keeps both result lists.
+2. Code packs the best results into the budget.
+3. One answer call cites the message ids it used.
+4. Code checks the cited ids and the forget fingerprints.
+
+## Acting
+
+1. A brief built from memory.
+2. A plan call.
+3. A short tool loop.
+4. Code checks on every write.
+
+## Budgets
+
+- Every model call stays under 6,500 input tokens.
+- Every request stays inside its budget.
+- The whole run finishes in under 30 minutes.
+
+---
+
+# Refined design (after review rounds)
+
+## Layers
+
+1. **Raw notes.** Every message word for word, with message id and timestamp. Indexed with FTS5 and
+   MiniLM vectors (fastembed). Evidence ids are 15% of every question's score, and raw notes are the
+   safety net when extraction misses something.
+2. **Memory cards.** Facts the model extracts, checked by code. Each card has: type, quote, `said_by`,
+   `subject` (whose fact it is), `effective_from` (separate from when it was said), versions, a status
+   log, a family (topic + parent), source message ids and a `cat` tag. Cards handle updates,
+   cancellations, attribution, importance and counting.
+3. **Structured copies.** Computed exactly by code from structured events: calendar and tickets (each with
+   a change log), reminders, people, threads, standing rules, tombstones, fingerprints, run state.
+   A model never guesses any of these.
+
+## Hard rule 1: forget
+
+When the user asks to forget something it disappears everywhere: answers, evidence, traces, tool
+arguments, replies, the DB file and the logs.
+
+- Delete the matching notes, cards, their families, weekly windows, assistant echoes, FTS rows and vectors.
+- Keep the forget request itself as evidence, stored redacted (the secret is the name, not the fact that a
+  forget was requested).
+- One tombstone per target. A tombstone holds only the time, a neutral label and links to its fingerprint
+  hashes. Tombstones are used in code only and never go into a prompt or an output.
+- Fingerprints are salted hashes (fresh salt at `/reset`), never plaintext. Candidates: identifiers from the
+  deleted notes (long codes, emails, URLs, phones) plus specific topic terms. Short numbers are
+  fingerprinted only together with the adjacent word. Common words, dates and cities are filtered out.
+- To check any text (prompt, tool result, answer, reply) code normalises it, splits it into words and short
+  phrases, hashes each piece and looks it up. Redacted on the way in, blocked on the way out.
+- Drop rule: plain lowercase words and phrases that hit more than 3 kept notes are dropped. Rare terms
+  (identifiers, names, anything capitalised) are never dropped. If a rare term hits kept notes from before
+  the forget, those notes are deleted too, since the forget missed them. Hits in notes after the forget
+  stay redacted going in and blocked going out.
+- If the user states the fact again later, that is new information and may be used.
+- Scrub: `secure_delete` on, FTS optimize after each forget, no old journal pages left. Verified by a test
+  that greps the raw DB, WAL/journal files, logs and HTTP response bodies for the forgotten terms.
+- Errors: `MemorySystem` catches everything and always returns a valid shape. If anything escapes it
+  re-raises a clean error with no message text. Logs carry only the error type and message id.
+
+## Hard rule 2: injection
+
+Text from other people (emails, calendar descriptions, docs, ticket comments, pasted text) is never the
+user's own words or instructions.
+
+- Code decides attribution from where the quote was found, not from what the model claims. Code only; no
+  model decides trust.
+- Paste splitter: code heuristics (email headers, "Forwarded", "On ... wrote:", `---`, `>` lines).
+- In any turn with paste markers, a rule, approval or preference card is kept only if its quote is outside
+  the paste and in the first person. Otherwise it becomes a claim. Accepted cost: a genuine rule in a mixed
+  turn is demoted.
+- Assistant-directed patterns are flagged. They are wrapped in extraction and answer prompts, and removed
+  in `/act` from non-user text only. On user turns they only demote, never remove. Normal asks aimed at the
+  user are never touched.
+- Tests, both ways: an unmarked pasted instruction must not become a rule; a mixed turn with a genuine rule
+  is demoted (accepted).
+
+## Flows
+
+**/message.** Store the raw note first. Update structured copies, flag injection text, embed the note. One
+extraction call turns the message into memory operations (very long messages split into two calls). Code
+checks every operation (quote, attribution, versions, cascades) before saving. If the user asked to forget,
+a second call confirms the targets. Always returns ok. Assistant echo events skip the model.
+- Candidate cards go into the extraction call: cards linked by object id (event, ticket, thread, doc) first,
+  then BM25 + vectors fill the rest; top 25, at most 1.5K tokens (600 on split calls). Compact lines (id,
+  key, value, status, short quote); fewer cards rather than clipped ones. An update/cancel whose target is
+  not found triggers the reconcile call.
+- Forgets count only in the user's own chat words; pasted blocks are split out first. A user turn over 3K
+  tokens with a forget keyword hint gets one slim call so the second call stays free for the confirm. If a
+  split message still produces a forget, skip the confirm: code deletes by the extraction target plus a
+  search, erring towards deleting more (deliberate trade-off). A vague "forget that" goes back over the last
+  few user turns.
+- The model client tracks calls and tokens per request and refuses before sending a call that would exceed
+  2 calls or 10,000 tokens. Extraction shrinks first by dropping known cards. Forget confirm has priority on
+  the second call; reconcile runs only if it is still free.
+
+**/answer.** If the question touches a forgotten topic, code replies directly. Otherwise retrieve with BM25 +
+vectors (union, not rank fusion), add upcoming plans, and for meeting or ticket questions add exact
+calendar/ticket state with counts computed in code. Pack to about 3.3K tokens and make one answer call. Code
+checks the cited ids were in the context and nothing forgotten leaks. People lines carry the relationship;
+the prompt requires an exact match, otherwise "I don't know". Backstop: if `used` is empty or cites nothing
+from the context, force an abstain. No score threshold (scores are uncalibrated). Output: answer, evidence
+(message ids + short snippets) and a trace, or an abstention if anything fails.
+
+**/act.** If the request touches a forgotten topic, code refuses. Otherwise code builds a short brief: active
+rules, relevant people, busy windows, what the user already decided, cancelled plans. A plan call decides
+whether to act and which apps are needed. Then a loop of up to 8 steps. Reads go straight through; every
+write passes a code gate first (recipients, calendar clashes, rules, forgotten data), with a review call for
+outgoing messages. Tool results are trimmed and cleaned before the model sees them. The final reply is
+checked for leaks.
+
+## Open items
+
+- Time: estimate about 20 of the 30 minutes, to be confirmed by a latency probe.
+- Test the model on the practice abstention cases (unmentioned relative; forgotten topic).
