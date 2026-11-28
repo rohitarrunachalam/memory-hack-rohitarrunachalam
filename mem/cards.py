@@ -388,3 +388,36 @@ def cancelled_for(cards_store, terms: list[str], now: str, limit: int = 6) -> li
         if c["type"] in MULTI and current(c["versions"], now)["status"] in ("cancelled", "done"):
             out.append(c)
     return out[:limit]
+
+
+def open_line(card: dict, now: str) -> str:
+    """A compact one-line view of an open commitment (about 25 tokens)."""
+    cur = current(card["versions"], now)
+    srcs = sorted({v["source"] for v in card["versions"]})
+    s = f'[{card["cid"]}] {card["type"]} | {card["subject"]}: {card["key"]}'
+    if cur["value"] and cur["value"].lower() != card["key"]:
+        s += f' = {cur["value"][:60]}'
+    when = cur["start"] or cur["end"]
+    if when:
+        rel = rel_days(when, now)
+        s += f' | {"when" if cur["start"] else "due"} {when[:16]}' + (f" ({rel})" if rel else "")
+    s += f' | imp {cur["imp"]}'
+    if len(srcs) > 1:
+        s += f" | mentioned in {len(srcs)} messages"
+    return s + " | src " + ",".join(srcs[-2:])
+
+
+def open_loops(cards: list[dict], now: str, exclude: set[str] = frozenset(), limit: int = 25) -> list[dict]:
+    """EVERY still-open to-do and plan (any date, any source, including what the user owes themselves): dated
+    ones soonest first (overdue first), then undated by importance. Closed only by explicit evidence (done/cancelled)."""
+    picked = []
+    for c in cards:
+        if c["type"] not in MULTI or c["cid"] in exclude:
+            continue
+        cur = current(c["versions"], now)
+        if cur["status"] != "active":
+            continue
+        d = parse_ts(cur["start"] or cur["end"] or "")
+        picked.append(((0, d.isoformat()) if d else (1, ""), -cur["imp"], c))
+    picked.sort(key=lambda x: (x[0], x[1]))
+    return [c for _, _, c in picked[:limit]]

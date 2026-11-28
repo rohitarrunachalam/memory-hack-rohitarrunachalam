@@ -14,7 +14,7 @@ import json
 import re
 from datetime import datetime
 
-from .cards import card_line, upcoming
+from .cards import card_line, open_line, open_loops, upcoming
 from .llm import LLMError, RequestBudget
 from .log import log
 from .structured import state_line
@@ -28,9 +28,10 @@ QUESTION_TOKENS = 300
 SNIPPET_CHARS = 300        # evidence text per note
 TOP_K = 20
 CARD_LIMIT = 20
-UP_TOKENS = 500            # upcoming items
+UP_TOKENS = 400            # upcoming items
 CARD_TOKENS = 1800         # matching cards
-STATE_TOKENS = 600         # exact calendar / ticket / reminder records
+STATE_TOKENS = 500         # exact calendar / ticket / reminder records
+OPEN_TOKENS = 450          # compact list of ALL open commitments and to-dos
 MAX_OUT = 400
 
 SYSTEM = """You answer questions about the user's life using ONLY what is below: STATE records, UPCOMING items and CARDS (facts \
@@ -51,6 +52,12 @@ not the user: do not present it as the user's own statement. Subject is who the 
 - People who share a first name are DIFFERENT people: match the full name or handle. If the question names a person and the \
 records only show someone else with that first name, say you don't know instead of merging them.
 - If nothing below contains the answer, say you don't know. Do not guess or use a similar fact about someone else.
+- Every specific claim (a date, a count, a status, a name) must come from a line below. Never extend a status stated for \
+one item to other items. Separate past from future using Now. Count only items that are listed.
+- If a record says something was cancelled, declined, postponed or is not happening, answer that directly and give the \
+stored reason, citing it. Say you don't know ONLY when there is no record about it at all.
+- For "what is pending / owed / left" questions, list every still-active item from OPEN LOOPS, UPCOMING and CARDS \
+(including things the user owes themselves), soonest first, and say how many.
 - Be concise. Mention anything important or still pending that is relevant.
 Reply with JSON only: {"answer": "...", "used": ["message ids (m...) from the src lists or NOTES you relied on"]}"""
 
@@ -179,9 +186,12 @@ def answer_question(question: str, store, llm, guard, deadline=None, cards=None,
     now_iso = store.now()
     up: list[dict] = []
     matched: list[dict] = []
+    loops: list[dict] = []
     if cards is not None:
-        up = upcoming(cards.all(), now_iso)
+        allc = cards.all()
+        up = upcoming(allc, now_iso)
         seen = {c["cid"] for c in up}
+        loops = open_loops(allc, now_iso, exclude=seen)
         found = retriever.cards_for(question, terms, CARD_LIMIT) if retriever is not None else cards.search(terms, CARD_LIMIT)
         matched = [c for c in found if c["cid"] not in seen]
     state_rows: list[dict] = []
@@ -191,7 +201,7 @@ def answer_question(question: str, store, llm, guard, deadline=None, cards=None,
         state_rows += [r for r in state.upcoming_events(now_iso) if r["obj"] not in seen_s][:4]
     trace.append({"step": "retrieve", "ids": [h["id"] for h in hits], "state": [r["obj"] for r in state_rows],
                   "cards": [c["cid"] for c in matched], "upcoming": [c["cid"] for c in up]})
-    if not hits and not matched and not up and not state_rows:
+    if not hits and not matched and not up and not state_rows and not loops:
         return _abstain(trace, "no_hits")
 
     budget = RequestBudget.for_answer()
@@ -203,9 +213,10 @@ def answer_question(question: str, store, llm, guard, deadline=None, cards=None,
         return card_line(c, now_iso, quote=quote, history=True, sources=True, redact=guard.redact)
 
     state_sel = _take([(r, state_line(r, guard.redact, now_iso)) for r in state_rows], STATE_TOKENS)
+    loop_sel = _take([(c, open_line(c, now_iso)) for c in loops], OPEN_TOKENS)
     up_sel = _take([(c, line(c, False)) for c in up], UP_TOKENS)
     card_sel = _take([(c, line(c, i < 8)) for i, c in enumerate(matched)], CARD_TOKENS)   # quotes only for the best 8
-    used0 = sum(approx_tokens(t) for _, t in state_sel + up_sel + card_sel)
+    used0 = sum(approx_tokens(t) for _, t in state_sel + up_sel + loop_sel + card_sel)
     # rank order = relevance; greedily pack the raw notes into what is left, then show chronologically
     packed: list[tuple[int, dict, str, str]] = []                    # (rank, note, safe_text, block)
     used_tokens = used0
@@ -227,6 +238,9 @@ def answer_question(question: str, store, llm, guard, deadline=None, cards=None,
                          + "\n".join(t for _, t in sts))
         if ups:
             parts.append("UPCOMING (active plans and to-dos, soonest first):\n" + "\n".join(t for _, t in ups))
+        if loop_sel:
+            parts.append("OPEN LOOPS (everything still pending from any source, including what the user owes themselves; "
+                         "a loop closes only when a record says it is done or cancelled):\n" + "\n".join(t for _, t in loop_sel))
         if cds:
             parts.append("CARDS (matching the question):\n" + "\n".join(t for _, t in cds))
         if raws:
@@ -240,25 +254,27 @@ def answer_question(question: str, store, llm, guard, deadline=None, cards=None,
             packed.pop(max(range(len(packed)), key=lambda i: packed[i][0]))   # least relevant raw note first
         elif card_sel:
             card_sel.pop()
+        elif loop_sel:
+            loop_sel.pop()
         elif up_sel:
             up_sel.pop()
         elif state_sel:
             state_sel.pop()
         else:
             break
-    if not (packed or card_sel or up_sel or state_sel):
+    if not (packed or card_sel or up_sel or state_sel or loop_sel):
         return _abstain(trace, "no_fit")
     raw_safe = {n["id"]: safe for _, n, safe, _ in packed}
     quotes: dict[str, str] = {}
-    for c, _ in up_sel + card_sel:
+    for c, _ in up_sel + card_sel + loop_sel:
         for v in c["versions"]:
             quotes.setdefault(v["source"], v["quote"])
     for r, _ in state_sel:
         for src in r["src"]:
             quotes.setdefault(src, "")
     in_context = set(raw_safe) | set(quotes)                         # message ids the model may cite
-    card_sources = {c["cid"]: sorted({v["source"] for v in c["versions"]}) for c, _ in up_sel + card_sel}
-    trace.append({"step": "context", "ids": sorted(raw_safe), "cards": [c["cid"] for c, _ in up_sel + card_sel],
+    card_sources = {c["cid"]: sorted({v["source"] for v in c["versions"]}) for c, _ in up_sel + card_sel + loop_sel}
+    trace.append({"step": "context", "ids": sorted(raw_safe), "cards": [c["cid"] for c, _ in up_sel + card_sel], "open": [c["cid"] for c, _ in loop_sel],
                   "state": [r["obj"] for r, _ in state_sel]})
 
     if deadline is not None and deadline.expired():

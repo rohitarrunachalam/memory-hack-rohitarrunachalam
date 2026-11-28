@@ -7,7 +7,10 @@ re-checked against the store, so a stale vector can never surface a deleted item
 """
 from __future__ import annotations
 
+from collections import Counter
 from itertools import zip_longest
+
+from .text import STOP, words
 
 MIN_SCORE = 0.30          # cosine below this is not a match (MiniLM: unrelated sentences score about 0-0.2)
 VEC_LIMIT = 8
@@ -37,7 +40,24 @@ class Retriever:
                 if item and item["id"] not in seen:
                     seen.add(item["id"])
                     out.append(item)
+        # query expansion without keywords: words that the best vector matches use (pseudo-relevance feedback)
+        prf = self._expansion_terms(vec[:2], terms)
+        for item in (self.store.search(prf, 5) if prf else []):
+            if item["id"] not in seen:
+                seen.add(item["id"])
+                out.append(item)
         return out[:limit]
+
+    def _expansion_terms(self, ids: list[str], terms: list[str], n: int = 5) -> list[str]:
+        """The most frequent distinctive words of the top vector matches: they pull in lexical neighbours of a
+        question that shares no vocabulary with the stored evidence."""
+        count: Counter = Counter()
+        for nid in ids:
+            note = self.store.get_note(nid)
+            for w, _, _ in words((note or {}).get("text", "").lower()):
+                if len(w) >= 5 and w not in STOP and w not in terms and not w.isdigit():
+                    count[w] += 1
+        return [w for w, _ in count.most_common(n)]
 
     def _note(self, nid: str) -> dict | None:
         n = self.store.get_note(nid)
@@ -65,7 +85,23 @@ class Retriever:
                 if item and item["cid"] not in seen:
                     seen.add(item["cid"])
                     out.append(item)
-        return out[:limit]
+        out = out[:limit]
+        return out + self._linked(out, seen)                      # facts linked to what was retrieved come along
+
+    def _linked(self, found: list[dict], seen: set[str], limit: int = 6) -> list[dict]:
+        """Cards tied to the best hits: their parent, their children, and cards of the same family (the flight of a
+        trip, the to-dos of a dinner) so an answer about one event sees what depends on it."""
+        extra: list[dict] = []
+        allc = self.cards.all()
+        for c in found[:6]:
+            for o in allc:
+                if o["cid"] in seen or o["cid"] == c["cid"]:
+                    continue
+                if (c["parent"] and o["cid"] == c["parent"]) or o["parent"] == c["cid"] or \
+                        (o["family"] and o["family"] == c["family"]):
+                    seen.add(o["cid"])
+                    extra.append(o)
+        return extra[:limit]
 
     # ---- forget ------------------------------------------------------------------------------
     def delete(self, note_ids: list[str], card_ids: list[str]) -> None:
