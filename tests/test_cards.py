@@ -293,6 +293,7 @@ class ForgetCascade(CardBase):
         self.m.store.scrub()
         data = open(self.m.store.path, "rb").read().lower()
         self.assertNotIn(b"qwertyville", data)
+        self.assertNotIn(b"qwertyvil", data)                                   # nor its stemmed form in any index
         self.assertEqual(self.m.cards.search(["qwertyville"]), [])             # no card and no search row left
         self.assertEqual(self.m.cards.search(["charger"]), [])                 # the child card went with its parent
         self.assertNotIn("m2", {n["id"] for n in self.m.store.all_notes()})    # a forget deletes the child's note too

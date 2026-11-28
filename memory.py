@@ -17,6 +17,7 @@ from mem.forget import ForgetGuard, forget_request, user_text
 from mem.llm import RequestBudget
 from mem.llm import LLM
 from mem.log import log
+from mem.structured import StateStore
 from mem.timeguard import DEADLINES, Deadline, RunClock
 
 
@@ -32,6 +33,7 @@ class MemorySystem:
             raise RuntimeError("init failed") from None
         self.guard = ForgetGuard(self.store)
         self.cards = CardStore(self.store)
+        self.state = StateStore(self.store)
         self.extractor = Extractor(self.store, self.cards, lambda: self.llm)
 
     def reset(self) -> None:
@@ -55,6 +57,10 @@ class MemorySystem:
             new = self.store.add_note(to_store)
             log("stored", id=mid, new=new)
             if new:
+                try:
+                    self.state.apply(to_store)               # calendar / tickets / reminders: code only, no model
+                except Exception as e:
+                    log("state_error", id=mid, err=type(e).__name__)
                 dl, budget = Deadline(DEADLINES["message"]), RequestBudget.for_message()   # <= 2 calls, 10K tokens
                 if request:                                  # a forget request: no extraction, just the forget
                     self.guard.forget(message, request, self.llm, dl, budget)
@@ -68,7 +74,7 @@ class MemorySystem:
     def answer(self, question: str) -> dict:
         try:
             return answer_question(str(question), self.store, self.llm, self.guard,
-                                   Deadline(DEADLINES["answer"]), self.cards)
+                                   Deadline(DEADLINES["answer"]), self.cards, self.state)
         except Exception as e:
             log("answer_error", err=type(e).__name__)
             return {"answer": ABSTAIN, "evidence": [], "trace": []}

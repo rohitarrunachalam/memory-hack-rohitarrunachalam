@@ -13,6 +13,7 @@ import threading
 from .notes import render_text
 
 DEFAULT_PATH = "/tmp/memory-hack/memory.db"
+FTS_TABLES = ("notes_fts", "cards_fts", "state_fts")
 
 
 class Store:
@@ -49,6 +50,11 @@ class Store:
                 effective_from TEXT NOT NULL DEFAULT '', start TEXT NOT NULL DEFAULT '', end TEXT NOT NULL DEFAULT '',
                 rec TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, cat TEXT NOT NULL, imp INTEGER NOT NULL,
                 meta TEXT NOT NULL DEFAULT '', PRIMARY KEY(cid, v));
+            CREATE TABLE IF NOT EXISTS state(
+                obj TEXT PRIMARY KEY, kind TEXT NOT NULL, title TEXT NOT NULL, data TEXT NOT NULL,
+                log TEXT NOT NULL, src TEXT NOT NULL);
+            CREATE VIRTUAL TABLE IF NOT EXISTS state_fts USING fts5(
+                obj UNINDEXED, text, tokenize='porter unicode61');
             CREATE VIRTUAL TABLE IF NOT EXISTS cards_fts USING fts5(
                 cid UNINDEXED, text, tokenize='porter unicode61');
             CREATE TABLE IF NOT EXISTS tombstones(
@@ -57,10 +63,11 @@ class Store:
                 h TEXT PRIMARY KEY, tomb INTEGER NOT NULL, kind TEXT NOT NULL, hits INTEGER NOT NULL DEFAULT 0,
                 retold TEXT NOT NULL DEFAULT '');
         """)
-        try:     # FTS5 (SQLite >= 3.42): overwrite deleted index content
-            db.execute("INSERT INTO notes_fts(notes_fts, rank) VALUES('secure-delete', 1)")
-        except sqlite3.Error:
-            pass
+        for fts in FTS_TABLES:          # FTS5 (SQLite >= 3.42): overwrite deleted index content
+            try:
+                db.execute(f"INSERT INTO {fts}({fts}, rank) VALUES('secure-delete', 1)")
+            except sqlite3.Error:
+                pass
         self._db = db
 
     def reset(self) -> None:
@@ -183,7 +190,8 @@ class Store:
             self._scrub()
 
     def _scrub(self) -> None:
-        self._db.execute("INSERT INTO notes_fts(notes_fts) VALUES('optimize')")
+        for fts in FTS_TABLES:                                   # merge away old index segments in EVERY index
+            self._db.execute(f"INSERT INTO {fts}({fts}) VALUES('optimize')")
         self._db.execute("VACUUM")
 
     def add_tombstone(self, ts: str, label: str) -> int:
