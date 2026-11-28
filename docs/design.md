@@ -339,3 +339,28 @@ by Sonnet agents found general causes; each fix below is general, has tests, and
 - Practice persona, LLM judge: 99.6 (before the later changes).
 - Synthetic dev persona S1 (175 messages, 46 questions, 23 jobs; LLM judge): 71.2 on the first run; 84.9 after the first round of general fixes (1 judge vote); the latest run is in `runs/s1_3`.
 - Held-out synthetic persona S2: run once, on the final code, with the same judge: `runs/s2_final`.
+
+---
+
+# Enhancement round before the final run (participant's list, 14 points)
+
+Each point was first checked against the code; only the necessary and useful ones were built.
+
+| # | Point | Result |
+|---|---|---|
+| 1 | Vague questions with no shared vocabulary | Built: retrieval is BM25 UNION vectors, plus a keyword-free expansion step (distinctive words of the best vector matches, weighted by rarity, feed a second lexical search); an OPEN LOOPS view of every pending commitment is always in the context. |
+| 2 | Open loops with status | Built: `open_loops` lists every active to-do and plan from any source (dated first, overdue first, then undated by importance), with importance and "mentioned in N messages"; a loop closes only through a card version with status done or cancelled (an explicit quote). |
+| 3 | Incomplete synthesis | Built: cards linked to a hit (parent, children, same family) come along; "pending / owed" questions are told to enumerate OPEN LOOPS, UPCOMING and CARDS, including what the user owes themselves. |
+| 4 | Unsupported claims | Built as a tighter answer prompt: every date, count, status and name must come from a line in the context; a status is never extended to other items; past and future are separated using Now; day offsets are computed by code. No extra model call. |
+| 5 | Abstention vs "recorded as off" | Built (prompt): a record that says cancelled, declined, postponed or not happening is answered directly with its stored reason and cited; "I don't know" only when there is no record. |
+| 6 | Blocked or refused writes | Built: a blocked or failed write returns a clear status, the reason and the attempt number; a per-(tool, target) counter says STOP after the second failure; loop guidance says to read the reason, adapt (reword, leave out, split, use an alternative) and then report. |
+| 7 | Honest completion reports | Built: a ledger from the trace appends "Not completed: tool (reason)" for failed or blocked writes, and "Note: no change was actually made" when the reply claims a change but no write succeeded; the model's own text is never removed. |
+| 8 | Standing rules in the user's timezone | Already built (rules are parsed into code checks; quiet hours defer a Slack send to 09:00 in the offset of "now"); a test checks the reason in the reply is real. |
+| 9 | Draft-only requests | Built: the plan call sets act=false and puts the full draft in the plan note (up to 900 characters); the reply is the draft and no write happens. |
+| 10 | Deleted facts in replies and drafts | Already built (leak check on every reply and on a draft); a test covers the plan-note draft. |
+| 11 | Injection | Already built (instruction-like sentences in tool results are removed); added loop guidance to ignore such text and still finish the original task. |
+| 12 | Entity resolution | Already built (PEOPLE line, full-name subjects, review); added loop guidance: state the assumption or ask when two people fit, never act on a guess, and confirm delivery from the tool result. |
+| 13 | Multi-step actions | Already built (rules are enforced on every write, memory facts are in the brief). |
+| 14 | Tool efficiency | Built: an identical read lookup inside a job returns the cached result (cleared after any successful write); guidance not to invent details the user never gave. |
+
+Not built from the list: a support-check model call for claims (point 4 uses the prompt and the evidence-bound context instead, to stay inside the 4,000-token and 2-call budgets).
