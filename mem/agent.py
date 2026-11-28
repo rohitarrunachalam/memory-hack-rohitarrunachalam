@@ -49,6 +49,8 @@ Reply with JSON only: {"act": true or false, "apps": ["only the apps needed"], "
 Apps: slack, calendar, email, docs, tasks, reminders, contacts."""
 
 LOOP_SYSTEM = """You carry out the user's request in their apps with the tools. Be careful and do the minimum.
+- Nobody answers follow-up questions and you have at most 8 steps: read only what you need (a few reads), \
+then do the task. If the request is clear and safe, do it instead of offering a draft.
 - Look before you write: read the calendar, threads or tickets first. Update an existing item instead of \
 creating a duplicate.
 - Resolve people with contacts_lookup. If two people fit a name, use the notes to pick (relationship, team); \
@@ -101,7 +103,7 @@ def _notes_for(store, guard):
 
 
 def _brief(notes_for, guard, request: str) -> str:
-    return "\n".join(_block(n, _clip(guard.redact(n["text"]), NOTE_TOKENS)) for n in notes_for(request)) or "(none)"
+    return "\n".join(_block(n, _clip(guard.redact(n["text"], n["ts"]), NOTE_TOKENS)) for n in notes_for(request)) or "(none)"
 
 
 def _fit(messages: list, tools: list, budget: RequestBudget) -> bool:
@@ -182,12 +184,29 @@ def run_job(request: str, urls: dict, store, llm, guard) -> dict:
                                       "arguments": fn.get("arguments") if isinstance(fn.get("arguments"), str)
                                       else json.dumps(fn.get("arguments") or {})}})
         messages.append({"role": "assistant", "content": str(msg.get("content") or ""), "tool_calls": norm})
-        for c in norm:
-            name = c["function"]["name"]
-            result, step = _run_tool(name, c["function"]["arguments"], names, world, gate, guard, writes)
+        entries = [_prepare(c, names, guard) for c in norm]
+        pending, planned = [], 0
+        for e in entries:                                            # code checks first, for every write
+            if e["error"] or not e["write"]:
+                continue
+            if writes + planned >= MAX_WRITES:
+                e["blocked"] = "too many changes in one job"
+                continue
+            ok, why = gate.precheck(e["name"], e["args"])
+            if not ok:
+                e["blocked"] = why
+                continue
+            planned += 1
+            if gate.needs_review(e["name"], e["args"]):
+                pending.append(e)
+        for e, (ok, why) in zip(pending, gate.review([(e["name"], e["args"]) for e in pending])):
+            if not ok:                                               # ONE review call for this whole step
+                e["blocked"] = why
+        for e in entries:
+            result, step = _execute(e, world, guard)
             writes += 1 if step.get("write") and step.get("ok") else 0
             trace.append(step)
-            messages.append({"role": "tool", "tool_call_id": c["id"], "content": result})
+            messages.append({"role": "tool", "tool_call_id": e["id"], "content": result})
 
     # ---- final reply ------------------------------------------------------------------------
     if not final and budget.calls_left() >= 1:
@@ -207,29 +226,35 @@ def run_job(request: str, urls: dict, store, llm, guard) -> dict:
     return {"reply": final, "trace": trace}
 
 
-def _run_tool(name: str, raw_args: str, names: set, world: World, gate: WriteGate, guard, writes: int):
-    """Returns (text for the model, trace step). Writes go through the gate; reads straight through."""
-    write = name in WRITES
-    step = {"step": "tool", "tool": name, "write": write, "ok": False}
+def _prepare(c: dict, names: set, guard) -> dict:
+    """One tool call from the model -> {id, name, args, write, error, blocked}. Nothing is executed yet."""
+    name = c["function"]["name"]
+    e = {"id": c["id"], "name": name, "write": name in WRITES, "args": None, "error": None, "blocked": None}
     if name not in names:
-        return json.dumps({"error": "unknown tool"}), step
+        e["error"] = "unknown tool"
+        return e
     try:
-        args = json.loads(raw_args or "{}")
+        args = json.loads(c["function"]["arguments"] or "{}")
     except ValueError:
         args = None
     if not isinstance(args, dict):
-        return json.dumps({"error": "arguments must be a JSON object"}), step
-    step["args"] = _clip(guard.redact(json.dumps(args, ensure_ascii=False)), 200)
-    if write:
-        if writes >= MAX_WRITES:
-            step["blocked"] = True
-            return json.dumps({"blocked": "too many changes in one job"}), step
-        allowed, why = gate.check(name, args)
-        if not allowed:
-            step["blocked"] = True
-            step["why"] = _clip(why, 80)
-            return json.dumps({"blocked": why}), step
-    ok, data = world.call(name, args)
+        e["error"] = "arguments must be a JSON object"
+        return e
+    e["args"] = args
+    return e
+
+
+def _execute(e: dict, world: World, guard):
+    """Run one prepared call. Returns (text for the model, trace step). Blocked writes are not run."""
+    step = {"step": "tool", "tool": e["name"], "write": e["write"], "ok": False}
+    if e["error"]:
+        return json.dumps({"error": e["error"]}), step
+    step["args"] = _clip(guard.redact(json.dumps(e["args"], ensure_ascii=False)), 200)
+    if e["blocked"]:
+        step["blocked"] = True
+        step["why"] = _clip(e["blocked"], 80)
+        return json.dumps({"blocked": e["blocked"]}), step
+    ok, data = world.call(e["name"], e["args"])
     step["ok"] = ok
     text = json.dumps({"ok": ok, "data": clean(data, guard)}, ensure_ascii=False)
     return _clip(text, RESULT_TOKENS), step

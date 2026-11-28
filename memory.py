@@ -14,7 +14,6 @@ from mem.db import Store
 from mem.forget import ForgetGuard, forget_request
 from mem.llm import LLM
 from mem.log import log
-from mem.notes import render_text
 
 
 
@@ -41,14 +40,15 @@ class MemorySystem:
         mid = "?"
         try:
             mid = str(message.get("id") or "?")
-            new = self.store.add_note(message)
+            request = forget_request(message)                # only a user chat turn can ask to forget
+            # after a forget: a retold fact is kept as new information, anyone else's mention is
+            # redacted before it is stored (a forget request itself is stored as is, then redacted)
+            to_store = message if request else self.guard.prepare(message)
+            new = self.store.add_note(to_store)
             log("stored", id=mid, new=new)
             if new:
-                request = forget_request(message)            # only a user chat turn can ask to forget
                 if request:
                     self.guard.forget(message, request, self.llm)
-                else:
-                    self.guard.count_hits(render_text(message))
         except Exception as e:
             log("message_error", id=mid, err=type(e).__name__)
 

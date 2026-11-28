@@ -139,25 +139,68 @@ class ForgetUnit(unittest.TestCase):
         out = m.answer("What is my locker number?")
         self.assertEqual(out["answer"], "Locker 214.")                         # unrelated memory intact
 
-    def test_failed_confirm_deletes_nothing_and_retries_once(self):
+    def test_failed_confirm_retries_once_then_falls_back_to_code(self):
         m, gw = new_system()
-        gw.fail_first = 1                                   # first confirm call times out, retry works
+        gw.fail_first = 1                                   # first confirm call times out, the retry works
         self.feed(m)
         self.assertNotIn("m001", {n["id"] for n in m.store.all_notes()})
         m2, gw2 = new_system()
-        gw2.fail_first = 5                                  # always fails
+        gw2.fail_first = 5                                  # the model never answers
         self.feed(m2)
-        self.assertIn("m001", {n["id"] for n in m2.store.all_notes()})         # nothing deleted, no crash
-        self.assertEqual(len(gw2.calls), 2)                                    # never a third call
+        ids = {n["id"] for n in m2.store.all_notes()}
+        self.assertEqual(len(gw2.calls), 2)                 # exactly one retry, never a third call
+        self.assertNotIn("m001", ids)                       # code only: the note matching "job offer" is gone
+        self.assertNotIn("r001", ids)                       # its capitalised name was fingerprinted -> swept
+        self.assertIn("m002", ids)                          # unrelated note survives
+        self.assertTrue(m2.guard.leaks("ask zentrix"))
+        self.assertNotIn(SECRET.lower(), m2.store.get_note("m003")["text"].lower())   # the name is the secret
 
-    def test_plain_term_hit_counter_drops_common_words(self):
-        m, _ = new_system()
-        self.feed(m)
-        fps_before = len(m.store.fingerprints())
+    def test_fallback_bare_forget_that_uses_the_previous_user_turns(self):
+        m, gw = new_system()
+        gw.fail_first = 5
         with contextlib.redirect_stderr(io.StringIO()):
-            for i in range(5):
-                m.add_message(chat(f"p{i}", "interesting job offer news today"))   # plain phrase keeps showing up
-        self.assertLess(len(m.store.fingerprints()), fps_before)
+            m.add_message(chat("a1", "my gym locker is 214", "2026-11-02T08:00:00+05:30"))
+            m.add_message(chat("a2", "the code for the safe is 8812X-77", "2026-11-02T09:00:00+05:30"))
+            m.add_message(chat("a3", "forget that", "2026-11-02T09:05:00+05:30"))
+        ids = {n["id"] for n in m.store.all_notes()}
+        self.assertEqual(ids, {"a3"})                       # deletes more rather than less
+        self.assertTrue(m.guard.leaks("it was 8812X-77"))
+
+    def test_user_tells_it_again_is_new_information(self):
+        m, gw = new_system()
+        self.feed(m)
+        with contextlib.redirect_stderr(io.StringIO()):
+            m.add_message(chat("m010", f"Update: I accepted the {SECRET} offer after all",
+                               "2026-11-05T10:00:00+05:30"))
+        self.assertIn(SECRET, m.store.get_note("m010")["text"])              # stored raw
+        self.assertFalse(m.guard.leaks(f"it was {SECRET}"))                   # told again: not blocked any more
+        self.assertIsNone(m.guard.touches_forgotten(f"what about {SECRET}?"))
+        old = "2026-11-02T22:35:00+05:30"
+        self.assertEqual(m.guard.redact(f"looking at {SECRET}", old), "looking at [forgotten]")   # older note: redacted
+        self.assertEqual(m.guard.redact(f"accepted {SECRET}", "2026-11-05T10:00:00+05:30"), f"accepted {SECRET}")
+        gw.answer_text = f"You accepted the {SECRET} offer."
+        out = m.answer(f"Did I accept the {SECRET} offer?")
+        self.assertIn(SECRET, out["answer"])
+        self.assertEqual([e["message_id"] for e in out["evidence"]], ["m010"])
+
+    def test_anyone_elses_mention_is_redacted_before_storing(self):
+        m, _ = new_system()
+        self.feed(m, upto=4)
+        with contextlib.redirect_stderr(io.StringIO()):
+            m.add_message(STREAM[4])                                          # inbound Slack mention
+            m.add_message({"id": "m005", "ts": "2026-11-04T09:00:00+05:30", "type": "event", "source": "user",
+                           "op": "add_message", "data": {"to": "@x", "text": f"re {SECRET}", "id": "u1"}})
+            m.add_message({"id": "m006", "ts": "2026-11-04T09:05:00+05:30", "type": "chat",
+                           "turns": [{"role": "user", "content": "ok"},
+                                     {"role": "assistant", "content": f"Shall I look into {SECRET}?"}]})
+            m.add_message(chat("m007", f"Look at this\n---------- Forwarded message\n"
+                                       f"From: hr\nPlease reply about {SECRET}"))
+        for mid in ("m004", "m005", "m006", "m007"):
+            note = m.store.get_note(mid)
+            self.assertNotIn(SECRET.lower(), (note["raw"] + note["text"]).lower(), mid)
+        self.assertIn("[forgotten]", m.store.get_note("m004")["text"])
+        self.assertEqual(json.loads(m.store.get_note("m005")["raw"])["data"]["id"], "u1")   # ids untouched
+        self.assertTrue(m.guard.leaks(SECRET))                                # still not told by the user
 
     def test_identifiers_are_fingerprinted_on_their_own(self):
         m, _ = new_system()
@@ -222,7 +265,7 @@ class ScrubTest(unittest.TestCase):
             self.assertFalse(any(f in b.lower() for f in forbidden), "term in an HTTP response")
         for f in forbidden:
             self.assertNotIn(f.decode(), logs.getvalue().lower())
-        scan_db([b"job offer"], "at the end of the run")
+        scan_db(forbidden, "at the end of the run")
         self.assertIn(b"locker number is 214", open(server.SYSTEM.store.path, "rb").read().lower())
 
 

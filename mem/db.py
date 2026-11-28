@@ -42,7 +42,8 @@ class Store:
             CREATE TABLE IF NOT EXISTS tombstones(
                 id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, label TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS fingerprints(
-                h TEXT PRIMARY KEY, tomb INTEGER NOT NULL, kind TEXT NOT NULL, hits INTEGER NOT NULL DEFAULT 0);
+                h TEXT PRIMARY KEY, tomb INTEGER NOT NULL, kind TEXT NOT NULL, hits INTEGER NOT NULL DEFAULT 0,
+                retold TEXT NOT NULL DEFAULT '');
         """)
         try:     # FTS5 (SQLite >= 3.42): overwrite deleted index content
             db.execute("INSERT INTO notes_fts(notes_fts, rank) VALUES('secure-delete', 1)")
@@ -181,12 +182,18 @@ class Store:
     def add_fingerprints(self, rows: list[tuple[str, int, str, int]]) -> None:
         with self._lock:
             self._db.executemany(
-                "INSERT OR REPLACE INTO fingerprints(h, tomb, kind, hits) VALUES (?,?,?,?)", rows)
+                "INSERT OR REPLACE INTO fingerprints(h, tomb, kind, hits, retold) VALUES (?,?,?,?,'')", rows)
 
-    def fingerprints(self) -> dict[str, tuple[int, str, int]]:
+    def fingerprints(self) -> dict[str, tuple[int, str, int, str]]:
+        """h -> (tombstone id, kind rare|plain, kept-note hits, retold timestamp or '')."""
         with self._lock:
-            rows = self._db.execute("SELECT h, tomb, kind, hits FROM fingerprints").fetchall()
-        return {h: (t, k, n) for h, t, k, n in rows}
+            rows = self._db.execute("SELECT h, tomb, kind, hits, retold FROM fingerprints").fetchall()
+        return {h: (t, k, n, r) for h, t, k, n, r in rows}
+
+    def mark_retold(self, h: str, ts: str) -> None:
+        """The user told us this again in their own words at `ts`: notes from then on may use it."""
+        with self._lock:
+            self._db.execute("UPDATE fingerprints SET retold=? WHERE h=? AND retold=''", (ts or "-", h))
 
     def bump_fingerprint(self, h: str) -> int:
         with self._lock:

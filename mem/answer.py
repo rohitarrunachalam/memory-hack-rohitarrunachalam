@@ -97,7 +97,7 @@ def answer_question(question: str, store, llm, guard) -> dict:
     packed: list[tuple[int, dict, str, str]] = []                    # (rank, note, safe_text, block)
     used_tokens = 0
     for rank, n in enumerate(hits):
-        safe = _clip(guard.redact(n["text"]), NOTE_TOKENS)           # hook 2: fingerprints in
+        safe = _clip(guard.redact(n["text"], n["ts"]), NOTE_TOKENS)           # hook 2: fingerprints in
         block = _block(n, safe)
         t = approx_tokens(block)
         if used_tokens + t <= CONTEXT_TOKENS:

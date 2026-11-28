@@ -14,8 +14,6 @@ WRITES = frozenset({
     "calendar_create_event", "calendar_update_event", "calendar_cancel_event", "calendar_respond",
     "email_send", "email_reply", "docs_comment", "tasks_update",
     "reminders_create", "reminders_complete"})
-# writes that reach other people or change shared state: these also get the model review in the gate
-REVIEWED = WRITES - {"reminders_create", "reminders_complete"}
 
 
 class World:

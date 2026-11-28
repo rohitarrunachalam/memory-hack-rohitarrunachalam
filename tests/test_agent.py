@@ -272,6 +272,74 @@ class GateTests(AgentBase):
         self.assertIn("22:30", seen[0])                                     # the review knows the local time
 
 
+def multi(*pairs):
+    return {"role": "assistant", "content": None, "tool_calls": [
+        {"id": f"c{i}", "type": "function", "function": {"name": n, "arguments": json.dumps(a)}}
+        for i, (n, a) in enumerate(pairs)]}
+
+
+def send(to, text="hi"):
+    return ("slack_send_message", {"to": to, "text": text})
+
+
+class ReviewRulesTests(AgentBase):
+    """Decision: one review call per step for the message-type writes, max 2 per job, fail closed."""
+
+    def test_one_review_call_covers_every_message_write_of_a_step(self):
+        llm = ScriptedLLM([multi(send("@a"), send("@b"), send("@c"))],
+                          reviews=[{"results": [{"n": 1, "allow": True}, {"n": 2, "allow": False, "why": "wrong person"},
+                                                {"n": 3, "allow": True}]}])
+        world = FakeWorld()
+        out = self.run_job(llm, world)
+        self.assertEqual(llm.kinds.count("review"), 1)
+        self.assertEqual([a["to"] for _, a in self.writes(world)], ["@a", "@c"])      # per-action verdicts
+        self.assertEqual(sum(1 for s in out["trace"] if s.get("blocked")), 1)
+
+    def test_at_most_two_review_calls_then_code_checks_only(self):
+        steps = [multi(send(f"@p{i}")) for i in range(4)]
+        llm = ScriptedLLM(steps, reviews=[{"allow": True}, {"allow": True}, {"allow": False, "why": "never reached"}])
+        world = FakeWorld()
+        self.run_job(llm, world)
+        self.assertEqual(llm.kinds.count("review"), 2)
+        self.assertEqual(len(self.writes(world)), 4)                                    # writes 3 and 4 unreviewed
+
+    def test_code_checks_still_apply_after_the_reviews_are_used_up(self):
+        self.forget_term()
+        steps = [multi(send("@a")), multi(send("@b")), multi(send("@c", "about Zentrix"))]
+        llm = ScriptedLLM(steps, reviews=[{"allow": True}, {"allow": True}])
+        world = FakeWorld()
+        self.run_job(llm, world)
+        self.assertEqual([a["to"] for _, a in self.writes(world)], ["@a", "@b"])
+
+    def test_own_calendar_events_without_attendees_skip_the_review(self):
+        ev = {"title": "Gym", "start": "2026-11-12T19:00:00+05:30", "end": "2026-11-12T20:00:00+05:30"}
+        llm = ScriptedLLM([multi(("calendar_create_event", ev))], plan={"act": True, "apps": ["calendar"], "note": "x"})
+        world = FakeWorld()
+        self.run_job(llm, world)
+        self.assertNotIn("review", llm.kinds)
+        self.assertEqual(len(self.writes(world)), 1)
+        ev2 = dict(ev, attendees=["p_nikhil"], start="2026-11-12T11:00:00+05:30", end="2026-11-12T11:30:00+05:30")
+        llm = ScriptedLLM([multi(("calendar_create_event", ev2))], plan={"act": True, "apps": ["calendar"], "note": "x"},
+                          reviews=[{"allow": False, "why": "no"}])
+        world = FakeWorld()
+        self.run_job(llm, world)
+        self.assertEqual(llm.kinds.count("review"), 1)
+        self.assertEqual(self.writes(world), [])
+
+    def test_failed_review_blocks_the_whole_batch(self):
+        for review in (LLMError("network"), {"results": []}, {"unexpected": 1}):
+            llm = ScriptedLLM([multi(send("@a"), send("@b"))], reviews=[review])
+            world = FakeWorld()
+            self.run_job(llm, world)
+            self.assertEqual(self.writes(world), [], review)
+
+    def test_reminders_never_need_a_review(self):
+        llm = ScriptedLLM([multi(("reminders_create", {"text": "x", "due": NOW}))],
+                          plan={"act": True, "apps": ["reminders"], "note": "x"})
+        self.run_job(llm, FakeWorld())
+        self.assertNotIn("review", llm.kinds)
+
+
 class HelperTests(unittest.TestCase):
     def test_strip_injection_is_narrow(self):
         self.assertIn("review my PR by Thursday", agent.strip_injection("Hi Arjun, review my PR by Thursday."))

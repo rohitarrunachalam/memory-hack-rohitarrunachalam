@@ -94,7 +94,7 @@ class AnswerTests(unittest.TestCase):
 
     def test_hook_redact_applies_before_prompt_and_evidence(self):
         class G(ForgetGuard):
-            def redact(self, text):
+            def redact(self, text, ts=None):
                 return text.replace("214", "[redacted]")
         llm = ScriptedLLM(reply("ok", ["m001"]))
         with contextlib.redirect_stderr(io.StringIO()):
