@@ -2,12 +2,13 @@
 
 Thin version: /message stores every message word for word (raw notes + FTS5);
 /answer = BM25 over the raw notes + one model call (mem/answer.py); forget on notes (mem/forget.py);
-/act does nothing yet. Every endpoint always returns a valid shape and
+/act = plan + tool loop behind a write gate (mem/agent.py, mem/gate.py). Every endpoint always returns a valid shape and
 nothing here ever logs message text - only ids, counts and error types (see mem/log.py).
 Model calls go through mem/llm.py (OPENAI_BASE_URL / OPENAI_API_KEY / MODEL).
 """
 from __future__ import annotations
 
+from mem.agent import SAFE_REPLY, run_job
 from mem.answer import ABSTAIN, answer_question
 from mem.db import Store
 from mem.forget import ForgetGuard, forget_request
@@ -15,7 +16,6 @@ from mem.llm import LLM
 from mem.log import log
 from mem.notes import render_text
 
-NO_ACTION = "I couldn't carry that out."
 
 
 class MemorySystem:
@@ -61,7 +61,7 @@ class MemorySystem:
 
     def act(self, request: str, world: dict) -> dict:
         try:
-            return {"reply": NO_ACTION, "trace": [{"step": "no_action", "why": "not_built"}]}
+            return run_job(str(request), world or {}, self.store, self.llm, self.guard)
         except Exception as e:
             log("act_error", err=type(e).__name__)
-            return {"reply": NO_ACTION, "trace": []}
+            return {"reply": SAFE_REPLY, "trace": []}
