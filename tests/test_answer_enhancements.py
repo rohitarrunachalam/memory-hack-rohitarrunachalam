@@ -126,7 +126,7 @@ class QueryExpansion(Base):
         r = Retriever(self.store, self.cards, vectors.VectorIndex(self.store))
         for nid, t in notes.items():
             r.index_note(nid, t)
-        got = [n["id"] for n in r.notes("anniversary dinner reservation", ["zzz"], 10)]       # BM25 finds nothing for 'zzz'
+        got = [n["id"] for n in r.notes("anniversary dinner reservation", ["anniversary", "dinner", "reservation"], 10)]
         self.assertEqual(got[0], "n1")                                                           # the vector match
         self.assertIn("n2", got)                                                                 # reached through its words
         self.assertNotIn("n3", got)

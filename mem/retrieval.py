@@ -49,15 +49,20 @@ class Retriever:
         return out[:limit]
 
     def _expansion_terms(self, ids: list[str], terms: list[str], n: int = 5) -> list[str]:
-        """The most frequent distinctive words of the top vector matches: they pull in lexical neighbours of a
-        question that shares no vocabulary with the stored evidence."""
+        """Distinctive words of the top vector matches (frequent there, rare elsewhere): they pull in lexical
+        neighbours of a question that shares no vocabulary with the stored evidence."""
         count: Counter = Counter()
         for nid in ids:
             note = self.store.get_note(nid)
             for w, _, _ in words((note or {}).get("text", "").lower()):
                 if len(w) >= 5 and w not in STOP and w not in terms and not w.isdigit():
                     count[w] += 1
-        return [w for w, _ in count.most_common(n)]
+        if not count:
+            return []
+        corpus = [x["text"].lower() for x in self.store.all_notes()]
+        df = {w: sum(1 for t in corpus if w in t) for w in count}
+        ranked = sorted(count, key=lambda w: (-(count[w] / (1 + df[w])), w))
+        return [w for w in ranked if df[w] <= max(8, len(corpus) // 10)][:n]
 
     def _note(self, nid: str) -> dict | None:
         n = self.store.get_note(nid)
