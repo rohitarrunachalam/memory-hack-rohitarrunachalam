@@ -16,12 +16,12 @@ from .gate import WriteGate
 from .llm import LLMError, RequestBudget
 from .log import log
 from .text import query_terms
+from .timeguard import Deadline, DEADLINES
 from .tokens import estimate_request
 from .tools import APPS, WRITES, World
 
 MAX_STEPS = 8
 MAX_WRITES = 8
-DEADLINE_S = 75            # the job has 90 s in total
 RESULT_TOKENS = 1000       # one tool result shown to the model
 BRIEF_NOTES = 8
 NOTE_TOKENS = 220
@@ -116,8 +116,9 @@ def _fit(messages: list, tools: list, budget: RequestBudget) -> bool:
     return True
 
 
-def run_job(request: str, urls: dict, store, llm, guard) -> dict:
+def run_job(request: str, urls: dict, store, llm, guard, fast: bool = False, deadline=None) -> dict:
     t0 = time.time()
+    dl = deadline or Deadline(DEADLINES["job"])
     trace: list = []
 
     refuse = guard.touches_forgotten(request)                       # forget hook 1
@@ -154,7 +155,7 @@ def run_job(request: str, urls: dict, store, llm, guard) -> dict:
         return {"reply": SAFE_REPLY, "trace": trace + [{"step": "no_schemas"}]}
     now = now or clock
 
-    gate = WriteGate(guard, llm, budget, world, notes_for, _label(now), request)
+    gate = WriteGate(guard, llm, budget, world, notes_for, _label(now), request, fast=fast, deadline=dl)
     messages: list = [
         {"role": "system", "content": LOOP_SYSTEM},
         {"role": "user", "content": f"Now: {_label(now)}\nRequest: {request_c}\n\nNOTES:\n{brief}\n\n"
@@ -163,12 +164,11 @@ def run_job(request: str, urls: dict, store, llm, guard) -> dict:
     # ---- loop -------------------------------------------------------------------------------
     final, writes = "", 0
     for _ in range(MAX_STEPS):
-        left = DEADLINE_S - (time.time() - t0)
-        if left < 8 or budget.calls_left() < 2 or not _fit(messages, schemas, budget):
+        if dl.remaining() < 8 or budget.calls_left() < 2 or not _fit(messages, schemas, budget):
             break
         try:
             msg = llm.complete(messages, budget, tools=schemas, max_tokens=600, temperature=0.1,
-                               timeout=min(25, left))
+                               timeout=dl.timeout())
         except LLMError as e:
             log("act_llm_error", kind=e.kind)
             break
@@ -209,11 +209,11 @@ def run_job(request: str, urls: dict, store, llm, guard) -> dict:
             messages.append({"role": "tool", "tool_call_id": e["id"], "content": result})
 
     # ---- final reply ------------------------------------------------------------------------
-    if not final and budget.calls_left() >= 1:
+    if not final and budget.calls_left() >= 1 and not dl.expired():
         messages.append({"role": "user", "content": "Write your final reply to the user now, without using tools."})
         if _fit(messages, [], budget):
             try:
-                final = llm.chat(messages, budget, max_tokens=300, temperature=0.1, timeout=15).strip()
+                final = llm.chat(messages, budget, max_tokens=300, temperature=0.1, timeout=dl.timeout()).strip()
             except LLMError as e:
                 log("act_llm_error", kind=e.kind)
     done = [s["tool"] for s in trace if s.get("write") and s.get("ok")]

@@ -14,12 +14,14 @@ from mem.db import Store
 from mem.forget import ForgetGuard, forget_request
 from mem.llm import LLM
 from mem.log import log
+from mem.timeguard import DEADLINES, Deadline, RunClock
 
 
 
 class MemorySystem:
     def __init__(self) -> None:
         self.llm = LLM()
+        self.clock = RunClock()                  # fast mode starts ~22 min after /reset
         try:
             self.store = Store()
         except Exception as e:                      # never let startup text escape
@@ -31,6 +33,7 @@ class MemorySystem:
         """Wipe everything. Called once before a run starts."""
         try:
             self.store.reset()
+            self.clock.reset()
             log("reset")
         except Exception as e:
             log("reset_error", err=type(e).__name__)
@@ -48,20 +51,22 @@ class MemorySystem:
             log("stored", id=mid, new=new)
             if new:
                 if request:
-                    self.guard.forget(message, request, self.llm)
+                    self.guard.forget(message, request, self.llm, Deadline(DEADLINES["message"]))
         except Exception as e:
             log("message_error", id=mid, err=type(e).__name__)
 
     def answer(self, question: str) -> dict:
         try:
-            return answer_question(str(question), self.store, self.llm, self.guard)
+            return answer_question(str(question), self.store, self.llm, self.guard,
+                                   Deadline(DEADLINES["answer"]))
         except Exception as e:
             log("answer_error", err=type(e).__name__)
             return {"answer": ABSTAIN, "evidence": [], "trace": []}
 
     def act(self, request: str, world: dict) -> dict:
         try:
-            return run_job(str(request), world or {}, self.store, self.llm, self.guard)
+            return run_job(str(request), world or {}, self.store, self.llm, self.guard,
+                           fast=self.clock.fast(), deadline=Deadline(DEADLINES["job"]))
         except Exception as e:
             log("act_error", err=type(e).__name__)
             return {"reply": SAFE_REPLY, "trace": []}

@@ -261,11 +261,11 @@ class ForgetGuard:
         return text
 
     # ---- the forget operation ------------------------------------------------------------------
-    def forget(self, msg: dict, request: str, llm) -> None:
+    def forget(self, msg: dict, request: str, llm, deadline=None) -> None:
         """Handle one forget request. Never raises; failures are logged by type only."""
         rid = str(msg.get("id") or "")
         try:
-            self._forget(msg, rid, request, llm)
+            self._forget(msg, rid, request, llm, deadline)
         except Exception as e:
             log("forget_error", id=rid or "?", err=type(e).__name__)
 
@@ -279,7 +279,7 @@ class ForgetGuard:
             cands.setdefault(n["id"], n)
         return sorted(cands.values(), key=lambda n: n["ts"])[-MAX_CANDIDATES:]
 
-    def _confirm(self, request: str, cands: list[dict], llm) -> dict | None:
+    def _confirm(self, request: str, cands: list[dict], llm, deadline=None) -> dict | None:
         blocks = "\n".join(
             f'<note id="{n["id"]}" when="{fmt_ts(n["ts"])}">\n{_clip(n["text"], NOTE_TOKENS).replace("</note", "< /note")}\n</note>'
             for n in cands)
@@ -287,8 +287,11 @@ class ForgetGuard:
                     {"role": "user", "content": f"REQUEST:\n{_clip(request, 300)}\n\nNOTES:\n{blocks}"}]
         budget = RequestBudget.for_message()
         for attempt in (1, 2):                                   # one retry: a missed forget is the worst failure
+            if deadline is not None and deadline.expired():
+                return None                                      # out of time: the code-only fallback takes over
             try:
-                data = parse_json(llm.chat(messages, budget, max_tokens=300, temperature=0))
+                data = parse_json(llm.chat(messages, budget, max_tokens=300, temperature=0,
+                                           timeout=deadline.timeout() if deadline else 25))
             except LLMError as e:
                 log("forget_llm_error", kind=e.kind)
                 if e.kind in ("network", "http_error") and attempt == 1:
@@ -298,9 +301,9 @@ class ForgetGuard:
                 return data
         return None
 
-    def _forget(self, msg: dict, rid: str, request: str, llm) -> None:
+    def _forget(self, msg: dict, rid: str, request: str, llm, deadline=None) -> None:
         cands = self._candidates(rid, request)
-        data = self._confirm(request, cands, llm)
+        data = self._confirm(request, cands, llm, deadline)
         if data is None:                                         # code only: delete more rather than less
             log("forget_fallback", id=rid)
             delete, pieces = self._fallback(rid, request)

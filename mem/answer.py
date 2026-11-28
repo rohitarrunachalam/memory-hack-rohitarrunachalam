@@ -77,7 +77,7 @@ def _abstain(trace: list, why: str) -> dict:
     return {"answer": ABSTAIN, "evidence": [], "trace": trace}
 
 
-def answer_question(question: str, store, llm, guard) -> dict:
+def answer_question(question: str, store, llm, guard, deadline=None) -> dict:
     trace: list = []
 
     direct = guard.touches_forgotten(question)                       # hook 1: tombstone check
@@ -116,8 +116,11 @@ def answer_question(question: str, store, llm, guard) -> dict:
     in_context = {n["id"]: safe for _, n, safe, _ in packed}
     trace.append({"step": "context", "ids": sorted(in_context)})
 
+    if deadline is not None and deadline.expired():
+        return _abstain(trace, "no_time")
     try:
-        out = llm.chat(messages_for(packed), budget, max_tokens=MAX_OUT, temperature=0.1)
+        out = llm.chat(messages_for(packed), budget, max_tokens=MAX_OUT, temperature=0.1,
+                       timeout=deadline.timeout() if deadline else 25)
     except LLMError as e:
         log("answer_llm_error", kind=e.kind)
         return _abstain(trace, "llm_" + e.kind)

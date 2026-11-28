@@ -34,7 +34,7 @@ MAX_REVIEWS = 2            # review calls per job; later writes get the code che
 # message-type writes always get a review; calendar events only when they have attendees
 REVIEW_ALWAYS = frozenset({
     "slack_send_message", "slack_schedule_message", "email_send", "email_reply", "docs_comment",
-    "calendar_cancel_event", "calendar_respond", "tasks_update"})
+    "calendar_cancel_event", "calendar_respond"})   # cancel/respond notify other people
 
 
 def _dt(s):
@@ -49,9 +49,11 @@ def _overlaps(a0, a1, b0, b1) -> bool:
 
 
 class WriteGate:
-    def __init__(self, guard, llm, budget, world, notes_for, now_label: str, request: str):
+    def __init__(self, guard, llm, budget, world, notes_for, now_label: str, request: str,
+                 fast: bool = False, deadline=None):
         self.guard, self.llm, self.budget, self.world = guard, llm, budget, world
         self.notes_for, self.now_label, self.request = notes_for, now_label, request
+        self.fast, self.deadline = fast, deadline          # fast mode: code checks only, writes are not blocked
         self.reviews_used = 0
 
     def precheck(self, name: str, args: dict) -> tuple[bool, str]:
@@ -64,11 +66,25 @@ class WriteGate:
                 return False, problem
         return True, ""
 
-    @staticmethod
-    def needs_review(name: str, args: dict) -> bool:
+    def needs_review(self, name: str, args: dict) -> bool:
         if name in REVIEW_ALWAYS:
             return True
-        return name in ("calendar_create_event", "calendar_update_event") and bool(args.get("attendees"))
+        if name in ("calendar_create_event", "calendar_update_event"):
+            return bool(args.get("attendees"))
+        if name == "tasks_update":
+            return self._shared_task(args)
+        return False
+
+    def _shared_task(self, args: dict) -> bool:
+        """A task update is reviewed only if other people are involved: it changes the assignee, adds a
+        comment (visible to others), or the task has a reporter other than its assignee."""
+        if args.get("assignee") or args.get("comment"):
+            return True
+        ok, task = self.world.call("tasks_get", {"key": args.get("key", "")})
+        if not ok or not isinstance(task, dict):
+            return True                                        # cannot tell: treat as shared
+        reporter, assignee = task.get("reporter"), task.get("assignee")
+        return bool(reporter) and reporter != assignee
 
     def check(self, name: str, args: dict) -> tuple[bool, str]:
         """precheck, then a review of just this action if it needs one (used for single writes)."""
@@ -115,7 +131,7 @@ class WriteGate:
         get the code checks only. If the review cannot be done or understood, the writes are blocked."""
         if not items:
             return []
-        if self.reviews_used >= MAX_REVIEWS:
+        if self.fast or self.reviews_used >= MAX_REVIEWS:
             return [(True, "")] * len(items)
         blocked = [(False, "could not verify this action; do not retry it")] * len(items)
         if self.budget.calls_left() < 1:
@@ -129,7 +145,10 @@ class WriteGate:
                     {"role": "user", "content": f"Now: {self.now_label}\nUser's request: {_clip(self.request, 200)}\n"
                                                 f"ACTIONS:\n{actions}\n\nNOTES:\n{notes}"}]
         try:
-            data = parse_json(self.llm.chat(messages, self.budget, max_tokens=80 * len(items) + 60, temperature=0))
+            if self.deadline is not None and self.deadline.expired():
+                return blocked
+            data = parse_json(self.llm.chat(messages, self.budget, max_tokens=80 * len(items) + 60, temperature=0,
+                                            timeout=self.deadline.timeout() if self.deadline else 25))
         except LLMError as e:
             log("gate_llm_error", kind=e.kind)
             return blocked
