@@ -46,6 +46,7 @@ class FakeGateway:
     note id and say `answer_text`."""
     def __init__(self):
         self.answer_text, self.calls, self.fail_first = "Here is what I have.", [], 0
+        self.cite_marker = None                                  # cite the note containing this text (else the first)
 
     @property
     def model_calls(self):
@@ -68,7 +69,9 @@ class FakeGateway:
             out = {"delete": ids + ["not-a-candidate"], "terms": [SECRET, "job offer", "locker 214", "the"]}
         else:
             ids = re.findall(r'<note id="([^"]+)"', user)
-            out = {"answer": self.answer_text, "used": ids[:1]}
+            marked = [i for i, t in re.findall(r'<note id="([^"]+)"[^>]*>\n(.*?)\n</note>', user, re.S)
+                      if self.cite_marker and self.cite_marker in t]
+            out = {"answer": self.answer_text, "used": marked[:1] or ids[:1]}
         return 200, json.dumps({"choices": [{"message": {"content": json.dumps(out)}}]}).encode()
 
 
@@ -187,6 +190,7 @@ class ForgetUnit(unittest.TestCase):
         self.assertEqual(m.guard.redact(f"looking at {SECRET}", old), "looking at [forgotten]")   # older note: redacted
         self.assertEqual(m.guard.redact(f"accepted {SECRET}", "2026-11-05T10:00:00+05:30"), f"accepted {SECRET}")
         gw.answer_text = f"You accepted the {SECRET} offer."
+        gw.cite_marker = "accepted"
         out = m.answer(f"Did I accept the {SECRET} offer?")
         self.assertIn(SECRET, out["answer"])
         self.assertEqual([e["message_id"] for e in out["evidence"]], ["m010"])
