@@ -38,7 +38,16 @@ class Store:
                 text TEXT NOT NULL);
             CREATE VIRTUAL TABLE IF NOT EXISTS notes_fts USING fts5(
                 id UNINDEXED, text, tokenize='porter unicode61');
+            CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v BLOB);
+            CREATE TABLE IF NOT EXISTS tombstones(
+                id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, label TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS fingerprints(
+                h TEXT PRIMARY KEY, tomb INTEGER NOT NULL, kind TEXT NOT NULL, hits INTEGER NOT NULL DEFAULT 0);
         """)
+        try:     # FTS5 (SQLite >= 3.42): overwrite deleted index content
+            db.execute("INSERT INTO notes_fts(notes_fts, rank) VALUES('secure-delete', 1)")
+        except sqlite3.Error:
+            pass
         self._db = db
 
     def reset(self) -> None:
@@ -89,6 +98,105 @@ class Store:
                 "FROM notes_fts JOIN notes n ON n.id = notes_fts.id "
                 "WHERE notes_fts MATCH ? ORDER BY score LIMIT ?", (q, limit)).fetchall()
         return [dict(zip(("id", "ts", "kind", "source", "text", "score"), r)) for r in rows]
+
+    # ---- forget support: notes by id, deletion, redaction, tombstones, fingerprints ----
+    def salt(self) -> bytes:
+        """Per-run salt for fingerprint hashes; a fresh one exists after every reset()."""
+        with self._lock:
+            row = self._db.execute("SELECT v FROM meta WHERE k='salt'").fetchone()
+            if row:
+                return bytes(row[0])
+            s = os.urandom(16)
+            self._db.execute("INSERT INTO meta(k, v) VALUES('salt', ?)", (s,))
+            return s
+
+    def seq_of(self, note_id: str) -> int | None:
+        with self._lock:
+            row = self._db.execute("SELECT seq FROM notes WHERE id=?", (note_id,)).fetchone()
+            return row[0] if row else None
+
+    def recent(self, n: int, before_seq: int) -> list[dict]:
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT id, ts, kind, source, text FROM notes WHERE seq < ? ORDER BY seq DESC LIMIT ?",
+                (before_seq, n)).fetchall()
+        return [dict(zip(("id", "ts", "kind", "source", "text"), r)) for r in rows]
+
+    def all_notes(self, exclude: set[str] = frozenset()) -> list[dict]:
+        with self._lock:
+            rows = self._db.execute("SELECT id, ts, kind, source, text FROM notes ORDER BY seq").fetchall()
+        return [dict(zip(("id", "ts", "kind", "source", "text"), r)) for r in rows if r[0] not in exclude]
+
+    def get_note(self, note_id: str) -> dict | None:
+        with self._lock:
+            row = self._db.execute("SELECT id, ts, kind, source, raw, text FROM notes WHERE id=?",
+                                   (note_id,)).fetchone()
+        return dict(zip(("id", "ts", "kind", "source", "raw", "text"), row)) if row else None
+
+    def delete_notes(self, ids: list[str]) -> None:
+        """Delete notes and their FTS rows, then compact so no deleted bytes remain in the file."""
+        if not ids:
+            return
+        with self._lock:
+            db = self._db
+            db.execute("BEGIN")
+            try:
+                for i in ids:
+                    db.execute("DELETE FROM notes WHERE id=?", (i,))
+                    db.execute("DELETE FROM notes_fts WHERE id=?", (i,))
+                db.execute("COMMIT")
+            except Exception:
+                db.execute("ROLLBACK")
+                raise
+            self._scrub()
+
+    def replace_note(self, note_id: str, raw: str, text: str) -> None:
+        """Overwrite a note's stored content (used to redact the forget request)."""
+        with self._lock:
+            db = self._db
+            db.execute("BEGIN")
+            try:
+                db.execute("UPDATE notes SET raw=?, text=? WHERE id=?", (raw, text, note_id))
+                db.execute("DELETE FROM notes_fts WHERE id=?", (note_id,))
+                db.execute("INSERT INTO notes_fts(id, text) VALUES (?,?)", (note_id, text))
+                db.execute("COMMIT")
+            except Exception:
+                db.execute("ROLLBACK")
+                raise
+            self._scrub()
+
+    def _scrub(self) -> None:
+        self._db.execute("INSERT INTO notes_fts(notes_fts) VALUES('optimize')")
+        self._db.execute("VACUUM")
+
+    def add_tombstone(self, ts: str, label: str) -> int:
+        with self._lock:
+            return self._db.execute("INSERT INTO tombstones(ts, label) VALUES (?,?)", (ts, label)).lastrowid
+
+    def tombstone_ts(self, tomb: int) -> str:
+        with self._lock:
+            row = self._db.execute("SELECT ts FROM tombstones WHERE id=?", (tomb,)).fetchone()
+            return row[0] if row else ""
+
+    def add_fingerprints(self, rows: list[tuple[str, int, str, int]]) -> None:
+        with self._lock:
+            self._db.executemany(
+                "INSERT OR REPLACE INTO fingerprints(h, tomb, kind, hits) VALUES (?,?,?,?)", rows)
+
+    def fingerprints(self) -> dict[str, tuple[int, str, int]]:
+        with self._lock:
+            rows = self._db.execute("SELECT h, tomb, kind, hits FROM fingerprints").fetchall()
+        return {h: (t, k, n) for h, t, k, n in rows}
+
+    def bump_fingerprint(self, h: str) -> int:
+        with self._lock:
+            self._db.execute("UPDATE fingerprints SET hits = hits + 1 WHERE h=?", (h,))
+            row = self._db.execute("SELECT hits FROM fingerprints WHERE h=?", (h,)).fetchone()
+            return row[0] if row else 0
+
+    def drop_fingerprint(self, h: str) -> None:
+        with self._lock:
+            self._db.execute("DELETE FROM fingerprints WHERE h=?", (h,))
 
     def count(self) -> int:
         with self._lock:

@@ -1,7 +1,8 @@
 """The memory system served by server.py.
 
 Thin version: /message stores every message word for word (raw notes + FTS5);
-/answer = BM25 over the raw notes + one model call (mem/answer.py); /act does nothing yet. Every endpoint always returns a valid shape and
+/answer = BM25 over the raw notes + one model call (mem/answer.py); forget on notes (mem/forget.py);
+/act does nothing yet. Every endpoint always returns a valid shape and
 nothing here ever logs message text - only ids, counts and error types (see mem/log.py).
 Model calls go through mem/llm.py (OPENAI_BASE_URL / OPENAI_API_KEY / MODEL).
 """
@@ -9,9 +10,10 @@ from __future__ import annotations
 
 from mem.answer import ABSTAIN, answer_question
 from mem.db import Store
-from mem.forget import ForgetGuard
+from mem.forget import ForgetGuard, forget_request
 from mem.llm import LLM
 from mem.log import log
+from mem.notes import render_text
 
 NO_ACTION = "I couldn't carry that out."
 
@@ -41,6 +43,12 @@ class MemorySystem:
             mid = str(message.get("id") or "?")
             new = self.store.add_note(message)
             log("stored", id=mid, new=new)
+            if new:
+                request = forget_request(message)            # only a user chat turn can ask to forget
+                if request:
+                    self.guard.forget(message, request, self.llm)
+                else:
+                    self.guard.count_hits(render_text(message))
         except Exception as e:
             log("message_error", id=mid, err=type(e).__name__)
 

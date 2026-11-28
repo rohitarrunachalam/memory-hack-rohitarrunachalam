@@ -15,6 +15,7 @@ from datetime import datetime
 
 from .llm import LLMError, RequestBudget
 from .log import log
+from .text import query_terms  # noqa: F401  (re-exported)
 from .tokens import approx_tokens, estimate_request
 
 ABSTAIN = "I don't know - I don't have anything stored that answers that."
@@ -24,13 +25,6 @@ QUESTION_TOKENS = 300
 SNIPPET_CHARS = 300        # evidence text per note
 TOP_K = 20
 MAX_OUT = 400
-
-STOP = frozenset("""a about above after again all also am an and any anything are as at be been before being
-but by can could did do does doing down for from had has have having he her here hers him his how i if in into
-is it its me more most my mine no nor not of off on once only or our ours out over own same she should so some
-something such than that the their theirs them then there these they this those through to too under until up
-very was we were what whats when where which while who whom whose why will with would you your yours tell
-show give know remember""".split())
 
 SYSTEM = """You answer questions about the user's life using ONLY the NOTES below: an archive of their chats \
 with an assistant and of events in their apps (Slack, email, calendar, docs, tickets).
@@ -51,15 +45,6 @@ def fmt_ts(ts: str) -> str:
         return datetime.fromisoformat(ts).strftime("%Y-%m-%d %a %H:%M")
     except (ValueError, TypeError):
         return ts or ""
-
-
-def query_terms(question: str) -> list[str]:
-    seen, out = set(), []
-    for w in re.findall(r"[^\W_]+", question.lower()):
-        if len(w) >= 2 and w not in STOP and w not in seen:
-            seen.add(w)
-            out.append(w)
-    return out[:20]
 
 
 def _clip(text: str, tokens: int) -> str:

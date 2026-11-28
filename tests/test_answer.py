@@ -132,6 +132,9 @@ class AnswerTests(unittest.TestCase):
                 out = orig(self, messages, budget, **kw)
                 seen.append((budget.calls_used, budget.tokens_used))
                 return out
+        saved = {k: os.environ.get(k) for k in ("OPENAI_BASE_URL", "OPENAI_API_KEY")}
+        self.addCleanup(lambda: [os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+                                 for k, v in saved.items()])
         os.environ["OPENAI_BASE_URL"], os.environ["OPENAI_API_KEY"] = "http://g.test/v1", "k"
         with contextlib.redirect_stderr(io.StringIO()):
             out = ans.answer_question("locker?", self.store, Spy(), self.guard)
@@ -151,6 +154,9 @@ class AnswerTests(unittest.TestCase):
 
 class SystemTests(unittest.TestCase):
     def test_memory_system_answer_shape_when_model_unconfigured(self):
+        saved = {k: os.environ.get(k) for k in ("MEMORY_DB", "OPENAI_BASE_URL")}
+        self.addCleanup(lambda: [os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+                                 for k, v in saved.items()])
         os.environ["MEMORY_DB"] = os.path.join(tempfile.mkdtemp(), "m.db")
         os.environ["OPENAI_BASE_URL"] = ""
         m = memory.MemorySystem()
