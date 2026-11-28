@@ -152,3 +152,42 @@ checked for leaks.
 
 - Time: estimate about 20 of the 30 minutes, to be confirmed by a latency probe.
 - Test the model on the practice abstention cases (unmentioned relative; forgotten topic).
+
+---
+
+# Decisions recorded after the first build (thin forget, thin /act)
+
+Status of the build at this point: raw notes + FTS5 (BM25), one-call answers with citation checks,
+thin forget on notes, thin `/act` behind a write gate. Practice score 94.7 with the LLM judge
+(0 hallucinated, 0 harmful). Cards, vectors and structured copies are not built yet.
+
+## Write-gate reviews (`/act`)
+- One review call per step, covering every message-type write in that step: send, email, reply,
+  comment, and calendar events with attendees. At most 2 review calls per job. After the 2 are used,
+  further writes get the code checks only (leak check, calendar clash/duplicate).
+- The user's own calendar events with no attendees get the code checks only, no review.
+- If a review call fails, the writes it covered are still blocked.
+- The review prompt is not tuned for single practice cases. A flight or trip becomes a one-off busy
+  window once cards exist, and the code clash check catches it.
+
+## Mentions of a forgotten fact after the forget
+- The user tells us the fact again in their own chat words: new information. Store the note raw, mark
+  the matching fingerprints as retold, allow answers from the newer note. Older notes stay redacted.
+- Anyone else mentions it later (other people, apps, the assistant, the user acting in an app): redact
+  before storing, so the term never lands in the DB.
+
+## Forget when the confirm call fails
+Retry once if there is time. If it still fails, fall back to code only:
+- search notes from before the request using the request's own nouns and identifiers, delete the top
+  matches; a bare "forget that" means the previous few user turns;
+- fingerprint the identifiers and capitalised terms from those notes;
+- delete more rather than less.
+
+## Accepted trade-offs
+- Forget is note-level: a mixed note is deleted whole.
+- Over-deleting on the fallback path is deliberate (a leak costs prize eligibility, a wrong answer does not).
+
+## Next
+Extraction with cards first (updates and cancellations, attribution, rules, busy windows for the gate),
+then vectors: fastembed with MiniLM, downloaded at build time to /opt/models, run offline
+(HF_HUB_OFFLINE=1), verified with networking off.
