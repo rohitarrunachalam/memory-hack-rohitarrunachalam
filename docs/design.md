@@ -241,3 +241,46 @@ then vectors: fastembed with MiniLM, downloaded at build time to /opt/models, ru
 - Rules are shown to the review model as text; they are not yet parsed into code-enforced fields.
 - Forget deletes whole cards that have a version from a deleted note, and the cards below them. The raw notes
   those child cards came from are not deleted.
+
+---
+
+# Decisions recorded after the cards round (rules, vectors, state, split)
+
+## Decided by the participant
+- Travel plans with no end time block from 2 hours before the start until the end of that day. Other plans
+  with a start but no end last 1 hour.
+- Re-stating an active plan or to-do with the same key + subject is an update (kept).
+- No noise filter: filler messages still move "now". Extraction runs on every message except assistant echoes.
+- A dropped cancel is risky, so before an unmatched upd/cancel/done is given up, a cheap code match runs: if
+  EXACTLY ONE active card with the same subject shares most of the key words, the op is applied to it.
+  Reconcile (a model call) stays for later; key drift is left to the candidate id for now.
+- On a FORGET, the notes behind the cards below the forgotten card are deleted too ("delete more"). A plain
+  cancel never deletes notes.
+- Rules are parsed into code checks: quiet hours, never contact X, always cc Y. Quiet hours with no end run
+  21:00-06:00; a deferred message goes at 09:00 (or the end of the quiet hours if later). Rules that cannot
+  be parsed stay text for the review.
+- Vectors: fastembed with MiniLM (all-MiniLM-L6-v2), downloaded by build.sh into /opt/models, run offline
+  (HF_HUB_OFFLINE=1, local_files_only), checked with networking off. Retrieval is a UNION of BM25 and vectors.
+- Calendar and ticket state is computed in code from app events (change log per object) and shown first in the
+  answer context. The long-message split is built.
+
+## Built as decided
+- `mem/rules.py`, gate `apply_rules`: a quiet-hours Slack send is rewritten into a scheduled message at the
+  deferral time; a scheduled message inside quiet hours is moved; email in quiet hours is blocked with a
+  reminder advice (email cannot be scheduled); never-contact blocks; always-cc adds the person. Who a rule is
+  about is resolved through the contacts tool. These apply in every mode, fast mode included.
+- Long messages: one extraction call if the text fits 3,000 tokens, otherwise two calls (head and tail parts, cut
+  at a paragraph break; above 6,000 tokens the middle is dropped so a P.S. at the end is never lost). Candidate
+  cards are limited to 600 tokens per call of a split message. A split message never uses more than the 2 calls.
+  A forget request in the last line of a long message is found by focusing on the forget sentence (or the tail).
+- `mem/structured.py`: events, tasks and reminders with a change log, from app events, by code. Only structured
+  fields are stored (never descriptions, comments or bodies), so text planted there cannot reach a prompt
+  through this layer. Forget deletes objects with a source in deleted notes.
+- `mem/retrieval.py`: BM25 and vector results interleaved, vector hits need cosine >= 0.30, every hit is
+  re-checked against the store; forget deletes vectors with the notes and cards.
+- Scrub: `optimize` + `secure-delete` now cover all three FTS indexes (notes, cards, state) before VACUUM; a test
+  found residual index terms after a forget and the fix is covered by tests (also for the stemmed form).
+
+## Open / not built
+- Reconcile call; a model-free noise filter; rules with fields beyond quiet / never / cc; recurring plans
+  (`rec`) are stored and shown but not used for busy windows.
