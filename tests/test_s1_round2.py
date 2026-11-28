@@ -39,6 +39,18 @@ class SameEvent(CardGate):
                                                            "end": f"{FLIGHT_DAY}T08:00:00+05:30"})[0])      # another event clashes
 
 
+class RoutineTitleInItsSlot(CardGate):
+    def test_a_short_title_in_the_routines_own_slot_is_the_routine_but_other_events_still_clash(self):
+        self.cards.create({"type": "plan", "key": "gym evening batch", "subject": "user", "family": "gym"},
+                          dict(ver("7 pm gym"), rec="weekly thu 19:00-20:00"))
+        g = self.gate()
+        mk = lambda title, start, end: g.check("calendar_create_event", {"title": title, "start": f"2026-11-12T{start}:00+05:30",
+                                                                         "end": f"2026-11-12T{end}:00+05:30"})
+        self.assertTrue(mk("Gym", "19:00", "20:00")[0])                      # the routine itself, same slot
+        self.assertFalse(mk("Dentist", "19:00", "19:45")[0])                 # a different event in that slot
+        self.assertFalse(mk("Gym", "19:45", "20:30")[0])                     # same words but not the same slot
+
+
 class ClaimsWithoutWrites(AgentBase):
     def go(self, llm, world):
         w, orig = world, agent.World

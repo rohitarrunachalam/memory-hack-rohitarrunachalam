@@ -273,6 +273,8 @@ class WriteGate:
             key_words = self._content_words(card["key"])
             if key_words and len(key_words & words) * 2 >= len(key_words):
                 continue                                     # this event IS that plan (e.g. moving the dentist)
+            if words and words <= key_words and abs((s - a).total_seconds()) <= 1800:
+                continue                                     # a short title ("Gym") in the plan's slot IS the plan
             return (f"clashes with a known commitment ({self.guard.redact(card['key'], None)}, "
                     f"{a.strftime('%a %d %b %H:%M')}-{b.strftime('%H:%M')}) that is not on the calendar; "
                     "pick another time or tell the user")
