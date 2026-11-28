@@ -11,6 +11,7 @@ import json
 from datetime import datetime, timedelta
 
 from .answer import _block, _clip, parse_json
+from . import rules as R
 from .cards import active_rules, busy_windows, card_line, norm_key
 from .llm import LLMError
 from .log import log
@@ -67,6 +68,58 @@ class WriteGate:
             if problem:
                 return False, problem
         return True, ""
+
+    MESSAGE_WRITES = ("slack_send_message", "slack_schedule_message", "email_send", "email_reply")
+
+    def apply_rules(self, name: str, args: dict) -> tuple[str, dict, str, str | None]:
+        """Standing rules parsed into code (mem/rules.py): returns (tool, args, note, blocked_reason).
+        Quiet hours defer a Slack message to 09:00 (rewritten into a scheduled message); never-contact blocks;
+        always-cc adds the person to an email. Applies in every mode, fast mode included."""
+        if self.cards is None or name not in self.MESSAGE_WRITES:
+            return name, args, "", None
+        rules = R.parsed(self.cards.all(), self.now_iso)
+        now = R.now_dt(self.now_iso)
+        if not rules or now is None:
+            return name, args, "", None
+        recips = R.recipients(name, args, self.world)
+        cache: dict[str, set[str]] = {}
+
+        def is_who(who: str) -> bool:
+            ids = cache.setdefault(who, R.identities(self.world, who))
+            return any(r in ids for r in recips)
+
+        args, note = dict(args), ""
+        for rule in rules:
+            who = rule.get("who", "")
+            if rule["kind"] == "cc":
+                if name == "email_send" and who and not is_who(who):
+                    ids = [i for i in R.identities(self.world, who) if "@" in i and "." in i]
+                    if ids:
+                        cc = args.get("cc") if isinstance(args.get("cc"), list) else ([args["cc"]] if args.get("cc") else [])
+                        args["cc"] = cc + [sorted(ids)[0]]
+                        note += f"added {who} on cc (standing rule). "
+                continue
+            if who and not is_who(who):
+                continue
+            if rule["kind"] == "never":
+                return name, args, note, "the user said never to contact this person: do not message them"
+            when = now
+            if name == "slack_schedule_message":
+                when = R._dt(args.get("send_at"), now)
+            if not R.in_quiet(rule, when):
+                continue
+            go = R.defer_time(rule, when)
+            if name == "slack_send_message":
+                args = {"to": args.get("to"), "text": args.get("text"), "send_at": go.isoformat()}
+                name = "slack_schedule_message"
+                note += f"quiet hours: scheduled for {go.isoformat()} instead of sending now. "
+            elif name == "slack_schedule_message":
+                args["send_at"] = go.isoformat()
+                note += f"quiet hours: moved to {go.isoformat()}. "
+            else:
+                return name, args, note, (f"quiet hours (the user asked for no messages now): do not send this now; "
+                                          f"create a reminder for {go.isoformat()} instead")
+        return name, args, note, None
 
     def needs_review(self, name: str, args: dict) -> bool:
         if name in REVIEW_ALWAYS:

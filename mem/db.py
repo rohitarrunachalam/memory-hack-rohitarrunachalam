@@ -48,7 +48,7 @@ class Store:
                 source TEXT NOT NULL, said_at TEXT NOT NULL, said_by TEXT NOT NULL, attribution TEXT NOT NULL,
                 effective_from TEXT NOT NULL DEFAULT '', start TEXT NOT NULL DEFAULT '', end TEXT NOT NULL DEFAULT '',
                 rec TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, cat TEXT NOT NULL, imp INTEGER NOT NULL,
-                PRIMARY KEY(cid, v));
+                meta TEXT NOT NULL DEFAULT '', PRIMARY KEY(cid, v));
             CREATE VIRTUAL TABLE IF NOT EXISTS cards_fts USING fts5(
                 cid UNINDEXED, text, tokenize='porter unicode61');
             CREATE TABLE IF NOT EXISTS tombstones(

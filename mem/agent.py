@@ -212,6 +212,10 @@ def run_job(request: str, urls: dict, store, llm, guard, fast: bool = False, dea
             if not ok:
                 e["blocked"] = why
                 continue
+            e["name"], e["args"], e["note"], why = gate.apply_rules(e["name"], e["args"])   # parsed standing rules
+            if why:
+                e["blocked"] = why
+                continue
             planned += 1
             if gate.needs_review(e["name"], e["args"]):
                 pending.append(e)
@@ -272,5 +276,9 @@ def _execute(e: dict, world: World, guard):
         return json.dumps({"blocked": e["blocked"]}), step
     ok, data = world.call(e["name"], e["args"])
     step["ok"] = ok
-    text = json.dumps({"ok": ok, "data": clean(data, guard)}, ensure_ascii=False)
+    step["tool"] = e["name"]                                         # the tool actually used (a rule may rewrite it)
+    out = {"ok": ok, "data": clean(data, guard)}
+    if e.get("note"):
+        out["note"] = e["note"]
+    text = json.dumps(out, ensure_ascii=False)
     return _clip(text, RESULT_TOKENS), step

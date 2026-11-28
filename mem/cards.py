@@ -62,7 +62,7 @@ def current(versions: list[dict], now: str) -> dict:
 
 
 _VCOLS = ("cid", "v", "value", "quote", "source", "said_at", "said_by", "attribution", "effective_from",
-          "start", "end", "rec", "status", "cat", "imp")
+          "start", "end", "rec", "status", "cat", "imp", "meta")
 _CCOLS = ("cid", "type", "key", "subject", "family", "parent", "obj_id")
 
 
@@ -98,10 +98,10 @@ class CardStore:
     def _insert_version(self, cid: str, v: int, ver: dict) -> None:
         self._db.execute(
             "INSERT INTO card_versions(cid, v, value, quote, source, said_at, said_by, attribution, "
-            "effective_from, start, end, rec, status, cat, imp) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "effective_from, start, end, rec, status, cat, imp, meta) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (cid, v, ver["value"], ver["quote"], ver["source"], ver["said_at"], ver["said_by"],
              ver["attribution"], ver.get("effective_from", ""), ver.get("start", ""), ver.get("end", ""),
-             ver.get("rec", ""), ver["status"], ver["cat"], ver["imp"]))
+             ver.get("rec", ""), ver["status"], ver["cat"], ver["imp"], ver.get("meta", "")))
 
     def _reindex(self, cid: str) -> None:
         card = self._card_row(cid)

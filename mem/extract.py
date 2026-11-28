@@ -16,6 +16,7 @@ from .cards import (AUTHORITY, CATS, MULTI, SINGLE, TYPES, CardStore, card_line,
 from .forget import PASTE_MARK
 from .llm import LLMError
 from .log import log
+from .rules import clean_rule
 from .notes import render_text
 from .text import STOP, query_terms
 
@@ -36,6 +37,9 @@ Types: single-valued (the same subject+key replaces the old value): fact, prefer
 instruction such as "never X after Y"), progress (a counter or state, e.g. episodes watched), relationship \
 (who someone is to the user, or "when I say X I mean Y"). Multi-valued: plan (something that will happen, with \
 start/end if it has a time), todo.
+For a rule you may add a parsed form: "rule": {"kind":"quiet","who":"person or empty for everyone","from":"21:00","to":"06:00"} \
+(no messages in those hours; leave "to" out if no end was said), {"kind":"never","who":"person"} (never contact them) \
+or {"kind":"cc","who":"person"} (always cc them on emails). Leave "rule" out if the rule fits none of these.
 Rules:
 - Store only what could matter later: plans, commitments, deadlines, to-dos, preferences, standing rules, facts \
 about people, progress, relationships. Skip chit-chat, newsletters, noise, pings with no lasting value: \
@@ -247,7 +251,7 @@ class Extractor:
             self._cancel(card, msg, quote, attribution, said_by)
             return "cancel"
         cur = current(card["versions"], ts)
-        ver = self._version(op, cur, attribution, said_by, quote, ts, mid)
+        ver = self._version(op, cur, attribution, said_by, quote, ts, mid, card["type"])
         ver["status"] = "done" if kind == "done" else "active"
         if kind == "done":
             ver["value"] = cur["value"]
@@ -282,7 +286,7 @@ class Extractor:
         return hits[0] if len(hits) == 1 else None
 
     def _version(self, op: dict, base: dict | None, attribution: str, said_by: str, quote: str,
-                 ts: str, mid: str) -> dict:
+                 ts: str, mid: str, ctype: str = "") -> dict:
         def pick(name, clean=lambda x: x):
             v = op.get(name)
             return clean(v) if v not in (None, "") else (base[name] if base else "")
@@ -293,6 +297,7 @@ class Extractor:
             "effective_from": _iso(op["effective_from"], ts) if op.get("effective_from") else "",
             "start": pick("start", lambda x: _iso(x, ts)), "end": pick("end", lambda x: _iso(x, ts)),
             "rec": pick("rec", lambda x: str(x)[:40]), "status": "active",
+            "meta": (clean_rule(op.get("rule")) or (base["meta"] if base else "")) if ctype == "rule" else "",
             "cat": cat if cat in CATS else "other",
             "imp": _int(op.get("imp"), 1, 3, base["imp"] if base else 2)}
 
@@ -317,14 +322,14 @@ class Extractor:
             if attribution == "claim" and existing["type"] != "fact":
                 return "rejected"
             cur = current(existing["versions"], ts)
-            ver = self._version(op, cur, attribution, said_by, quote, ts, mid)
+            ver = self._version(op, cur, attribution, said_by, quote, ts, mid, existing["type"])
             self.cards.add_version(existing["cid"], ver)
             return "upd"
         parent = str(op.get("parent") or "")
         card = {"type": type_, "key": key, "subject": subject,
                 "family": norm_key(op.get("family") or key), "obj_id": oid,
                 "parent": parent if parent and self.cards.get(parent) else ""}
-        self.cards.create(card, self._version(op, None, attribution, said_by, quote, ts, mid))
+        self.cards.create(card, self._version(op, None, attribution, said_by, quote, ts, mid, type_))
         return "add"
 
     def _cancel(self, card: dict, msg: dict, quote: str, attribution: str, said_by: str) -> None:

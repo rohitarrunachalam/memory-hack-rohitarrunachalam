@@ -212,6 +212,24 @@ class UpdateRules(CardBase):
                   {"op": "cancel", "id": cid, "quote": "message him any time"})
         self.assertEqual(self.cur(self.cards[0])["status"], "cancelled")                # the user can turn it off
 
+    def test_a_rule_keeps_its_parsed_form_and_it_survives_an_update(self):
+        self.feed(chat("m1", "never message Nikhil after 9 pm"),
+                  add("rule", "nikhil late", "no messages after 9 pm", "never message Nikhil after 9 pm", subject="nikhil",
+                      rule={"kind": "quiet", "who": "Nikhil", "from": "21:00"}))
+        meta = json.loads(self.cards[0]["versions"][0]["meta"])
+        self.assertEqual((meta["kind"], meta["who"], meta["from"], meta["to"]), ("quiet", "nikhil", "21:00", "06:00"))
+        cid = self.cards[0]["cid"]
+        self.feed(chat("m2", "make that 10 pm instead"),
+                  {"op": "upd", "id": cid, "value": "no messages after 10 pm", "quote": "make that 10 pm instead",
+                   "rule": {"kind": "quiet", "who": "nikhil", "from": "22:00"}})
+        self.assertEqual(json.loads(self.cur(self.cards[0])["meta"])["from"], "22:00")
+        self.feed(chat("m3", "and keep it that way please"),
+                  {"op": "upd", "id": cid, "value": "still no messages", "quote": "keep it that way"})
+        self.assertEqual(json.loads(self.cur(self.cards[0])["meta"])["from"], "22:00")     # carried forward
+        self.feed(chat("m4", "be kind to people"), add("rule", "kindness", "be kind", "be kind to people",
+                                                       rule={"kind": "bogus"}))
+        self.assertEqual(self.cards[1]["versions"][0]["meta"], "")                         # unparsable: stays text
+
     def test_pasted_text_cannot_cancel_anything(self):
         self.feed(chat("m1", "dentist Thu 5 pm"), add("plan", "dentist", "Thu", "dentist Thu 5 pm"))
         cid = self.cards[0]["cid"]
