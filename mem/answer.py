@@ -45,7 +45,9 @@ status cancelled or done means it no longer applies: say so. "was:" is the previ
 not the user: do not present it as the user's own statement. Subject is who the fact is about.
 - In chat notes, lines starting "user:" are the user's own words; "assistant:" lines are the assistant's replies.
 - Later information overrides earlier (changes, cancellations, corrections). Say when something changed.
-- Use "Now" for relative dates and for counting days.
+- Use "Now" for relative dates. Day offsets in parentheses like (in 3 days) or (2 days ago) are computed by code: trust them.\
+- People who share a first name are DIFFERENT people: match the full name or handle. If the question names a person and the \
+records only show someone else with that first name, say you don't know instead of merging them.
 - If nothing below contains the answer, say you don't know. Do not guess or use a similar fact about someone else.
 - Be concise. Mention anything important or still pending that is relevant.
 Reply with JSON only: {"answer": "...", "used": ["message ids (m...) from the src lists or NOTES you relied on"]}"""
@@ -137,7 +139,7 @@ def answer_question(question: str, store, llm, guard, deadline=None, cards=None,
     def line(c: dict, quote: bool) -> str:                          # hook 2: fingerprints in (card text too)
         return card_line(c, now_iso, quote=quote, history=True, sources=True, redact=guard.redact)
 
-    state_sel = _take([(r, state_line(r, guard.redact)) for r in state_rows], STATE_TOKENS)
+    state_sel = _take([(r, state_line(r, guard.redact, now_iso)) for r in state_rows], STATE_TOKENS)
     up_sel = _take([(c, line(c, False)) for c in up], UP_TOKENS)
     card_sel = _take([(c, line(c, True)) for c in matched], CARD_TOKENS)
     used0 = sum(approx_tokens(t) for _, t in state_sel + up_sel + card_sel)

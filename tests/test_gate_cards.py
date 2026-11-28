@@ -102,6 +102,35 @@ class CardGate(unittest.TestCase):
         g.check("slack_send_message", {"to": "@nikhil", "text": "hi"})
         self.assertNotIn("never message Nikhil", seen[0])
 
+    def test_day_offsets_are_computed_by_code(self):
+        from mem.cards import rel_days
+        self.assertEqual(rel_days("2026-11-13T18:15:00+05:30", NOW), "in 3 days")
+        self.assertEqual(rel_days("2026-11-10T23:00:00+05:30", NOW), "today")
+        self.assertEqual(rel_days("2026-11-09T01:00:00+05:30", NOW), "1 day ago")
+        self.assertEqual(rel_days("2026-11-11", NOW), "in 1 day")
+        self.assertEqual(rel_days("nonsense", NOW), "")
+        from mem.cards import card_line
+        self.assertIn("(in 3 days)", card_line(self.cards.get(self.flight), NOW))
+
+    def test_cancelled_plans_are_shown_to_the_agent_and_the_review(self):
+        dinner = self.cards.create({"type": "plan", "key": "dinner with ines", "subject": "ines", "family": "d"},
+                                   ver("dinner at 20:30", start="2026-11-11T20:30:00+05:30"))
+        self.cards.add_version(dinner, ver("dinner at 20:30", "m2", status="cancelled", start="2026-11-11T20:30:00+05:30"))
+        brief = agent._brief(lambda t: [], self.guard, "send Ines a reminder about dinner", self.cards, NOW)
+        self.assertIn("CANCELLED OR DONE - do NOT act on these", brief)
+        self.assertIn("dinner with ines", brief)
+        self.assertNotIn("dinner with ines", brief.split("KNOWN COMMITMENTS")[-1].split("NOTES:")[0] if "KNOWN COMMITMENTS" in brief else "")
+        seen = []
+
+        class Spy(ScriptedLLM):
+            def chat(self, messages, budget, **kw):
+                seen.append(messages[1]["content"])
+                return super().chat(messages, budget, **kw)
+        self.gate(llm=Spy([])).check("slack_send_message", {"to": "@ines", "text": "reminder: dinner tomorrow 20:30"})
+        self.assertIn("CANCELLED OR DONE (never act on these)", seen[0])
+        self.assertIn("dinner with ines", seen[0])
+        self.assertIn("cancelled", seen[0])
+
     def test_brief_shows_rules_and_commitments(self):
         self.cards.create({"type": "rule", "key": "r", "subject": "nikhil", "family": "r"}, ver("never message Nikhil after 9 pm"))
         b = agent._brief(lambda t: [], self.guard, "x", self.cards, NOW)

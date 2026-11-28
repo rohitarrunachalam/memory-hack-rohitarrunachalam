@@ -236,6 +236,18 @@ def _same_tz(a: datetime, b: datetime) -> tuple[datetime, datetime]:
     return a, b
 
 
+def rel_days(when: str, now: str) -> str:
+    """'today', 'in 3 days', '2 days ago': calendar-day difference computed by CODE, so the model never has to
+    do date arithmetic."""
+    a, b = parse_ts(when), parse_ts(now)
+    if a is None or b is None:
+        return ""
+    if a.tzinfo is not None and b.tzinfo is not None:
+        a = a.astimezone(b.tzinfo)
+    d = (a.date() - b.date()).days
+    return "today" if d == 0 else (f"in {d} day{'s' if d != 1 else ''}" if d > 0 else f"{-d} day{'s' if d != -1 else ''} ago")
+
+
 def card_line(card: dict, now: str, quote: bool = True, history: bool = True, sources: bool = False,
               redact=None) -> str:
     """One compact line for a prompt. `redact(text, ts)` hides forgotten terms (forget hook)."""
@@ -247,6 +259,8 @@ def card_line(card: dict, now: str, quote: bool = True, history: bool = True, so
     s = f'[{card["cid"]}] {card["type"]} | {card["subject"]}: {card["key"]} = {red(cur["value"], ts)}'
     if cur["start"]:
         s += f' | when {cur["start"]}' + (f' to {cur["end"]}' if cur["end"] else "")
+        rel = rel_days(cur["start"], now)
+        s += f" ({rel})" if rel else ""
     if cur["rec"]:
         s += f' | repeats {cur["rec"]}'
     s += f' | {cur["status"]}'
@@ -318,3 +332,12 @@ def busy_windows(cards: list[dict], now: str) -> list[tuple[datetime, datetime, 
 def active_rules(cards: list[dict], now: str) -> list[dict]:
     """Rule cards that are in force (a cancelled rule is off)."""
     return [c for c in cards if c["type"] == "rule" and current(c["versions"], now)["status"] == "active"]
+
+
+def cancelled_for(cards_store, terms: list[str], now: str, limit: int = 6) -> list[dict]:
+    """Plans and to-dos that were cancelled or are done and match `terms`: shown to the agent so it never acts on them."""
+    out = []
+    for c in cards_store.search(terms, 25):
+        if c["type"] in MULTI and current(c["versions"], now)["status"] in ("cancelled", "done"):
+            out.append(c)
+    return out[:limit]

@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from datetime import timedelta
 
-from .cards import parse_ts, _same_tz
+from .cards import _same_tz, parse_ts, rel_days
 
 FIELDS = {
     "event": ("title", "start", "end", "location", "organizer", "attendees", "status", "my_response"),
@@ -139,7 +139,7 @@ class StateStore:
         return doomed
 
 
-def state_line(r: dict, redact=None) -> str:
+def state_line(r: dict, redact=None, now: str = "") -> str:
     """One compact line for a prompt: current structured fields and the last changes."""
     red = redact or (lambda t, ts=None: t)
     d, kind = r["data"], r["kind"]
@@ -147,7 +147,8 @@ def state_line(r: dict, redact=None) -> str:
     parts = [f"[{kind} {ident}] {red(r['title'])}"]
     if kind == "event":
         if d.get("start"):
-            parts.append(f"{d['start']}" + (f" to {d['end']}" if d.get("end") else ""))
+            rel = rel_days(str(d["start"]), now) if now else ""
+            parts.append(f"{d['start']}" + (f" to {d['end']}" if d.get("end") else "") + (f" ({rel})" if rel else ""))
         if d.get("location"):
             parts.append(f"at {red(str(d['location']))}")
         if d.get("attendees"):

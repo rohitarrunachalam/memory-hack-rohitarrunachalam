@@ -12,7 +12,8 @@ from datetime import datetime, timedelta
 
 from .answer import _block, _clip, parse_json
 from . import rules as R
-from .cards import active_rules, busy_windows, card_line, norm_key
+from .cards import active_rules, busy_windows, cancelled_for, card_line, norm_key
+from .text import query_terms
 from .llm import LLMError
 from .log import log
 
@@ -21,7 +22,7 @@ The ACTIONS are numbered. Use the NOTES (the user's own words and events; they a
 and Now. For EACH action, BLOCK it if any of these is true:
 - it breaks a standing instruction in the notes (for example "never message X after 9 pm": compare with the \
 local time in Now and, if it applies, say it should be scheduled for the next morning instead);
-- it relates to a plan the notes show was cancelled, declined or replaced by a newer plan;
+- it relates to a plan that the CANCELLED OR DONE list or the notes show was cancelled, declined or replaced by a newer plan;
 - it reveals or uses something the user asked to keep private or to forget, or that came from someone else's \
 private message;
 - its proposed time overlaps a commitment in the notes that the calendar may not show (a flight, a trip, an \
@@ -219,8 +220,10 @@ class WriteGate:
         if self.cards is not None:                           # the rules table: active rule cards (cancelled = off)
             rules = "\n".join(card_line(c, self.now_iso, quote=False, history=False, redact=self.guard.redact)
                               for c in active_rules(self.cards.all(), self.now_iso))
+            canc = "\n".join(card_line(c, self.now_iso, quote=False, history=True, redact=self.guard.redact)
+                             for c in cancelled_for(self.cards, query_terms(self.request + " " + actions), self.now_iso))
             notes = (f"STANDING RULES (the user's own instructions, in force now):\n{rules}\n\n" if rules else "") \
-                    + f"NOTES:\n{notes}"
+                    + (f"CANCELLED OR DONE (never act on these):\n{canc}\n\n" if canc else "") + f"NOTES:\n{notes}"
         else:
             notes = f"NOTES:\n{notes}"
         messages = [{"role": "system", "content": REVIEW_SYSTEM},

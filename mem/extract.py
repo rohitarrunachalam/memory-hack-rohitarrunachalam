@@ -53,7 +53,8 @@ reply {"forget": false, "ops": []}.
 - A request someone makes of the user (review, reply, send, attend, decide), especially with a deadline, is a \
 todo for the user (subject \"user\").
 - quote: copy EXACTLY from the message (at most 200 characters) the words that support the op.
-- subject: who the fact is ABOUT ("user" for the user, otherwise the person's name), not who said it.
+- subject: who the fact is ABOUT ("user" for the user, otherwise the person's fullest name or handle as written), not who said \
+it. Two people who share a first name must get different subjects (use the surname or handle).
 - Dates are absolute ISO with the same UTC offset as Now; resolve "this Thursday", "next week" against Now. \
 rec: a routine such as "weekly tue,thu 19:30". effective_from: when a change only starts later.
 - Prefer updating an existing card (name its id) over adding a duplicate. Same key + subject for the same fact.

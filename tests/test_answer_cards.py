@@ -75,7 +75,7 @@ class Context(Base):
         p = llm.prompts[0]
         self.assertLess(p.index("UPCOMING"), p.index("CARDS"))
         self.assertLess(p.index("CARDS"), p.index("NOTES:"))
-        self.assertIn("[c1] plan | user: flight = 6E 2134 to Jaipur | when 2026-11-13T18:15:00+05:30 | active", p)
+        self.assertIn("[c1] plan | user: flight = 6E 2134 to Jaipur | when 2026-11-13T18:15:00+05:30 (in 3 days) | active", p)
         self.assertEqual([e["message_id"] for e in out["evidence"]], ["m1"])
 
     def test_status_history_and_pending_changes_are_shown(self):
