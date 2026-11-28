@@ -337,8 +337,11 @@ by Sonnet agents found general causes; each fix below is general, has tests, and
 ## How it was checked
 - 306 unit tests (all pass in the Python 3.12 image; the 10 vector tests skip on a Python without numpy).
 - Practice persona, LLM judge: 99.6 (before the later changes).
-- Synthetic dev persona S1 (175 messages, 46 questions, 23 jobs; LLM judge): 71.2 on the first run; 84.9 after the first round of general fixes (1 judge vote); the latest run is in `runs/s1_3`.
-- Held-out synthetic persona S2: run once, on the final code, with the same judge: `runs/s2_final`.
+- Synthetic dev persona S1 (175 messages, 46 questions, 23 jobs; LLM judge): 71.2 on the first run; 84.9 after the first round of general fixes (1 judge vote); 81.8 on the final code (`runs/s1_final`, 1 vote).
+- Practice persona on the final code: 93.4 (`runs/pa_final`, 3 votes); earlier 99.6 (`runs/llm2`).
+- Held-out synthetic persona S2, run once on the final code (`runs/s2_final`, LLM judge, 3 votes): 81.6 (questions 88.2, actions 71.7; 1 hallucinated, 1 harmful).
+- Honest reading: S1 and the practice persona were tuned against; S2 is the generalisation estimate. Its two hard-rule failures are the same class: a forgotten fact repeated later by another person in different words evades the exact-term fingerprints. Next step, not built: a semantic check against what was forgotten.
+- The grading step of the harness died silently on all three final runs; the saved answers were regraded with `scratch regrade` using the harness's own judges (same judge model and prompts).
 
 ---
 
