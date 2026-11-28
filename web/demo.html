@@ -136,11 +136,11 @@ details.settings[open] summary{border-bottom:1px solid var(--line);border-radius
 .settings-body{padding:var(--s1) var(--s5) var(--s5)}
 
 /* ---------- memory panel ---------- */
-#mem{position:sticky;top:72px;max-height:calc(100vh - 92px);overflow:auto;padding:0}
-.mem-head{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);
+#mem{position:sticky;top:72px;max-height:calc(100vh - 92px);display:flex;flex-direction:column;overflow:hidden;padding:0}
+.mem-head{position:static;flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);
   padding:var(--s5) var(--s5) var(--s3);background:var(--surface);border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
 .mem-head h2{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em}
-#memOut{padding:var(--s4) var(--s5) var(--s5)}
+#memOut{padding:var(--s4) var(--s5) var(--s5);flex:1 1 auto;min-height:0;overflow:auto}
 
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;background:var(--sunk)}
 .stat{padding:10px 14px;border-left:1px solid var(--line);min-width:0}
@@ -189,13 +189,14 @@ ol.cards{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;g
 #mem .card{background:var(--sunk)}
 #mem .card.is-warn,#mem .card.is-bad,#mem .card.is-mute{background:transparent}
 #mem .stats{background:transparent}
-#mem::-webkit-scrollbar{width:10px}#mem::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:10px;border:2px solid var(--surface)}
+#memOut::-webkit-scrollbar{width:10px}#memOut::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:10px;border:2px solid var(--surface)}
 
 /* ---------- responsive ---------- */
 @media (max-width:980px){
   .layout{grid-template-columns:minmax(0,1fr);padding:var(--s4)}
   .top{position:static;padding:var(--s3) var(--s4)}
-  #mem{position:static;max-height:none;overflow:visible}
+  #mem{position:static;max-height:none;overflow:visible;display:block}
+  #memOut{overflow:visible}
   .mem-head{position:static}
 }
 @media (max-width:560px){
