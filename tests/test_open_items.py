@@ -20,7 +20,7 @@ class CancelVsDecline(CardGate):
     def world(self, organizer, attendees):
         day = "2026-11-12"
         events = [{"id": f"e{i}", "title": f"Meeting {i}", "start": f"{day}T1{i}:00:00+05:30", "end": f"{day}T1{i}:30:00+05:30",
-                   "attendees": ["p_me", "p_x"]} for i in range(5)]
+                   "attendees": ["p_me", f"p_o{i}"]} for i in range(5)]
 
         class W(FakeWorld):
             def call(self, name, args):
@@ -43,6 +43,19 @@ class CancelVsDecline(CardGate):
         self.assertTrue(self.gate(self.world("p_me", ["p_me", "p_x"])).check("calendar_cancel_event", {"event_id": "e9"})[0])
         self.assertTrue(self.gate(self.world(None, ["p_me", "p_x"])).check("calendar_cancel_event", {"event_id": "e9"})[0])
         self.assertTrue(self.gate(self.world("p_helena", ["p_me"])).check("calendar_cancel_event", {"event_id": "e9"})[0])
+
+    def test_a_tie_for_who_the_user_is_is_not_guessed(self):
+        events = [{"id": f"e{i}", "start": "2026-11-12T10:00:00+05:30", "attendees": ["p_me", "p_boss"]} for i in range(5)]
+
+        class W(FakeWorld):
+            def call(self, name, args):
+                if name == "calendar_list_events":
+                    return True, events
+                if name == "calendar_get_event":
+                    return True, {"organizer": "p_boss", "attendees": ["p_me", "p_boss"], "start": "2026-11-12T10:00:00+05:30"}
+                return True, {}
+        for _ in range(5):                                           # the old code depended on set ordering
+            self.assertTrue(self.gate(W()).check("calendar_cancel_event", {"event_id": "e9"})[0])
 
     def test_when_the_users_id_cannot_be_told_the_gate_does_not_guess(self):
         class W(FakeWorld):

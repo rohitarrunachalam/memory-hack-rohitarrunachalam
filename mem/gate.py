@@ -86,7 +86,10 @@ class WriteGate:
         c = Counter(a for ev in data if isinstance(ev, dict) for a in set(ev.get("attendees") or []) if isinstance(a, str))
         if not c:
             return None
-        top, n = c.most_common(1)[0]
+        ranked = c.most_common(2)
+        top, n = ranked[0]
+        if len(ranked) > 1 and ranked[1][1] == n:
+            return None                                          # a tie (e.g. a manager in every meeting): do not guess
         return top if n >= 0.8 * len(data) else None
 
     def _cancel_not_decline(self, name: str, args: dict) -> str | None:
