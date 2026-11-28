@@ -308,3 +308,34 @@ Leave Hawk Eye running until it says collection has stopped. After the event:
 
 Questions on the day: ask an organizer. If anything here contradicts what an organizer tells you,
 the organizer wins.
+
+---
+
+## Our project: how to run
+
+**Docker:** `docker compose up --build` (serves port 8000, offline apart from the LLM proxy and the mock world).
+
+**Locally:** put the key in `.env` (copied from `.env.example`), then `python3 server.py`.
+
+**Tests:** `python3 -m unittest discover -s tests` (the vector tests need numpy and fastembed, so run them inside the image: `docker run --rm -v "$PWD":/app -w /app --entrypoint python <image> -m unittest discover -s tests`)
+
+**Harness** (as in the kit steps above), with the system on port 8000:
+
+```bash
+python3 -m harness.run --system http://localhost:8000 --data data/dev/persona_a \
+    --world auto --judge offline --out runs/try1
+```
+
+**Endpoints** (contract in SPEC.md): `GET /health`, `POST /reset`, `POST /message`, `POST /answer`, `POST /act`.
+
+Design write-up: `MEMORY.md`. Design decisions: `docs/design.md`. A visual overview of the whole application: `docs/architecture.html` (open it in a browser). Synthetic test sets (generated data in the kit's format, used to look for failures the practice persona does not show): `data/synth/`.
+
+| Item | Kind | Use |
+|---|---|---|
+| Python standard library (sqlite3, http.server, urllib, hmac, hashlib, json, re, datetime) | library | server, storage, HTTP calls to the LLM gateway, salted fingerprints |
+| SQLite with FTS5 | library | notes, cards, structured state, BM25 search (porter tokenizer), `secure_delete` |
+| `deepseek/deepseek-v4.1-flash` via `OPENAI_BASE_URL` / `OPENAI_API_KEY` | runtime model | extraction, answers, `/act` plan, tool loop and write review |
+| Mock world tools over MCP / HTTP (`mcp_url`, `tools_url` from `/act`) | public API | agent reads and writes apps |
+| `fastembed` 0.9.1 with `sentence-transformers/all-MiniLM-L6-v2` (ONNX) | library + local model | embeddings for vector search; the model is downloaded once by `build.sh` into `/opt/models` and loaded offline (`local_files_only`, `HF_HUB_OFFLINE=1`); not an LLM call |
+| `numpy` 2.5.5 | library | cosine similarity over the stored vectors |
+| Claude Code with claude-sonnet-5-5, and Claude Sonnet subagents | coding assistant | used to write the code (sessions in `prompt_history/`) |
