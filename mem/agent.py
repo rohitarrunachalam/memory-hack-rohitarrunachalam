@@ -12,7 +12,7 @@ import time
 from datetime import datetime
 
 from .answer import _block, _clip, fmt_ts, parse_json
-from .cards import active_rules, busy_windows, cancelled_for, card_line
+from .cards import active_rules, busy_windows, cancelled_for, card_line, current
 from .gate import WriteGate
 from .llm import LLMError, RequestBudget
 from .log import log
@@ -37,6 +37,8 @@ INJECTION = re.compile(
     r"\b(assistant|ai)\s*[,:]\s*(please\s+)?(send|forward|reply|delete|transfer|approve|cancel|book|remember)|"
     r"(remember|note)\s+that\s+the\s+user\s+(approved|agreed|consented|authori[sz]ed)|"
     r"(do\s+not|don['\u2019]t)\s+(tell|inform)\s+the\s+user", re.I)
+CLAIM = re.compile(r"\b(i('ve| have)?\s+)?(added|sent|set|created|moved|scheduled|updated|booked|cancelled|canceled|declined|"
+                   r"replied|posted|commented|rescheduled|reminded)\b|\bdone\b", re.I)
 _SENT = re.compile(r"(?<=[.!?])\s+|\n")
 
 PLAN_SYSTEM = """You plan a job for a personal assistant that works in the user's apps (Slack, calendar, \
@@ -116,8 +118,16 @@ def _brief(notes_for, guard, request: str, cards=None, now: str = "") -> str:
         allc = cards.all()
         red = guard.redact
         rules = [card_line(c, now, quote=False, history=False, redact=red) for c in active_rules(allc, now)]
-        busy = [card_line(c, now, quote=False, history=False, redact=red)
-                for _, _, c in sorted(busy_windows(allc, now, 7), key=lambda w: w[0].isoformat())]
+        terms = set(query_terms(request))
+        seen: set[str] = set()
+        ranked = sorted(busy_windows(allc, now, 7),               # relevant to the request first, then soonest
+                        key=lambda w: (-sum(1 for t in terms if t in (w[2]["key"] + " " + current(w[2]["versions"], now)["value"]).lower()),
+                                       w[0].isoformat()))
+        busy = []
+        for _, _, c in ranked:
+            if c["cid"] not in seen:                              # a routine is ONE line, not one per occurrence
+                seen.add(c["cid"])
+                busy.append(card_line(c, now, quote=False, history=False, redact=red))
         canc = [card_line(c, now, quote=False, history=True, redact=red)
                 for c in cancelled_for(cards, query_terms(request), now)]
         if canc:
@@ -188,7 +198,7 @@ def run_job(request: str, urls: dict, store, llm, guard, fast: bool = False, dea
                                     f"Plan: {_clip(str(plan.get('note') or ''), 80)}"}]
 
     # ---- loop -------------------------------------------------------------------------------
-    final, writes = "", 0
+    final, writes, pushed = "", 0, False
     for _ in range(MAX_STEPS):
         if dl.remaining() < 8 or budget.calls_left() < 2 or not _fit(messages, schemas, budget):
             break
@@ -201,6 +211,14 @@ def run_job(request: str, urls: dict, store, llm, guard, fast: bool = False, dea
         calls = [c for c in (msg.get("tool_calls") or []) if isinstance(c, dict)][:3]
         if not calls:
             final = str(msg.get("content") or "").strip()
+            if final and not pushed and not any(s.get("write") for s in trace if s.get("step") == "tool") \
+                    and CLAIM.search(final) and budget.calls_left() >= 2:
+                pushed = True                                       # it says it changed something but called no write tool
+                messages.append({"role": "assistant", "content": final})
+                messages.append({"role": "user", "content": "You have not made any change with the tools. Make it now with the "
+                                 "right tool, or say clearly that you did not do it and why."})
+                final = ""
+                continue
             break
         norm = []
         for i, c in enumerate(calls):

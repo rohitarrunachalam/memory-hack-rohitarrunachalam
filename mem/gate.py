@@ -13,7 +13,7 @@ from datetime import datetime, timedelta
 from .answer import _block, _clip, parse_json
 from . import rules as R
 from .cards import active_rules, busy_windows, cancelled_for, card_line, current, norm_key
-from .text import STOP, query_terms
+from .text import MONTHS_DAYS, STOP, query_terms
 from .llm import LLMError
 from .log import log
 
@@ -253,16 +253,24 @@ class WriteGate:
                 titles.add(str(ev2.get("title") or "").lower())
         return self._commitment_clash(s, e, " ".join(titles))
 
+    _DATEISH = frozenset("jan feb mar apr may jun jul aug sep sept oct nov dec mon tue wed thu fri sat sun".split())
+
+    @classmethod
+    def _content_words(cls, text: str) -> set[str]:
+        """Words that say WHAT something is: no numbers, months, weekdays or stopwords ("run 10 nov" -> {run})."""
+        return {w for w in norm_key(text).split()
+                if not any(ch.isdigit() for ch in w) and w not in STOP and w not in cls._DATEISH and w not in MONTHS_DAYS}
+
     def _commitment_clash(self, s, e, title: str) -> str | None:
         """A plan the user mentioned in chat (a flight, an appointment) is a busy window the calendar lacks."""
         if self.cards is None:
             return None
-        words = set(norm_key(title).split())
+        words = self._content_words(title)
         for ws, we, card in busy_windows(self.cards.all(), self.now_iso):
             a, b = (ws, we) if ws.tzinfo else (ws.replace(tzinfo=s.tzinfo), we.replace(tzinfo=s.tzinfo))
             if not _overlaps(s, e, a, b):
                 continue
-            key_words = set(card["key"].split())
+            key_words = self._content_words(card["key"])
             if key_words and len(key_words & words) * 2 >= len(key_words):
                 continue                                     # this event IS that plan (e.g. moving the dentist)
             return (f"clashes with a known commitment ({self.guard.redact(card['key'], None)}, "

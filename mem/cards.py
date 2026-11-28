@@ -261,6 +261,9 @@ def card_line(card: dict, now: str, quote: bool = True, history: bool = True, so
         s += f' | when {cur["start"]}' + (f' to {cur["end"]}' if cur["end"] else "")
         rel = rel_days(cur["start"], now)
         s += f" ({rel})" if rel else ""
+    elif cur["end"] and card["type"] == "todo":
+        rel = rel_days(cur["end"], now)
+        s += f' | due {cur["end"]}' + (f" ({rel})" if rel else "")
     if cur["rec"]:
         s += f' | repeats {cur["rec"]}'
     s += f' | {cur["status"]}'
@@ -289,13 +292,16 @@ def upcoming(cards: list[dict], now: str, days: int = 14, limit: int = 8) -> lis
         if cur["status"] != "active":
             continue
         d = parse_ts(cur["start"]) if cur["start"] else None
+        due = parse_ts(cur["end"]) if (d is None and c["type"] == "todo" and cur["end"]) else None   # a to-do's due date
+        d = d or due
         if c["type"] in MULTI:
             if d is None:
                 if c["type"] == "todo":
                     picked.append(((1, "", -cur["imp"]), c))
             elif n is not None:
                 a, b = _same_tz(d, n)
-                if b - timedelta(days=1) <= a <= b + timedelta(days=days):
+                back = timedelta(days=7) if due is not None else timedelta(days=1)       # overdue to-dos stay visible
+                if b - back <= a <= b + timedelta(days=days):
                     picked.append(((0, a.isoformat(), -cur["imp"]), c))
         elif cur["imp"] >= 3 and c["type"] != "rule":
             picked.append(((2, "", -cur["imp"]), c))

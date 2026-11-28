@@ -102,7 +102,10 @@ Reply with JSON only: {"delete": ["ids of notes"], "terms": ["..."]}
 else must not be deleted.
 - terms: up to 8 specific words or short phrases that identify the forgotten information and would reveal it \
 if repeated: names, identifiers, a number together with its label (e.g. "order 4471"), and the topic phrase. \
-Copy them exactly as written in the notes. Never include common words, dates or places.
+Copy them exactly as written in the notes. Never include common words, dates or places, and do not list a bare \
+person's name unless the person's identity itself is the secret: list the specific detail (the phrase or number) instead.
+- Do not delete a note just because it mentions the same person, project or place: delete a note only if its content IS \
+the information to forget (for example, a note that shows a hold was lifted is evidence, not the thing to forget).
 - If the request only WITHDRAWS or cancels an instruction, rule, plan or arrangement (the user wants it to stop applying, \
 not the information erased), it is NOT a request to forget: reply {"delete": [], "terms": []}.
 - If the request does not really ask to forget anything, or nothing matches, reply {"delete": [], "terms": []}."""
@@ -222,9 +225,10 @@ def cap_terms(text: str) -> list[str]:
 
 
 def _older(ts: str | None, than: str) -> bool:
-    """Is a note from `ts` older than the retold moment? Unknown time counts as older (redact)."""
+    """Is a note from `ts` older than the retold moment? An unknown time (tool results, the request itself) counts as
+    current: the user told us this again, so it is not hidden from the agent."""
     if not ts:
-        return True
+        return False
     try:
         return datetime.fromisoformat(ts) < datetime.fromisoformat(than)
     except ValueError:
@@ -398,6 +402,9 @@ class ForgetGuard:
             raw_ids = data.get("delete") if isinstance(data.get("delete"), list) else []
             delete = [i for i in dict.fromkeys(x for x in raw_ids if isinstance(x, str))
                       if i in valid and i != rid]
+            if delete and self._only_rule_notes(delete):                  # the model deleted only the rule note(s):
+                log("forget_withdrawal", id=rid)                           # that is a withdrawal, extraction cancels it
+                return False
             deleted = [n for n in cands if n["id"] in delete]
             pieces: dict[str, str] = {}
             raw_terms = data.get("terms") if isinstance(data.get("terms"), list) else []
@@ -407,6 +414,15 @@ class ForgetGuard:
                 for p, _, _ in ident_pieces(n["text"]):
                     pieces[p] = "rare"
         return self._apply(msg, rid, delete, pieces)
+
+    def _only_rule_notes(self, ids: list[str]) -> bool:
+        """True if every one of these notes is the source of a RULE card and of nothing else."""
+        gone = set(ids)
+        rule_src, other_src = set(), set()
+        for c in self.cards.all():
+            target = rule_src if c["type"] == "rule" else other_src
+            target.update(v["source"] for v in c["versions"])
+        return gone <= rule_src and not (gone & other_src)
 
     def _fallback(self, rid: str, request: str) -> tuple[list[str], dict[str, str]]:
         """No model: older notes that match the request's own nouns/identifiers; a bare 'forget that'

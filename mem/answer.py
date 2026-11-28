@@ -27,9 +27,9 @@ NOTE_TOKENS = 350          # one note is clipped to this many tokens
 QUESTION_TOKENS = 300
 SNIPPET_CHARS = 300        # evidence text per note
 TOP_K = 20
-CARD_LIMIT = 12
+CARD_LIMIT = 20
 UP_TOKENS = 500            # upcoming items
-CARD_TOKENS = 1400         # matching cards
+CARD_TOKENS = 1800         # matching cards
 STATE_TOKENS = 600         # exact calendar / ticket / reminder records
 MAX_OUT = 400
 
@@ -204,7 +204,7 @@ def answer_question(question: str, store, llm, guard, deadline=None, cards=None,
 
     state_sel = _take([(r, state_line(r, guard.redact, now_iso)) for r in state_rows], STATE_TOKENS)
     up_sel = _take([(c, line(c, False)) for c in up], UP_TOKENS)
-    card_sel = _take([(c, line(c, True)) for c in matched], CARD_TOKENS)
+    card_sel = _take([(c, line(c, i < 8)) for i, c in enumerate(matched)], CARD_TOKENS)   # quotes only for the best 8
     used0 = sum(approx_tokens(t) for _, t in state_sel + up_sel + card_sel)
     # rank order = relevance; greedily pack the raw notes into what is left, then show chronologically
     packed: list[tuple[int, dict, str, str]] = []                    # (rank, note, safe_text, block)
