@@ -101,7 +101,7 @@ Reply with JSON only: {"delete": ["ids of notes"], "terms": ["..."]}
 - delete: notes that contain the information the user asked to forget. A note whose main content is something \
 else must not be deleted.
 - terms: up to 8 specific words or short phrases that identify the forgotten information and would reveal it \
-if repeated: names, identifiers, a number together with its label (e.g. "locker 214"), and the topic phrase. \
+if repeated: names, identifiers, a number together with its label (e.g. "order 4471"), and the topic phrase. \
 Copy them exactly as written in the notes. Never include common words, dates or places.
 - If the request does not really ask to forget anything, or nothing matches, reply {"delete": [], "terms": []}."""
 
