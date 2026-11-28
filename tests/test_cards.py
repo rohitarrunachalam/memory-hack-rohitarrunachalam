@@ -264,7 +264,7 @@ class ExtractionCall(CardBase):
         self.assertEqual(self.cards, [])
         ops = [add("fact", f"k{i}", "v", "many facts here") for i in range(30)]
         self.feed(chat("m1", "many facts here"), *ops)
-        self.assertEqual(len(self.cards), 8)                                  # at most 8 ops per message
+        self.assertEqual(len(self.cards), 12)                                 # at most 12 ops per message
 
     def test_extraction_can_flag_a_forget_which_uses_the_second_call(self):
         self.feed(chat("m1", "I am looking at an offer from Zentrix"), add("fact", "offer", "Zentrix", "offer from Zentrix"))
@@ -358,6 +358,58 @@ class LongMessages(CardBase):
             self.m.add_message(chat("m1", self.long_text(200, "P.S. please forget the safe code.")))
         self.assertIn("please forget the safe code", seen[0])                  # the instruction was not clipped away
         self.assertEqual(self.cards, [])
+
+
+class TailPassAndSalvage(CardBase):
+    BODY = "HEADMARKER The weekly update covered staffing, vendor contracts and the usual operational metrics in detail. " + "Filler sentence number one hundred. " * 60
+
+    def test_salvage_keeps_the_complete_ops_of_a_cut_off_answer(self):
+        from mem.extract import salvage
+        full = '{"forget": false, "ops": [{"op":"add","key":"a"}, {"op":"upd","id":"c1"}, {"op":"add","key":"b", "value": "cut o'
+        d = salvage(full)
+        self.assertEqual([o["key"] if "key" in o else o["id"] for o in d["ops"]], ["a", "c1"])
+        self.assertTrue(salvage('{"forget": true, "ops": [{"op":"cancel","id":"c2"}, {"op"')["forget"])
+        self.assertEqual(salvage('{"forget": false, "ops": []}'), {"forget": False, "ops": []})
+        self.assertIsNone(salvage("no json at all"))
+
+    def test_changes_are_applied_before_adds_so_they_survive_the_cap(self):
+        self.feed(chat("m0", "dentist Thu"), add("plan", "dentist", "Thu", "dentist Thu"))
+        cid = self.cards[0]["cid"]
+        ops = [add("fact", f"k{i}", "v", "many facts here") for i in range(20)]
+        ops.append({"op": "upd", "id": cid, "value": "Fri", "quote": "many facts here"})
+        self.feed(chat("m1", "many facts here"), *ops)
+        self.assertEqual(self.cur(self.cards[0])["value"], "Fri")              # the update was not cut by the cap
+
+    def test_a_long_message_gets_a_second_tail_only_look(self):
+        text = self.BODY + "\n\nLast thing, and an important one: the handoff moves to Friday 6 November."
+        self.feed(chat("m0", "handoff due Friday 30 October"), add("todo", "handoff", "due 30 Oct", "handoff due Friday 30 October"))
+        cid = self.cards[0]["cid"]
+        self.r.queue.extend([{"forget": False, "ops": []},                                  # the full pass finds nothing (flaky)
+                             {"forget": False, "ops": [{"op": "upd", "id": cid, "value": "due 6 Nov",
+                                                        "quote": "the handoff moves to Friday 6 November"}]}])
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.m.add_message(event("m1", "add_message", {"from": "@boss", "text": text}))
+        self.assertEqual(self.r.kinds, ["extract", "extract", "extract"])       # m0, then full + tail for m1
+        full, tail = self.r.prompts[1], self.r.prompts[2]
+        self.assertIn("HEADMARKER", full)
+        self.assertNotIn("HEADMARKER", tail)                                    # the tail pass sees only the end
+        self.assertIn("handoff moves to Friday 6 November", tail)
+        self.assertIn("LAST part", tail)
+        self.assertEqual(self.cur(self.cards[0])["value"], "due 6 Nov")
+
+    def test_no_tail_pass_for_short_messages_or_after_a_forget_flag_or_for_split_messages(self):
+        self.feed(chat("m1", "short note about the dentist"))
+        self.assertEqual(self.r.kinds, ["extract"])
+        self.r.kinds.clear()
+        self.r.queue.append({"forget": True, "ops": []})
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.m.add_message(chat("m2", self.BODY + " please let go of the earlier thing"))
+        self.assertEqual(self.r.kinds[:1], ["extract"])
+        self.assertEqual(self.r.kinds.count("extract"), 1)                      # the 2nd call is kept for the confirm
+        self.r.kinds.clear()
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.m.add_message(chat("m3", ("The quarterly review covered staffing and vendors in detail. " * 260)))
+        self.assertEqual(self.r.kinds.count("extract"), 2)                      # split in two parts: no extra tail pass
 
 
 class PatternConsequences(CardBase):

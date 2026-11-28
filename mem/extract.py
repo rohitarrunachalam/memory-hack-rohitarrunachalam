@@ -8,6 +8,7 @@ miss is logged, never turned into a duplicate. Cancels cascade to the cards belo
 """
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
 
@@ -21,7 +22,10 @@ from .rules import clean_rule
 from .notes import render_text
 from .text import STOP, query_terms
 
-MAX_OPS = 8
+MAX_OPS = 12
+TAIL_MIN_TOKENS = 500       # a message this long also gets a tail-only pass (late changes, P.S., deadlines)
+TAIL_TOKENS = 350
+OUT_TOKENS = 1400
 MSG_TOKENS = 3000
 CAND_TOKENS = 1500
 CAND_TOKENS_SPLIT = 600   # candidate cards on each call of a split message
@@ -156,6 +160,51 @@ def _int(v, lo, hi, default):
         return default
 
 
+def salvage(text: str) -> dict | None:
+    """The model's JSON, or - if the output was cut off - every COMPLETE op before the cut. The envelope is
+    found through its "ops" key first, so a cut-off answer is never mistaken for one of its inner objects."""
+    k = text.find('"ops"')
+    if k < 0:
+        return parse_json(text)
+    dec = json.JSONDecoder()
+    start = text.rfind("{", 0, k)
+    if start >= 0:
+        try:
+            obj, _ = dec.raw_decode(text, start)
+            if isinstance(obj, dict):
+                return obj
+        except ValueError:
+            pass
+    lb = text.find("[", k)
+    if lb < 0:
+        return None
+    i, ops = lb + 1, []
+    while True:
+        while i < len(text) and text[i] in " \n\r\t,":
+            i += 1
+        if i >= len(text) or text[i] != "{":
+            break
+        try:
+            obj, i = dec.raw_decode(text, i)
+        except ValueError:
+            break
+        ops.append(obj)
+    return {"forget": bool(re.search(r'"forget"\s*:\s*true', text)), "ops": ops}
+
+
+def tail_part(text: str, tokens: int) -> str:
+    """The last ~`tokens` tokens of a text, starting at a line or sentence boundary."""
+    from .tokens import approx_tokens
+    t = text
+    while approx_tokens(t) > tokens and len(t) > 10:
+        t = t[int(len(t) * 0.1):]
+    m = re.search(r"\n|(?<=[.!?])\s", t)
+    return t[m.end():].strip() if m and m.end() < len(t) // 2 else t.strip()
+
+
+_ORDER = {"cancel": 0, "done": 0, "upd": 1, "add": 2}
+
+
 def split_message(text: str, cap: int) -> list[str]:
     """One part if the text fits `cap` tokens; otherwise two parts cut at a paragraph or line break near the
     middle. Above 2 x cap the MIDDLE is dropped (head + tail kept) so a P.S. or a late change at the end is
@@ -241,7 +290,18 @@ class Extractor:
             if card and current(card["versions"], str(msg.get("ts") or ""))["status"] == "active":
                 self._cancel(card, msg, "cancelled by the calendar", "other", str(msg.get("source") or "event"))
 
+    def _call(self, msg: dict, ts: str, part: str, note: str, cap_tokens: int, budget, deadline) -> dict | None:
+        cands = candidate_cards(self.cards, msg, part)
+        messages = [{"role": "system", "content": EXTRACT_SYSTEM},
+                    {"role": "user", "content": f"Now: {fmt_ts(ts)} ({ts})\n\nEXISTING CARDS:\n"
+                                                f"{_cand_block(cands, ts, cap_tokens)}"
+                                                f"\n\nMESSAGE{note}:\n{part.replace('</message', '< /message')}"}]
+        out = self.llm.chat(messages, budget, max_tokens=OUT_TOKENS, temperature=0,
+                            timeout=deadline.timeout() if deadline else 25)
+        return salvage(out)
+
     def _extract(self, msg: dict, mid: str, budget, deadline) -> bool:
+        from .tokens import approx_tokens
         ts = str(msg.get("ts") or "")
         text = render_text(msg)
         if msg.get("type") == "event":
@@ -250,29 +310,36 @@ class Extractor:
         segs = segments(msg)
         forget = False
         stats = {"add": 0, "upd": 0, "cancel": 0, "done": 0, "rejected": 0, "miss": 0}
-        for i, part in enumerate(parts, 1):
-            if i > 1 and (budget.calls_left() < 1 or (deadline is not None and deadline.expired())):
-                log("extract_part_skipped", id=mid)       # the second part gets no call: out of calls or time
-                break
-            cands = candidate_cards(self.cards, msg, part)
-            note = "" if len(parts) == 1 else (f" (part {i} of {len(parts)} of one long message; the other part is "
-                                               f"handled separately)")
-            messages = [{"role": "system", "content": EXTRACT_SYSTEM},
-                        {"role": "user", "content": f"Now: {fmt_ts(ts)} ({ts})\n\nEXISTING CARDS:\n"
-                                                    f"{_cand_block(cands, ts, CAND_TOKENS if len(parts) == 1 else CAND_TOKENS_SPLIT)}"
-                                                    f"\n\nMESSAGE{note}:\n{part.replace('</message', '< /message')}"}]
-            out = self.llm.chat(messages, budget, max_tokens=800, temperature=0,
-                                timeout=deadline.timeout() if deadline else 25)
-            data = parse_json(out)
+
+        def run(part: str, note: str, cap_tokens: int) -> None:
+            nonlocal forget
+            data = self._call(msg, ts, part, note, cap_tokens, budget, deadline)
             if data is None:
                 log("extract_bad_output", id=mid)
-                continue
-            ops = data.get("ops") if isinstance(data.get("ops"), list) else []
+                return
+            ops = [o for o in (data.get("ops") if isinstance(data.get("ops"), list) else []) if isinstance(o, dict)]
+            ops.sort(key=lambda o: _ORDER.get(str(o.get("op")), 3))      # changes first: they survive the cap
             for op in ops[:MAX_OPS]:
-                if isinstance(op, dict):
-                    stats[self._apply(op, msg, segs)] += 1
+                stats[self._apply(op, msg, segs)] += 1
             forget = forget or data.get("forget") is True
-        log("cards", id=mid, parts=len(parts), **stats)
+
+        def time_left() -> bool:
+            return budget.calls_left() >= 1 and not (deadline is not None and deadline.expired())
+
+        for i, part in enumerate(parts, 1):
+            if i > 1 and not time_left():
+                log("extract_part_skipped", id=mid)       # the second part gets no call: out of calls or time
+                break
+            note = "" if len(parts) == 1 else (f" (part {i} of {len(parts)} of one long message; the other part is "
+                                               f"handled separately)")
+            run(part, note, CAND_TOKENS if len(parts) == 1 else CAND_TOKENS_SPLIT)
+        tail = False
+        if len(parts) == 1 and approx_tokens(text) >= TAIL_MIN_TOKENS and not forget and time_left():
+            tail = True                                  # a second look at the END of a long message
+            run(tail_part(text, TAIL_TOKENS), " (ONLY the LAST part of a longer message that was already read: look only "
+                "for late changes, a P.S., moved deadlines, corrections and requests, compared with EXISTING CARDS; "
+                "reply ops [] if there are none)", CAND_TOKENS_SPLIT)
+        log("cards", id=mid, parts=len(parts), tail=tail, **stats)
         return forget and any(a == "user" for _, a, _ in segs)
 
     # ---- one op --------------------------------------------------------------------------------
