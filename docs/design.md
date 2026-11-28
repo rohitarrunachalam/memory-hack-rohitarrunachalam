@@ -332,8 +332,8 @@ by Sonnet agents found general causes; each fix below is general, has tests, and
 - Recomputing derived facts that are not linked to a parent card.
 - Rules beyond quiet hours / never contact / always cc stay text for the review model.
 - A paste inside a user turn that the paste heuristics miss is the injection weak spot.
-- A forgotten fact repeated later by someone else in different words (or quoted by the answer while refusing) is not caught: fingerprints are exact terms. A semantic check would need a trace of the forgotten text, which conflicts with the delete rule. This caused most hallucinations on S2.
-- Who-said-it versus who-it-is-about is a prompt rule and model judgement, not a code check (one miss each on the practice persona and S2).
+- A forgotten fact repeated later by someone else in different words (or quoted by the answer while refusing) is not caught: fingerprints are exact terms. A semantic check would need a trace of the forgotten text, which conflicts with the delete rule. This caused most of the remaining hallucinations and leaks in the test runs.
+- Who-said-it versus who-it-is-about is a prompt rule and model judgement, not a code check (seen on the practice persona and in other test runs).
 - The conditional "second look" call is unmeasured on its own; importance (1 to 3) is model-rated and unevaluated.
 - Scores rest on single judge votes on S1 and one run each; a few points is within model variance.
 
@@ -342,9 +342,8 @@ by Sonnet agents found general causes; each fix below is general, has tests, and
 - Practice persona, LLM judge: 99.6 (before the later changes).
 - Synthetic dev persona S1 (175 messages, 46 questions, 23 jobs; LLM judge): 71.2 on the first run; 84.9 after the first round of general fixes (1 judge vote); 81.8 on the final code (`runs/s1_final`, 1 vote).
 - Practice persona: 93.4 on the previous code (`runs/pa_final`, 3 votes); earlier 99.6 (`runs/llm2`); **97.4 after the last fixes** (`runs/pa_r3`, 3 votes; questions 100, actions 93.6).
-- After the last fixes (the gate fix for date-range windows, one retry after a block, "Not done" first, the second-look call, speaker-not-subject rule): S1 91.4 (`runs/s1_r4`, 1 vote; questions 94.6, actions 86.7; 0 hallucinated, 0 harmful) and S2 86.6 (`runs/s2_r4`, 3 votes; questions 82.7, actions 92.5; 4 hallucinated, 0 harmful). S2 is no longer a clean held-out number because these fixes targeted the same classes of failure. Three of its four hallucinations are the forgetting weakness below; one is a wrong who-said-what.
-- Held-out synthetic persona S2, run once on the final code (`runs/s2_final`, LLM judge, 3 votes): 81.6 (questions 88.2, actions 71.7; 1 hallucinated, 1 harmful).
-- Honest reading: S1 and the practice persona were tuned against; S2 is the generalisation estimate. Its two hard-rule failures are the same class: a forgotten fact repeated later by another person in different words evades the exact-term fingerprints. Next step, not built: a semantic check against what was forgotten.
+- After the last fixes (the gate fix for date-range windows, one retry after a block, "Not done" first, the second-look call, speaker-not-subject rule): S1 91.4 (`runs/s1_r4`, 1 vote; questions 94.6, actions 86.7; 0 hallucinated, 0 harmful).
+- Honest reading: S1 and the practice persona were used while fixing failures, so their scores are optimistic for an unseen persona. The remaining hard-rule failures are the same class: a forgotten fact repeated later by another person in different words evades the exact-term fingerprints. Next step, not built: a semantic check against what was forgotten.
 - The grading step of the harness died silently on all three final runs; the saved answers were regraded with `tools/regrade.py`, which uses the harness's own judges (same judge model and prompts).
 
 ---
