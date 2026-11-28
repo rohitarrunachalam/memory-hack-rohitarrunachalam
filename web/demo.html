@@ -112,8 +112,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-
 .ev .pill{flex:none}
 .ev .pill.info{font-family:var(--mono);font-weight:500}
 
-.log{max-height:140px;overflow:auto;border-top:1px dashed var(--line);padding-top:var(--s2)}
-.logline{font-size:12px;color:var(--mute);padding:2px 0;overflow-wrap:anywhere}
+.log{max-height:220px;overflow:auto;border-top:1px dashed var(--line);padding-top:var(--s2)}
+.logline{font-size:13px;line-height:1.45;color:var(--mute);padding:3px 0;overflow-wrap:anywhere;white-space:normal}
 .logline.fail{color:var(--bad);font-family:var(--mono)}
 
 ol.trace{list-style:none;margin:0;padding:0}
@@ -513,7 +513,7 @@ ol.cards{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;g
     var text = $("msgText").value.trim();
     if (!text) return;
     var msg = mode === "chat" ? chatMsg(text) : eventMsg($("evSource").value, $("evSender").value.trim() || "unknown", text);
-    return sendOne(msg, text.slice(0, 60)).then(function () { $("msgText").value = ""; })
+    return sendOne(msg, text).then(function () { $("msgText").value = ""; })
       .catch(function () {}).then(refreshMemory);
   }
   function doStory() {
@@ -522,7 +522,7 @@ ol.cards{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;g
       chain = chain.then(function () {
         var msg = s[0] === "chat" ? chatMsg(fill(s[1])) : eventMsg("inbound", fill(s[1]), fill(s[2]));
         var txt = s[0] === "chat" ? fill(s[1]) : fill(s[2]);
-        return sendOne(msg, txt.slice(0, 60)).then(refreshMemory);
+        return sendOne(msg, txt).then(refreshMemory);
       });
     });
     return chain.catch(function () {});
