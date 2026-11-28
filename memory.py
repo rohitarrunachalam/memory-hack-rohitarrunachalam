@@ -1,17 +1,18 @@
 """The memory system served by server.py.
 
-Thin first version: /message stores every message word for word (raw notes + FTS5);
-/answer abstains and /act does nothing yet. Every endpoint always returns a valid shape and
+Thin version: /message stores every message word for word (raw notes + FTS5);
+/answer = BM25 over the raw notes + one model call (mem/answer.py); /act does nothing yet. Every endpoint always returns a valid shape and
 nothing here ever logs message text - only ids, counts and error types (see mem/log.py).
 Model calls go through mem/llm.py (OPENAI_BASE_URL / OPENAI_API_KEY / MODEL).
 """
 from __future__ import annotations
 
+from mem.answer import ABSTAIN, answer_question
 from mem.db import Store
+from mem.forget import ForgetGuard
 from mem.llm import LLM
 from mem.log import log
 
-ABSTAIN = "I don't know - I don't have anything stored that answers that."
 NO_ACTION = "I couldn't carry that out."
 
 
@@ -23,6 +24,7 @@ class MemorySystem:
         except Exception as e:                      # never let startup text escape
             log("init_error", err=type(e).__name__)
             raise RuntimeError("init failed") from None
+        self.guard = ForgetGuard(self.store)    # forget hooks; no-ops until forget is built
 
     def reset(self) -> None:
         """Wipe everything. Called once before a run starts."""
@@ -44,7 +46,7 @@ class MemorySystem:
 
     def answer(self, question: str) -> dict:
         try:
-            return {"answer": ABSTAIN, "evidence": [], "trace": [{"step": "abstain", "why": "not_built"}]}
+            return answer_question(str(question), self.store, self.llm, self.guard)
         except Exception as e:
             log("answer_error", err=type(e).__name__)
             return {"answer": ABSTAIN, "evidence": [], "trace": []}

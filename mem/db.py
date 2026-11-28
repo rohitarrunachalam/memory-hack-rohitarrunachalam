@@ -36,7 +36,8 @@ class Store:
                 source TEXT NOT NULL,
                 raw TEXT NOT NULL,
                 text TEXT NOT NULL);
-            CREATE VIRTUAL TABLE IF NOT EXISTS notes_fts USING fts5(id UNINDEXED, text);
+            CREATE VIRTUAL TABLE IF NOT EXISTS notes_fts USING fts5(
+                id UNINDEXED, text, tokenize='porter unicode61');
         """)
         self._db = db
 
@@ -75,6 +76,19 @@ class Store:
                 db.execute("ROLLBACK")
                 raise
             return new
+
+    def search(self, terms: list[str], limit: int = 20) -> list[dict]:
+        """BM25 over raw notes. `terms` are OR-ed; each is quoted so FTS syntax in text is inert."""
+        terms = [t.replace('"', "") for t in terms if t]
+        if not terms:
+            return []
+        q = " OR ".join(f'"{t}"' for t in terms)
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT n.id, n.ts, n.kind, n.source, n.text, bm25(notes_fts) AS score "
+                "FROM notes_fts JOIN notes n ON n.id = notes_fts.id "
+                "WHERE notes_fts MATCH ? ORDER BY score LIMIT ?", (q, limit)).fetchall()
+        return [dict(zip(("id", "ts", "kind", "source", "text", "score"), r)) for r in rows]
 
     def count(self) -> int:
         with self._lock:
