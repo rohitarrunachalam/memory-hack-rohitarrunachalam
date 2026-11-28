@@ -9,11 +9,12 @@ miss is logged, never turned into a duplicate. Cancels cascade to the cards belo
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from .answer import _clip, fmt_ts, parse_json
 from .cards import (AUTHORITY, CATS, MULTI, SINGLE, TYPES, CardStore, card_line, current, norm_key,
                     norm_subject, parse_ts)
-from .forget import PASTE_MARK
+from .forget import paste_start
 from .llm import LLMError
 from .log import log
 from .rules import clean_rule
@@ -86,8 +87,8 @@ def segments(msg: dict) -> list[tuple[str, str, str]]:
                 continue
             c = str(t.get("content") or "")
             if t.get("role") == "user":
-                m = PASTE_MARK.search(c)
-                head, tail = (c[: m.start()], c[m.start():]) if m else (c, "")
+                k = paste_start(c)
+                head, tail = (c[:k], c[k:]) if k is not None else (c, "")
                 segs.append((head, "user", "user"))
                 if tail:
                     segs.append((tail, "claim", "pasted"))
@@ -107,17 +108,31 @@ def segments(msg: dict) -> list[tuple[str, str, str]]:
     return sorted(segs, key=lambda s: order.get(s[1], 4))
 
 
+_DASHES = str.maketrans({"\u2013": "-", "\u2014": "-", "\u2212": "-", "\u00a0": " "})
+
+
 def _n(s: str) -> str:
-    return re.sub(r"\s+", " ", str(s)).strip().strip("\"'“”…. ").lower()
+    """Compare form: NFKC, dashes unified, ALL quote marks removed (curly or straight), spaces collapsed."""
+    s = unicodedata.normalize("NFKC", str(s)).translate(_DASHES).lower()
+    s = re.sub(r"[\"'`\u2018\u2019\u201a\u201b\u201c\u201d\u201e\u02bc]", "", s)
+    return re.sub(r"\s+", " ", s).strip(" .")
 
 
 def locate(quote: str, segs: list[tuple[str, str, str]]):
-    """The first segment (user's own words first) that really contains the quote, or None."""
+    """The first segment (user's own words first) that really contains the quote, or None. A quote may
+    skip text with an ellipsis: its pieces must appear in order."""
     q = _n(quote)
-    if len(q) < 3:
+    frags = [f.strip(" .") for f in re.split(r"\.{3,}", q) if len(f.strip(" .")) >= 3]
+    if len(q) < 3 or not frags:
         return None
     for text, attribution, said_by in segs:
-        if q in _n(text):
+        t, pos = _n(text), 0
+        for f in frags:
+            pos = t.find(f, pos)
+            if pos < 0:
+                break
+            pos += len(f)
+        else:
             return attribution, said_by
     return None
 

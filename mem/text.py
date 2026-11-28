@@ -3,6 +3,7 @@ stored and when text is matched against them (so "offers" matches "offer")."""
 from __future__ import annotations
 
 import re
+import unicodedata
 
 STOP = frozenset("""a about above after again all also am an and any anything are as at be been before being
 but by can could did do does doing down for from had has have having he her here hers him his how i if in into
@@ -14,12 +15,29 @@ show give know remember""".split())
 MONTHS_DAYS = frozenset("""january february march april may june july august september october november december
 monday tuesday wednesday thursday friday saturday sunday today tomorrow yesterday""".split())
 
-_WORD = re.compile(r"[^\W_]+")
+def _fold(w: str) -> str:
+    """Drop Latin accents (Jose == José) without touching other scripts' combining marks."""
+    return "".join(c for c in unicodedata.normalize("NFKD", w) if not "\u0300" <= c <= "\u036f")
+
+
+def words(text: str):
+    """(word, start, end) for every run of letters/digits (and the combining marks inside a word, so Devanagari
+    and accented text stay whole). Linear time."""
+    i, n = 0, len(text)
+    while i < n:
+        if text[i].isalnum():
+            j = i + 1
+            while j < n and (text[j].isalnum() or (unicodedata.category(text[j]) in ("Mn", "Mc") and True)):
+                j += 1
+            yield text[i:j], i, j
+            i = j
+        else:
+            i += 1
 
 
 def norm_word(w: str) -> str:
-    """Lowercase + light suffix stripping. Deterministic; only has to agree with itself."""
-    w = w.lower()
+    """Lowercase, fold accents, light suffix stripping. Deterministic; only has to agree with itself."""
+    w = _fold(w.lower())
     if len(w) > 4 and w.endswith("ies"):
         return w[:-3] + "y"
     if len(w) > 5 and w.endswith("sses"):
@@ -34,12 +52,12 @@ def norm_word(w: str) -> str:
 
 def tokens(text: str) -> list[tuple[str, int, int]]:
     """(normalised word, start, end) for every word in the text."""
-    return [(norm_word(m.group()), m.start(), m.end()) for m in _WORD.finditer(text)]
+    return [(norm_word(w), a, b) for w, a, b in words(text)]
 
 
 def query_terms(question: str) -> list[str]:
     seen, out = set(), []
-    for w in _WORD.findall(question.lower()):
+    for w, _, _ in words(question.lower()):
         if len(w) >= 2 and w not in STOP and w not in seen:
             seen.add(w)
             out.append(w)

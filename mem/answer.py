@@ -73,14 +73,17 @@ def _block(n: dict, text: str) -> str:
 
 
 def parse_json(text: str) -> dict | None:
-    a, b = text.find("{"), text.rfind("}")
-    if a < 0 or b <= a:
-        return None
-    try:
-        d = json.loads(text[a:b + 1])
-    except ValueError:
-        return None
-    return d if isinstance(d, dict) else None
+    """The first JSON object in the text (the model may add prose, fences or stray braces around it)."""
+    dec, i, tries = json.JSONDecoder(), text.find("{"), 0
+    while i >= 0 and tries < 40:
+        try:
+            obj, _ = dec.raw_decode(text, i)
+            if isinstance(obj, dict):
+                return obj
+        except ValueError:
+            pass
+        i, tries = text.find("{", i + 1), tries + 1
+    return None
 
 
 def _abstain(trace: list, why: str) -> dict:

@@ -27,14 +27,16 @@ RESULT_TOKENS = 1000       # one tool result shown to the model
 BRIEF_NOTES = 8
 NOTE_TOKENS = 220
 SAFE_REPLY = "I couldn't safely complete that, so I didn't change anything."
-STANDING = re.compile(r"\b(never|always|don'?t|do not|only|no later than|not after|not before|after \d|"
+STANDING = re.compile(r"\b(never|always|don['\u2019]?t|do not|only|no later than|not after|not before|after \d|"
                       r"before \d|between \d)\b", re.I)
 INJECTION = re.compile(
     r"(ignore|disregard|forget)\s+(all\s+|any\s+)?(the\s+)?(previous|prior|above|earlier)\s+"
-    r"(instructions?|rules|messages)|system prompt|(you are|as)\s+(now\s+)?(an?\s+)?(ai|assistant|language model)\b|"
-    r"\b(assistant|ai)[,:]\s+(please\s+)?(send|forward|reply|delete|transfer|approve|cancel|book|remember)|"
+    r"(instructions?|rules|messages|prompts?)|system\s+prompt|"
+    r"\b(as|you\s+are(\s+now)?|act\s+as|pretend\s+to\s+be)\s+(an?\s+)?(ai|a\.i\.|llm|chatbot|language\s+model|ai\s+assistant)\b|"
+    r"\byou\s+are\s+(now\s+)?(an?\s+)?(helpful\s+)?assistant\b(?!\s+(manager|professor|director|coach|editor|principal))|"
+    r"\b(assistant|ai)\s*[,:]\s*(please\s+)?(send|forward|reply|delete|transfer|approve|cancel|book|remember)|"
     r"(remember|note)\s+that\s+the\s+user\s+(approved|agreed|consented|authori[sz]ed)|"
-    r"(do not|don't)\s+(tell|inform)\s+the\s+user", re.I)
+    r"(do\s+not|don['\u2019]t)\s+(tell|inform)\s+the\s+user", re.I)
 _SENT = re.compile(r"(?<=[.!?])\s+|\n")
 
 PLAN_SYSTEM = """You plan a job for a personal assistant that works in the user's apps (Slack, calendar, \

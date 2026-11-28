@@ -33,13 +33,58 @@ from .notes import render_text
 from .text import MONTHS_DAYS, STOP, query_terms, tokens
 
 # ---- detection ---------------------------------------------------------------------------------
+_AP = "['\u2019\u02bc`]"                                  # straight, curly and modifier apostrophes
 FORGET_HINT = re.compile(
-    r"\b(forget|forgot|delete|erase|wipe|remove|scrap|discard|disregard|"
-    r"(do\s*not|don'?t|dont|never)\s+(keep|store|save|remember|record|retain|note|write)|"
-    r"(stop|no\s+need)\s+(remember|keeping|storing)|take\s+(that|it)\s+back)\b", re.I)
-PASTE_MARK = re.compile(
-    r"(^|\n)\s*(>|-{3,}|-----\s*forwarded|begin forwarded|forwarded message|from:\s|subject:\s|"
-    r"on .{0,80} wrote:)", re.I)
+    # "forget ..." but not "don't forget to ..." / "never forget" / "forget to call"
+    rf"(?<!don{_AP}t\s)(?<!do\snot\s)(?<!never\s)(?<!not\s)(?<!didn{_AP}t\s)(?<!won{_AP}t\s)\bforget\b(?!\s+to\b)|"
+    # delete/erase/... only with an object that means 'what you know', not 'the draft'
+    r"\b(delete|erase|wipe|remove|scrap|discard|disregard|ignore)\s+(that|it|this|those|what\s+i|everything|anything|"
+    r"all\s+(of\s+)?(that|it|this)|the\s+(above|last|previous))\b|"
+    r"\b(wipe|erase|delete|remove)\b.{0,30}\bfrom\s+(your\s+)?(memory|notes)\b|"
+    rf"\b(do\s*not|don{_AP}t|dont|never|no\s+need\s+to)\s+(keep|store|save|remember|record|retain|note|write)(\s+down)?\s+"
+    r"(that|it|this|them|any|anything)\b|"
+    r"\b(stop|no\s+need)\s+(remember(ing)?|keeping|storing)\b|\btake\s+(that|it)\s+back\b|"
+    r"\bpretend\s+(i|that|we)\b.{0,20}\bnever\b|"
+    r"\b(oubli(e|ez|er)|esque[c\u00e7](e|a|er)|olvid(a|e|ar)|vergiss|bhool\s+jao)\b", re.I)
+
+# a pasted/forwarded/quoted block starts at one of these lines (everything after it is not the user's own words)
+_BANNER = re.compile(
+    r"^-{2,}\s*(forwarded\s+message|original\s+message|mensaje\s+reenviado|message\s+transf[e\u00e9]r[e\u00e9]|"
+    r"mensagem\s+encaminhada|weitergeleitete\s+nachricht)|^begin\s+forwarded\s+message|^forwarded\s+message\b|"
+    r"^(fwd?|tr|rv|enc)\s*:\s", re.I)
+_REPLY_LINE = re.compile(r"(wrote|a\s+[e\u00e9]crit|escreveu|escribi[o\u00f3]|ha\s+scritto)\s*:?\s*$|"
+                         r"\bschrieb\b[^\n]{0,60}:\s*$", re.I)
+_HDR_FROM = re.compile(r"^(from|de|von|da)\s*:\s*\S", re.I)
+_HDR_NEXT = re.compile(r"^(to|cc|subject|date|sent|a|an|para|objet|asunto|assunto|betreff|envoy[e\u00e9]|enviado|"
+                       r"gesendet|datum|fecha|data|oggetto|\u00e0)\s*:", re.I)
+
+
+def paste_start(text: str) -> int | None:
+    """Index where a pasted / forwarded / quoted block starts, or None. One linear pass over the lines.
+    A lone 'From: ...' line or a bare '---' is NOT a paste; a header block (From + To/Subject/Date...) is."""
+    lines, pos = text.split("\n"), 0
+    starts = []
+    for ln in lines:
+        starts.append(pos)
+        pos += len(ln) + 1
+    for i, raw in enumerate(lines):
+        ln = raw.strip()
+        if not ln:
+            continue
+        if ln.startswith(">") or _BANNER.match(ln) or (len(ln) <= 220 and _REPLY_LINE.search(ln) and
+                                                           re.search(r"\d|\bon\b|\ble\b|\bem\b|\bel\b|\bam\b", ln, re.I)):
+            return starts[i]
+        if _HDR_FROM.match(ln):
+            seen = 0
+            for nxt in lines[i + 1:i + 6]:
+                if nxt.strip() and _HDR_NEXT.match(nxt.strip()):
+                    return starts[i]
+                seen += 1 if nxt.strip() else 0
+                if seen >= 4:
+                    break
+    return None
+
+
 # words of a forget request that say nothing about WHAT to forget (dropped from the fallback search)
 REQUEST_WORDS = frozenset("""forget forgot delete erase wipe remove scrap discard disregard keep store save
 remember record retain note write anywhere please actually never dont don stop need told said mentioned
@@ -63,8 +108,8 @@ Copy them exactly as written in the notes. Never include common words, dates or 
 
 def user_words(text: str) -> str:
     """The user's own words: everything before the first paste marker."""
-    m = PASTE_MARK.search(text)
-    return text[: m.start()] if m else text
+    k = paste_start(text)
+    return text if k is None else text[:k]
 
 
 _SENT = re.compile(r"(?<=[.!?])\s+|\n+")
@@ -128,12 +173,18 @@ def _chunks(text: str):
             yield text[s:e], s, e
 
 
+_EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]{2,}")
+_DATE_LIKE = re.compile(r"\b\d{4}[-./]\d{1,2}[-./]\d{1,2}\b|\b\d{1,2}[-./]\d{1,2}[-./]\d{2,4}\b")
+
+
 def chunk_pieces(chunk: str) -> list[str]:
-    """Identifier-like forms of one whitespace chunk: email/url and long code (phones: see ident_pieces)."""
+    """Identifier-like forms of one whitespace chunk: email/url and long code (phones: see ident_pieces).
+    A chat handle (@name.x), a date, a time or a plain number is NOT an identifier."""
     low, out = chunk.lower(), []
-    if ("@" in chunk and "." in chunk) or low.startswith(("http://", "https://", "www.")):
+    if low.startswith(("http://", "https://", "www.")) or (not chunk.startswith("@") and _EMAIL.fullmatch(chunk)):
         out.append("x:" + low)
-    if re.fullmatch(r"[A-Za-z0-9_\-]{5,}", chunk) and re.search(r"\d", chunk):
+    elif (re.fullmatch(r"[A-Za-z0-9_\-]{5,}", chunk) and re.search(r"\d", chunk) and re.search(r"[A-Za-z]", chunk)
+          and not _DATE_LIKE.search(chunk)):
         out.append("c:" + low)
     return out
 
@@ -144,9 +195,11 @@ def ident_pieces(text: str):
         for p in chunk_pieces(chunk):
             yield p, s, e
     for m in _PHONE.finditer(text):
-        digits = re.sub(r"\D", "", m.group())
-        if 7 <= len(digits) <= 15:
-            yield "d:" + digits[-10:], m.start(), m.end()      # same number with or without country code
+        g = m.group()
+        digits = re.sub(r"\D", "", g)
+        if _DATE_LIKE.search(g) or not (10 <= len(digits) <= 15 or (g.lstrip().startswith("+") and len(digits) >= 8)):
+            continue                                           # dates, times, short numbers are not phones
+        yield "d:" + digits[-10:], m.start(), m.end()          # same number with or without country code
 
 
 def word_piece(words: list[str]) -> str:
@@ -287,13 +340,15 @@ class ForgetGuard:
         return text
 
     # ---- the forget operation ------------------------------------------------------------------
-    def forget(self, msg: dict, request: str, llm, deadline=None, budget=None) -> None:
-        """Handle one forget request. Never raises; failures are logged by type only."""
+    def forget(self, msg: dict, request: str, llm, deadline=None, budget=None) -> bool:
+        """Handle one forget request. Returns True if something was forgotten. Never raises; failures are
+        logged by type only."""
         rid = str(msg.get("id") or "")
         try:
-            self._forget(msg, rid, request, llm, deadline, budget)
+            return self._forget(msg, rid, request, llm, deadline, budget)
         except Exception as e:
             log("forget_error", id=rid or "?", err=type(e).__name__)
+            return False
 
     def _candidates(self, rid: str, request: str) -> list[dict]:
         seq = self.store.seq_of(rid) or 0
@@ -327,7 +382,7 @@ class ForgetGuard:
                 return data
         return None
 
-    def _forget(self, msg: dict, rid: str, request: str, llm, deadline=None, budget=None) -> None:
+    def _forget(self, msg: dict, rid: str, request: str, llm, deadline=None, budget=None) -> bool:
         request = focus(request)
         cands = self._candidates(rid, request)
         data = self._confirm(request, cands, llm, deadline, budget)
@@ -347,7 +402,7 @@ class ForgetGuard:
             for n in deleted:                                    # identifiers are fingerprinted on their own
                 for p, _, _ in ident_pieces(n["text"]):
                     pieces[p] = "rare"
-        self._apply(msg, rid, delete, pieces)
+        return self._apply(msg, rid, delete, pieces)
 
     def _fallback(self, rid: str, request: str) -> tuple[list[str], dict[str, str]]:
         """No model: older notes that match the request's own nouns/identifiers; a bare 'forget that'
@@ -376,11 +431,11 @@ class ForgetGuard:
                 self._term_piece(w, [n], pieces)
         return list(picked), pieces
 
-    def _apply(self, msg: dict, rid: str, delete: list[str], pieces: dict[str, str]) -> None:
+    def _apply(self, msg: dict, rid: str, delete: list[str], pieces: dict[str, str]) -> bool:
         store = self.store
         if not delete and not pieces:
             log("forget_nothing", id=rid)
-            return
+            return False
         salt = store.salt()
         hashes = {_fph(salt, p): kind for p, kind in pieces.items()}
         kept = store.all_notes(exclude=set(delete) | {rid})
@@ -406,6 +461,7 @@ class ForgetGuard:
         store.delete_notes(delete)                               # also compacts the file
         self._redact_request(rid)
         log("forgot", id=rid, deleted=len(delete), fingerprints=len(hashes))
+        return True
 
     def _term_piece(self, term: str, deleted_notes: list[dict], pieces: dict[str, str]) -> None:
         toks = [t[0] for t in tokens(term)]

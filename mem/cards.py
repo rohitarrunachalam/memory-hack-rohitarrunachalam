@@ -12,6 +12,7 @@ Nothing here logs text.
 from __future__ import annotations
 
 import re
+import unicodedata
 from datetime import datetime, timedelta
 
 SINGLE = ("fact", "preference", "rule", "progress", "relationship")
@@ -24,7 +25,9 @@ SELF = frozenset({"user", "me", "i", "myself", "self", "my"})
 
 
 def norm_key(s: str) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]+", " ", str(s).lower())).strip()[:60]
+    s = unicodedata.normalize("NFKC", str(s).lower())            # letters and digits of ANY script; accents kept
+    s = "".join(c if (c.isalnum() or unicodedata.category(c).startswith("M")) else " " for c in s)
+    return re.sub(r"\s+", " ", s).strip()[:60]
 
 
 def norm_subject(s: str) -> str:

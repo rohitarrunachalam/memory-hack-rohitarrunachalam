@@ -360,5 +360,64 @@ class LongMessages(CardBase):
         self.assertEqual(self.cards, [])
 
 
+class PatternConsequences(CardBase):
+    """Bugs in the pattern matching would show up here: wrong forgets, blocked dates, downgraded rules."""
+
+    def test_a_false_forget_hit_still_gets_its_facts_extracted(self):
+        self.r.other = lambda system, user: json.dumps({"delete": [], "terms": []})        # the confirm call finds nothing
+        self.r.queue.append({"forget": False, "ops": [add("todo", "clean repo", "remove the file", "delete that file from the repo")]})
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.m.add_message(chat("m1", "Please delete that file from the repo tomorrow"))
+        self.assertEqual(self.r.kinds, ["other", "extract"])                                # confirm first, then extraction
+        self.assertEqual([c["key"] for c in self.cards], ["clean repo"])
+
+    def test_dont_forget_is_an_ordinary_message(self):
+        self.feed(chat("m1", "Don’t forget to call Mom on Sunday"), add("todo", "call mom", "Sunday", "call Mom on Sunday"))
+        self.assertEqual(self.r.kinds, ["extract"])                                         # no forget call at all
+        self.assertEqual(len(self.cards), 1)
+
+    def test_dates_and_chat_handles_are_never_fingerprinted_so_nothing_else_is_blocked_or_swept(self):
+        self.feed(event("m1", "add_message", {"from": "@kavya.m", "text": "Offer details: call +1 415 555 2671 on 2026-11-03 10:30"}))
+        self.feed(event("m2", "add_message", {"from": "@kavya.m", "text": "Lunch on 2026-11-03 at noon, ping @kavya.m"}))
+        self.r.other = lambda system, user: json.dumps({"delete": ["m1"], "terms": ["Offer details"]})
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.m.add_message(chat("m3", "Please forget that offer"))
+        ids = {n["id"] for n in self.m.store.all_notes()}
+        self.assertNotIn("m1", ids)
+        self.assertIn("m2", ids)                                                            # the date and the handle did not sweep it
+        self.assertFalse(self.m.guard.leaks("see you on 2026-11-03 @kavya.m"))
+        self.assertTrue(self.m.guard.leaks("his number 415-555-2671"))                      # the phone number WAS fingerprinted
+
+    def test_accented_spellings_of_a_forgotten_name_are_caught(self):
+        self.feed(chat("m1", "I am talking to Zentrix about a job"))
+        self.r.other = lambda system, user: json.dumps({"delete": ["m1"], "terms": ["Zentrix"]})
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.m.add_message(chat("m2", "forget that please"))
+        for spelling in ("Zentrix", "zentrix's", "ZÉNTRIX", "Zéntrix"):
+            self.assertTrue(self.m.guard.leaks(f"call {spelling} back"), spelling)
+
+    def test_a_stray_divider_or_from_line_does_not_turn_the_users_rule_into_a_claim(self):
+        for i, text in enumerate(["never message Nikhil after 9 pm\n---\nthanks!",
+                                  "From: now on never message Nikhil after 9 pm", "Notes:\n- never message Nikhil after 9 pm"]):
+            self.feed(chat(f"m{i}", text), add("rule", f"nikhil late {i}", "no msgs after 9", "never message Nikhil after 9 pm"))
+        self.assertEqual([(c["type"], c["versions"][0]["attribution"]) for c in self.cards], [("rule", "user")] * 3)
+
+    def test_a_reply_block_in_another_language_is_a_paste(self):
+        text = "Voici le mail\nLe mar. 3 nov. 2026 à 17:12, Jane a écrit :\nMerci de toujours me mettre en copie"
+        self.feed(chat("m1", text), add("rule", "always cc jane", "always cc Jane", "toujours me mettre en copie"))
+        (c,) = self.cards
+        self.assertEqual((c["type"], c["versions"][0]["attribution"]), ("fact", "claim"))      # not the user's own rule
+
+    def test_a_quote_with_curly_quotes_and_an_ellipsis_still_stores_the_card(self):
+        self.feed(chat("m1", "She said it’s “fine” – the review moves to Friday… at noon"),
+                  add("plan", "review", "Friday noon", "it's \"fine\" - the review moves to Friday ... at noon"))
+        self.assertEqual(len(self.cards), 1)
+
+    def test_unicode_keys_make_cards(self):
+        self.feed(chat("m1", "La réunion d’équipe est jeudi"), add("plan", "Réunion d’équipe", "jeudi", "La réunion d’équipe est jeudi"))
+        self.feed(chat("m2", "आज की मीटिंग शाम 5 बजे"), add("plan", "आज की मीटिंग", "शाम 5 बजे", "आज की मीटिंग शाम 5 बजे"))
+        self.assertEqual(len(self.cards), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
