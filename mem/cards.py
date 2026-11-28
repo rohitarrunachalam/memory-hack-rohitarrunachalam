@@ -273,6 +273,7 @@ def card_line(card: dict, now: str, quote: bool = True, history: bool = True, so
         s += f' | was: {red(older[-1]["value"], older[-1]["said_at"])}'
     if quote:
         s += f' | "{red(cur["quote"][:80], ts)}"'
+    s += f' | imp {cur["imp"]}'
     if sources:
         s += " | src " + ",".join(sorted({v["source"] for v in vs}))
     return s

@@ -126,7 +126,7 @@ class CardGate(unittest.TestCase):
             def chat(self, messages, budget, **kw):
                 seen.append(messages[1]["content"])
                 return super().chat(messages, budget, **kw)
-        self.gate(llm=Spy([])).check("slack_send_message", {"to": "@ines", "text": "reminder: dinner tomorrow 20:30"})
+        self.gate(llm=Spy([])).check("slack_send_message", {"to": "@ines", "text": "see you soon"})
         self.assertIn("CANCELLED OR DONE (never act on these)", seen[0])
         self.assertIn("dinner with ines", seen[0])
         self.assertIn("cancelled", seen[0])

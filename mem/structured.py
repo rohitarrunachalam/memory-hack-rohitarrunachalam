@@ -144,13 +144,14 @@ def state_line(r: dict, redact=None, now: str = "") -> str:
     red = redact or (lambda t, ts=None: t)
     d, kind = r["data"], r["kind"]
     ident = r["obj"].split(":", 1)[1]
-    parts = [f"[{kind} {ident}] {red(r['title'])}"]
+    ts = r["log"][-1]["ts"] if r["log"] else None                # redact as of the record's latest change
+    parts = [f"[{kind} {ident}] {red(r['title'], ts)}"]
     if kind == "event":
         if d.get("start"):
             rel = rel_days(str(d["start"]), now) if now else ""
             parts.append(f"{d['start']}" + (f" to {d['end']}" if d.get("end") else "") + (f" ({rel})" if rel else ""))
         if d.get("location"):
-            parts.append(f"at {red(str(d['location']))}")
+            parts.append(f"at {red(str(d['location']), ts)}")
         if d.get("attendees"):
             parts.append(f"{len(d['attendees'])} attendee(s)")
         parts.append(f"status {d.get('status') or 'confirmed'}")
@@ -165,7 +166,7 @@ def state_line(r: dict, redact=None, now: str = "") -> str:
         parts.append(f"status {d.get('status') or 'open'}")
     changes = [c for c in r["log"] if c["chg"]][-2:]
     for c in changes:
-        parts.append("changed " + ", ".join(f"{k}: {red(str(o))} -> {red(str(n))}" for k, (o, n) in c["chg"].items())
+        parts.append("changed " + ", ".join(f"{k}: {red(str(o), ts)} -> {red(str(n), ts)}" for k, (o, n) in c["chg"].items())
                      + f" ({c['by']} {c['ts'][:16]})")
     parts.append("src " + ",".join(r["src"][-3:]))
     return " | ".join(parts)

@@ -225,6 +225,11 @@ class Store:
             row = self._db.execute("SELECT hits FROM fingerprints WHERE h=?", (h,)).fetchone()
             return row[0] if row else 0
 
+    def mark_plain_retold(self, tomb: int, ts: str) -> None:
+        """The user retold part of a forgotten fact: its plain topic words (not names or identifiers) are unlocked too."""
+        with self._lock:
+            self._db.execute("UPDATE fingerprints SET retold=? WHERE tomb=? AND kind='plain' AND retold=''", (ts or "-", tomb))
+
     def drop_fingerprint(self, h: str) -> None:
         with self._lock:
             self._db.execute("DELETE FROM fingerprints WHERE h=?", (h,))

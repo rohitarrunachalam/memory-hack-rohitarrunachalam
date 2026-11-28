@@ -103,6 +103,8 @@ else must not be deleted.
 - terms: up to 8 specific words or short phrases that identify the forgotten information and would reveal it \
 if repeated: names, identifiers, a number together with its label (e.g. "order 4471"), and the topic phrase. \
 Copy them exactly as written in the notes. Never include common words, dates or places.
+- If the request only WITHDRAWS or cancels an instruction, rule, plan or arrangement (the user wants it to stop applying, \
+not the information erased), it is NOT a request to forget: reply {"delete": [], "terms": []}.
 - If the request does not really ask to forget anything, or nothing matches, reply {"delete": [], "terms": []}."""
 
 
@@ -312,9 +314,11 @@ class ForgetGuard:
             spans = self._spans(user_text(msg))
             if spans:                                         # the user said it again: new information
                 fps = self.store.fingerprints()
+                ts = str(msg.get("ts") or "")
                 for h in {h for _, _, h in spans}:
                     if not fps[h][3]:
-                        self.store.mark_retold(h, str(msg.get("ts") or ""))
+                        self.store.mark_retold(h, ts)
+                    self.store.mark_plain_retold(fps[h][0], ts)       # the topic words of that forget come back too
                 return msg
         return self._redact_msg(msg)                          # anyone else: it never lands in the DB
 
@@ -439,15 +443,18 @@ class ForgetGuard:
         salt = store.salt()
         hashes = {_fph(salt, p): kind for p, kind in pieces.items()}
         kept = store.all_notes(exclude=set(delete) | {rid})
-        extra, hits = set(), {h: 0 for h in hashes}
+        hit_notes: dict[str, set[str]] = {h: set() for h in hashes}
         for n in kept:                                           # fingerprints against the kept notes
-            found = self._hashes_in(n["text"], salt) & hashes.keys()
-            for h in found:
-                if hashes[h] == "rare":
-                    extra.add(n["id"])                           # a rare term in a kept note: the forget missed it
-                else:
-                    hits[h] += 1
-        hashes = {h: k for h, k in hashes.items() if k == "rare" or hits[h] <= PLAIN_DROP_HITS}
+            for h in self._hashes_in(n["text"], salt) & hashes.keys():
+                hit_notes[h].add(n["id"])
+        hits = {h: len(v) for h, v in hit_notes.items()}
+        unigram = {_fph(salt, p) for p in pieces if p.startswith("w:") and " " not in p}
+        # a plain term in more than 3 kept notes is a common word; a rare single word in more than 3 kept notes is a
+        # name the user talks about all the time (a colleague, a place): fingerprinting it would redact it everywhere
+        hashes = {h: k for h, k in hashes.items()
+                  if (k == "plain" and hits[h] <= PLAIN_DROP_HITS) or
+                  (k == "rare" and not (h in unigram and hits[h] > PLAIN_DROP_HITS))}
+        extra = {i for h, k in hashes.items() if k == "rare" for i in hit_notes[h]}   # the forget missed these notes
         delete = list(dict.fromkeys(delete + sorted(extra)))
         delete += [n for n in self.cards.family_notes(delete) if n != rid]       # the notes behind the cards below too
 

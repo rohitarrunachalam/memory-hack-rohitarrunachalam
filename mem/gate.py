@@ -12,8 +12,8 @@ from datetime import datetime, timedelta
 
 from .answer import _block, _clip, parse_json
 from . import rules as R
-from .cards import active_rules, busy_windows, cancelled_for, card_line, norm_key
-from .text import query_terms
+from .cards import active_rules, busy_windows, cancelled_for, card_line, current, norm_key
+from .text import STOP, query_terms
 from .llm import LLMError
 from .log import log
 
@@ -68,7 +68,35 @@ class WriteGate:
             problem = self._calendar_problem(name, args)
             if problem:
                 return False, problem
+        problem = self._cancelled_plan(name, args)
+        if problem:
+            return False, problem
         return True, ""
+
+    _CANCEL_WORDS = ("cancel", "called off", "call off", "is off", "postpon", "reschedul", "no longer", "not happening", "moved to")
+
+    def _cancelled_plan(self, name: str, args: dict) -> str | None:
+        """A message about a plan that was CANCELLED (a reminder, a confirmation) must not go out. A message that
+        says it is off / cancelled / moved is fine, and so is any message when a newer active plan exists."""
+        if self.cards is None or name not in self.MESSAGE_WRITES:
+            return None
+        out_text = " ".join(str(args.get(k) or "") for k in ("text", "body", "subject")).lower()
+        if any(w in out_text for w in self._CANCEL_WORDS):
+            return None
+        text = f"{out_text} {args.get('to') if isinstance(args.get('to'), str) else ' '.join(map(str, args.get('to') or []))}"
+        words = set(norm_key(text).split()) - STOP                 # what is being SENT and to whom, not the whole request
+        allc = self.cards.all()
+        for c in cancelled_for(self.cards, query_terms(text), self.now_iso):
+            kw = set(c["key"].split()) - STOP
+            if not kw or len(kw & words) < min(2, len(kw)):
+                continue
+            if any(o["cid"] != c["cid"] and o["subject"] == c["subject"] and set(o["key"].split()) & kw and
+                   current(o["versions"], self.now_iso)["status"] == "active" for o in allc):
+                continue                                           # the plan was re-made: a newer active card exists
+            when = current(c["versions"], self.now_iso)["said_at"][:10]
+            return (f"the plan '{self.guard.redact(c['key'], None)}' was cancelled (on {when}): do not message about it "
+                    "as if it were on; tell the user it is off")
+        return None
 
     MESSAGE_WRITES = ("slack_send_message", "slack_schedule_message", "email_send", "email_reply")
 
@@ -183,6 +211,10 @@ class WriteGate:
         titles = {str(args.get("title") or "").lower()}
         titles.update(str(ev.get("title") or "").lower() for ev in data
                       if isinstance(ev, dict) and mine and str(ev.get("id") or "") == mine)
+        if name == "calendar_update_event" and mine:               # the event being moved may be on another day
+            ok2, ev2 = self.world.call("calendar_get_event", {"event_id": mine})
+            if ok2 and isinstance(ev2, dict):
+                titles.add(str(ev2.get("title") or "").lower())
         return self._commitment_clash(s, e, " ".join(titles))
 
     def _commitment_clash(self, s, e, title: str) -> str | None:
