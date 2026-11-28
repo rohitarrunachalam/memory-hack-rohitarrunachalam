@@ -68,10 +68,43 @@ class WriteGate:
             problem = self._calendar_problem(name, args)
             if problem:
                 return False, problem
-        problem = self._cancelled_plan(name, args)
+        problem = self._cancelled_plan(name, args) or self._cancel_not_decline(name, args)
         if problem:
             return False, problem
         return True, ""
+
+    def _user_id(self, start_iso: str) -> str | None:
+        """The user's own person id: the attendee who is in (almost) every event around that date."""
+        s = _dt(start_iso)
+        if s is None:
+            return None
+        ok, data = self.world.call("calendar_list_events", {
+            "start": (s - timedelta(days=21)).isoformat(), "end": (s + timedelta(days=21)).isoformat(), "limit": 50})
+        if not ok or not isinstance(data, list) or len(data) < 3:
+            return None
+        from collections import Counter
+        c = Counter(a for ev in data if isinstance(ev, dict) for a in set(ev.get("attendees") or []) if isinstance(a, str))
+        if not c:
+            return None
+        top, n = c.most_common(1)[0]
+        return top if n >= 0.8 * len(data) else None
+
+    def _cancel_not_decline(self, name: str, args: dict) -> str | None:
+        """calendar_cancel_event cancels the meeting FOR EVERYONE. If someone else organises it, the user should
+        decline (calendar_respond), not cancel."""
+        if name != "calendar_cancel_event":
+            return None
+        ok, ev = self.world.call("calendar_get_event", {"event_id": args.get("event_id", "")})
+        if not ok or not isinstance(ev, dict):
+            return None
+        organizer, attendees = ev.get("organizer"), ev.get("attendees") or []
+        if not organizer or len(attendees) < 2:
+            return None                                              # the user's own / a solo event: cancelling is fine
+        me = self._user_id(str(ev.get("start") or ""))
+        if me is None or organizer == me:
+            return None
+        return ("this meeting is organised by someone else: cancelling would remove it for everyone. To drop out, "
+                "use calendar_respond with response 'declined' instead")
 
     _CANCEL_WORDS = ("cancel", "called off", "call off", "is off", "postpon", "reschedul", "no longer", "not happening", "moved to")
 

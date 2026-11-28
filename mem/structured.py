@@ -17,10 +17,12 @@ FIELDS = {
     "event": ("title", "start", "end", "location", "organizer", "attendees", "status", "my_response"),
     "task": ("title", "status", "assignee", "reporter", "due", "priority", "project"),
     "reminder": ("text", "due", "status"),
+    "person": ("name", "slack", "email", "title", "team", "manager", "relationship"),
 }
 EVENT_OPS = ("add_event", "update_event", "cancel_event", "rsvp_event")
 TASK_OPS = ("add_task", "update_task", "add_task_comment")
 REMINDER_OPS = ("add_reminder", "complete_reminder")
+PERSON_OPS = ("add_person",)
 
 
 def _key(msg: dict):
@@ -31,6 +33,8 @@ def _key(msg: dict):
         return "task", str(d.get("key") or "")
     if op in REMINDER_OPS:
         return "reminder", str(d.get("id") or "")
+    if op in PERSON_OPS:
+        return "person", str(d.get("id") or d.get("slack") or d.get("email") or "")
     return "", ""
 
 
@@ -79,8 +83,10 @@ class StateStore:
             data.update(new)
             if mid not in src:
                 src.append(mid)
-            title = str(data.get("title") or data.get("text") or ident)
-            text = " ".join([ident, title] + [str(v) for k, v in data.items() if k in ("assignee", "organizer", "status")])
+            title = str((data.get("name") if kind == "person" else data.get("title")) or data.get("text") or
+                        data.get("name") or ident)                      # a person's `title` is a job title, not a label
+            text = " ".join([ident, title] + [str(v) for k, v in data.items()
+                                              if k in ("assignee", "organizer", "status", "slack", "email", "team")])
             self._db.execute("INSERT OR REPLACE INTO state(obj, kind, title, data, log, src) VALUES (?,?,?,?,?,?)",
                              (obj, kind, title, json.dumps(data, ensure_ascii=False), json.dumps(log), ",".join(src)))
             self._db.execute("DELETE FROM state_fts WHERE obj=?", (obj,))
@@ -157,6 +163,10 @@ def state_line(r: dict, redact=None, now: str = "") -> str:
         parts.append(f"status {d.get('status') or 'confirmed'}")
         if d.get("my_response"):
             parts.append(f"my response {d['my_response']}")
+    elif kind == "person":
+        for k in ("slack", "email", "title", "team", "manager", "relationship"):
+            if d.get(k):
+                parts.append(f"{k} {red(str(d[k]), ts)}")
     elif kind == "task":
         for k in ("status", "assignee", "reporter", "due", "priority"):
             if d.get(k):

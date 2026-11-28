@@ -73,8 +73,8 @@ class MemorySystem:
                 dl, budget = Deadline(DEADLINES["message"]), RequestBudget.for_message()   # <= 2 calls, 10K tokens
                 if request:                                  # looks like a forget request: try the forget first
                     if not self.guard.forget(message, request, self.llm, dl, budget):
-                        self.extractor.run(to_store, budget, dl)    # nothing to forget: it is an ordinary message
-                elif self.extractor.run(to_store, budget, dl):    # the extraction call itself flagged a forget
+                        self.extractor.run(to_store, budget, dl, self.clock.fast())    # nothing to forget: an ordinary message
+                elif self.extractor.run(to_store, budget, dl, self.clock.fast()):    # the extraction call itself flagged a forget
                     words = user_text(message)
                     if words.strip():
                         self.guard.forget(message, words, self.llm, dl, budget)
