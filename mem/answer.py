@@ -52,7 +52,7 @@ listed and cite them; never guess beyond what is listed. \
 status cancelled or done means it no longer applies: say so. "was:" is the previous value (a change). \
 "pending change from D" means a newer value starts on date D. "(claim)" or "(other)" means someone else said it, \
 not the user: do not present it as the user's own statement. Subject is who the fact is about.
-- The speaker of a note is NOT its subject: "user: Kavya is allergic to nuts" is a fact about Kavya, not about the user. \
+- The speaker of a note is NOT its subject: "user: Mira is allergic to nuts" is a fact about Mira, not about the user. \
 For "am I / do I / my ..." questions use only facts whose subject is the user.
 - In chat notes, lines starting "user:" are the user's own words; "assistant:" lines are the assistant's replies.
 - Later information overrides earlier (changes, cancellations, corrections). Say when something changed.

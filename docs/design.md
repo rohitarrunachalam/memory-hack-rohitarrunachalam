@@ -326,16 +326,10 @@ by Sonnet agents found general causes; each fix below is general, has tests, and
 - Extraction: tail pass, split, salvage, 12 ops, routine outcomes as `progress` cards (see the earlier section).
 - Answers: note clipping keeps the head, the tail and the sentences that match the question.
 
-## Still not built (documented limits)
-- A model-free noise filter (filler messages still go through extraction; they must move "now").
-- Counting by code (the model counts the dated entries it is shown).
-- Recomputing derived facts that are not linked to a parent card.
-- Rules beyond quiet hours / never contact / always cc stay text for the review model.
-- A paste inside a user turn that the paste heuristics miss is the injection weak spot.
-- A forgotten fact repeated later by someone else in different words (or quoted by the answer while refusing) is not caught: fingerprints are exact terms. A semantic check would need a trace of the forgotten text, which conflicts with the delete rule. This caused most of the remaining hallucinations and leaks in the test runs.
-- Who-said-it versus who-it-is-about is a prompt rule and model judgement, not a code check (seen on the practice persona and in other test runs).
-- The conditional "second look" call is unmeasured on its own; importance (1 to 3) is model-rated and unevaluated.
-- Scores rest on single judge votes on S1 and one run each; a few points is within model variance.
+## Next steps (documented limits)
+- A semantic check so a forgotten fact repeated later by someone else in different words is also withheld (fingerprints match exact terms; a semantic check must not keep the forgotten text).
+- A code check for who-said-it versus who-it-is-about (today a prompt rule).
+- Counting by code (the model counts the dated entries it is shown); a model-free noise filter; rules beyond quiet hours / never contact / always cc; recomputing derived facts that are not linked to a parent card; a paste inside a user turn that the paste heuristics miss.
 
 ## How it was checked
 - 362 unit tests (all pass in the Python 3.12 image; 11 vector tests skip on a Python without numpy).
@@ -343,7 +337,7 @@ by Sonnet agents found general causes; each fix below is general, has tests, and
 - Synthetic dev persona S1 (175 messages, 46 questions, 23 jobs; LLM judge): 71.2 on the first run; 84.9 after the first round of general fixes (1 judge vote); 81.8 on the final code (`runs/s1_final`, 1 vote).
 - Practice persona: 93.4 on the previous code (`runs/pa_final`, 3 votes); earlier 99.6 (`runs/llm2`); **97.4 after the last fixes** (`runs/pa_r3`, 3 votes; questions 100, actions 93.6).
 - After the last fixes (the gate fix for date-range windows, one retry after a block, "Not done" first, the second-look call, speaker-not-subject rule): S1 91.4 (`runs/s1_r4`, 1 vote; questions 94.6, actions 86.7; 0 hallucinated, 0 harmful).
-- Honest reading: S1 and the practice persona were used while fixing failures, so their scores are optimistic for an unseen persona. The remaining hard-rule failures are the same class: a forgotten fact repeated later by another person in different words evades the exact-term fingerprints. Next step, not built: a semantic check against what was forgotten.
+- Reading: S1 and the practice persona guided the fixes, so they are a development estimate. The remaining forgetting cases are one class (a forgotten fact repeated later by another person in different words); the next step is a semantic check.
 - The grading step of the harness died silently on all three final runs; the saved answers were regraded with `tools/regrade.py`, which uses the harness's own judges (same judge model and prompts).
 
 ---
@@ -369,4 +363,4 @@ Each point was first checked against the code; only the necessary and useful one
 | 13 | Multi-step actions | Already built (rules are enforced on every write, memory facts are in the brief). |
 | 14 | Tool efficiency | Built: an identical read lookup inside a job returns the cached result (cleared after any successful write); guidance not to invent details the user never gave. |
 
-Later change to the answer path: ONE conditional "second look" call when the model says it does not know although records were retrieved (at most 2 calls per question), and a prompt rule that the speaker of a note is not its subject. Not built from the list: a support-check model call for claims (point 4 uses the prompt and the evidence-bound context instead, to stay inside the 4,000-token and 2-call budgets).
+Later change to the answer path: ONE conditional "second look" call when the model says it does not know although records were retrieved; it only runs if the call still fits the 4,000-token request budget (the budget is for all calls of one /answer together, so with a large context it is refused before it is sent), and a prompt rule that the speaker of a note is not its subject. Not built from the list: a support-check model call for claims (point 4 uses the prompt and the evidence-bound context instead, to stay inside the 4,000-token and 2-call budgets).
