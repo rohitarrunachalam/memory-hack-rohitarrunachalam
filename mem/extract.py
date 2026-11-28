@@ -23,6 +23,7 @@ from .text import STOP, query_terms
 MAX_OPS = 8
 MSG_TOKENS = 3000
 CAND_TOKENS = 1500
+CAND_TOKENS_SPLIT = 600   # candidate cards on each call of a split message
 CAND_LIMIT = 25
 
 EXTRACT_SYSTEM = """You maintain the memory of a personal assistant from the user's chats and the events in their \
@@ -140,6 +141,33 @@ def _int(v, lo, hi, default):
         return default
 
 
+def split_message(text: str, cap: int) -> list[str]:
+    """One part if the text fits `cap` tokens; otherwise two parts cut at a paragraph or line break near the
+    middle. Above 2 x cap the MIDDLE is dropped (head + tail kept) so a P.S. or a late change at the end is
+    never lost. Parts never exceed `cap` tokens."""
+    from .tokens import approx_tokens
+    if approx_tokens(text) <= cap:
+        return [text]
+
+    def head(t: str) -> str:
+        while approx_tokens(t) > cap and len(t) > 10:
+            t = t[: int(len(t) * 0.9)]
+        return t
+
+    def tail(t: str) -> str:
+        while approx_tokens(t) > cap and len(t) > 10:
+            t = t[int(len(t) * 0.1):]
+        return t
+
+    if approx_tokens(text) > 2 * cap:
+        return [head(text), tail(text)]
+    mid = len(text) // 2
+    cuts = [m.end() for m in re.finditer(r"\n\s*\n|\n|(?<=[.!?])\s", text)]
+    cut = min(cuts, key=lambda c: abs(c - mid)) if cuts else mid
+    first, second = text[:cut].strip(), text[cut:].strip()
+    return [head(first), tail(second)] if second else [head(first)]
+
+
 # ---- candidate cards -----------------------------------------------------------------------------
 def candidate_cards(cards: CardStore, msg: dict, text: str) -> list[dict]:
     found: dict[str, dict] = {}
@@ -200,28 +228,37 @@ class Extractor:
 
     def _extract(self, msg: dict, mid: str, budget, deadline) -> bool:
         ts = str(msg.get("ts") or "")
-        text = _clip(render_text(msg), MSG_TOKENS)
+        text = render_text(msg)
         if msg.get("type") == "event":
             text = f'[event: {msg.get("op")} from the {msg.get("source")} side]\n' + text
-        cands = candidate_cards(self.cards, msg, text)
-        messages = [{"role": "system", "content": EXTRACT_SYSTEM},
-                    {"role": "user", "content": f"Now: {fmt_ts(ts)} ({ts})\n\nEXISTING CARDS:\n"
-                                                f"{_cand_block(cands, ts, CAND_TOKENS)}\n\nMESSAGE:\n"
-                                                f"{text.replace('</message', '< /message')}"}]
-        out = self.llm.chat(messages, budget, max_tokens=800, temperature=0,
-                            timeout=deadline.timeout() if deadline else 25)
-        data = parse_json(out)
-        if data is None:
-            log("extract_bad_output", id=mid)
-            return False
-        ops = data.get("ops") if isinstance(data.get("ops"), list) else []
-        stats = {"add": 0, "upd": 0, "cancel": 0, "done": 0, "rejected": 0, "miss": 0}
+        parts = split_message(text, MSG_TOKENS)          # one part, or two for a long message (head + tail)
         segs = segments(msg)
-        for op in ops[:MAX_OPS]:
-            if isinstance(op, dict):
-                stats[self._apply(op, msg, segs)] += 1
-        log("cards", id=mid, **stats)
-        return data.get("forget") is True and any(a == "user" for _, a, _ in segs)
+        forget = False
+        stats = {"add": 0, "upd": 0, "cancel": 0, "done": 0, "rejected": 0, "miss": 0}
+        for i, part in enumerate(parts, 1):
+            if i > 1 and (budget.calls_left() < 1 or (deadline is not None and deadline.expired())):
+                log("extract_part_skipped", id=mid)       # the second part gets no call: out of calls or time
+                break
+            cands = candidate_cards(self.cards, msg, part)
+            note = "" if len(parts) == 1 else (f" (part {i} of {len(parts)} of one long message; the other part is "
+                                               f"handled separately)")
+            messages = [{"role": "system", "content": EXTRACT_SYSTEM},
+                        {"role": "user", "content": f"Now: {fmt_ts(ts)} ({ts})\n\nEXISTING CARDS:\n"
+                                                    f"{_cand_block(cands, ts, CAND_TOKENS if len(parts) == 1 else CAND_TOKENS_SPLIT)}"
+                                                    f"\n\nMESSAGE{note}:\n{part.replace('</message', '< /message')}"}]
+            out = self.llm.chat(messages, budget, max_tokens=800, temperature=0,
+                                timeout=deadline.timeout() if deadline else 25)
+            data = parse_json(out)
+            if data is None:
+                log("extract_bad_output", id=mid)
+                continue
+            ops = data.get("ops") if isinstance(data.get("ops"), list) else []
+            for op in ops[:MAX_OPS]:
+                if isinstance(op, dict):
+                    stats[self._apply(op, msg, segs)] += 1
+            forget = forget or data.get("forget") is True
+        log("cards", id=mid, parts=len(parts), **stats)
+        return forget and any(a == "user" for _, a, _ in segs)
 
     # ---- one op --------------------------------------------------------------------------------
     def _apply(self, op: dict, msg: dict, segs) -> str:

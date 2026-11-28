@@ -299,5 +299,65 @@ class ForgetCascade(CardBase):
         self.assertIn("m3", {n["id"] for n in self.m.store.all_notes()})       # unrelated notes stay
 
 
+class LongMessages(CardBase):
+    FILLER = "The quarterly review covered staffing, vendor contracts, and the usual operational metrics in detail. "
+
+    def long_text(self, sentences, tail="P.S. The launch moves to the 21st, please update everything."):
+        return self.FILLER * sentences + "\n\n" + tail
+
+    def test_split_message_rules(self):
+        from mem.extract import split_message
+        from mem.tokens import approx_tokens
+        self.assertEqual(split_message("short text", 3000), ["short text"])
+        mid = split_message(self.long_text(200), 3000)                       # about 5,000 tokens: two parts
+        self.assertEqual(len(mid), 2)
+        self.assertTrue(all(approx_tokens(x) <= 3000 for x in mid))
+        self.assertTrue(mid[1].endswith("update everything."))
+        huge = split_message(self.long_text(500), 3000)                      # far over 2 x cap: head + tail kept
+        self.assertEqual(len(huge), 2)
+        self.assertTrue(all(approx_tokens(x) <= 3000 for x in huge))
+        self.assertIn("P.S. The launch moves to the 21st", huge[1])           # the end is never lost
+        self.assertTrue(huge[0].startswith("The quarterly review"))
+
+    def test_a_late_change_in_the_last_line_reaches_the_model_and_becomes_a_card(self):
+        text = self.long_text(200)
+        self.r.queue.extend([{"forget": False, "ops": [add("plan", "launch", "the 14th", "quarterly review covered staffing")]},
+                             {"forget": False, "ops": [add("plan", "launch", "moves to the 21st", "The launch moves to the 21st")]}])
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.m.add_message(chat("m1", text))
+        self.assertEqual(self.r.kinds, ["extract", "extract"])                  # exactly two calls, never a third
+        self.assertIn("P.S. The launch moves to the 21st", self.r.prompts[1])
+        self.assertNotIn("P.S. The launch", self.r.prompts[0])
+        self.assertIn("part 2 of 2", self.r.prompts[1])
+        (c,) = self.cards                                                       # same key + subject: one card, two versions
+        self.assertEqual([v["value"] for v in c["versions"]], ["the 14th", "moves to the 21st"])
+        from mem.tokens import approx_tokens
+        self.assertTrue(all(approx_tokens(p) < 6500 for p in self.r.prompts))   # every call under our cap
+
+    def test_a_forget_flagged_by_the_second_part_has_no_call_left_and_falls_back_to_code(self):
+        self.feed(chat("m0", "my safe code is 8812X-77", "2026-11-02T08:00:00+05:30"),
+                  add("fact", "safe code", "8812X-77", "safe code is 8812X-77"))
+        self.r.queue.extend([{"forget": False, "ops": []}, {"forget": True, "ops": []}])
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.m.add_message(chat("m1", self.long_text(200, "P.S. please let go of the safe code thing")))
+        self.assertEqual(self.r.kinds.count("other"), 0)                        # no third call for the confirm
+        self.assertEqual(self.cards, [])                                        # the code-only fallback deleted it
+        self.assertTrue(self.m.guard.leaks("8812X-77"))
+
+    def test_a_forget_in_the_last_line_of_a_long_message_reaches_the_confirm_call(self):
+        self.feed(chat("m0", "my safe code is 8812X-77", "2026-11-02T08:00:00+05:30"),
+                  add("fact", "safe code", "8812X-77", "safe code is 8812X-77"))
+        seen = []
+
+        def other(system, user):
+            seen.append(user)
+            return json.dumps({"delete": ["m0"], "terms": ["8812X-77"]})
+        self.r.other = other
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.m.add_message(chat("m1", self.long_text(200, "P.S. please forget the safe code.")))
+        self.assertIn("please forget the safe code", seen[0])                  # the instruction was not clipped away
+        self.assertEqual(self.cards, [])
+
+
 if __name__ == "__main__":
     unittest.main()

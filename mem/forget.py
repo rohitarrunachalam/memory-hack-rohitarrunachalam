@@ -66,6 +66,27 @@ def user_words(text: str) -> str:
     return text[: m.start()] if m else text
 
 
+_SENT = re.compile(r"(?<=[.!?])\s+|\n+")
+
+
+def focus(request: str, tokens: int = 300) -> str:
+    """The part of a (possibly long) request that asks to forget: the sentences matching the hint plus the one
+    after each, so an instruction in the last line of a long message is never cut off."""
+    from .tokens import approx_tokens
+    if approx_tokens(request) <= tokens:
+        return request
+    sents = [x for x in _SENT.split(request) if x.strip()]
+    keep = []
+    for i, x in enumerate(sents):
+        if FORGET_HINT.search(x):
+            keep.extend(sents[i:i + 2])
+    if keep:
+        return _clip(" ".join(dict.fromkeys(keep)), tokens)
+    while approx_tokens(request) > tokens and len(request) > 10:      # no hint: the end of a long text is where a
+        request = request[int(len(request) * 0.1):]                  # late instruction is, so keep the tail
+    return request
+
+
 def user_text(msg: dict) -> str:
     return "\n".join(user_words(str(t.get("content") or ""))
                      for t in msg.get("turns") or [] if isinstance(t, dict) and t.get("role") == "user")
@@ -304,6 +325,7 @@ class ForgetGuard:
         return None
 
     def _forget(self, msg: dict, rid: str, request: str, llm, deadline=None, budget=None) -> None:
+        request = focus(request)
         cands = self._candidates(rid, request)
         data = self._confirm(request, cands, llm, deadline, budget)
         if data is None:                                         # code only: delete more rather than less
