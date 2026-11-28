@@ -313,3 +313,29 @@ by Sonnet agents found general causes; each fix below is general, has tests, and
 - Code-computed day offsets "(in 3 days)", importance shown, a PEOPLE line for shared first names.
 - The final reply never says nothing changed after a successful write.
 - Pattern audit (linear paste scan, tighter forget hint, identifiers exclude dates and handles, unicode keys).
+
+---
+
+# Status at the freeze (supersedes every earlier "open" or "not built" list)
+
+## Built since the earlier lists
+- Reconcile: one model call for an op that matched no card (after a cheap code match); authority rules still apply.
+- Recurring plans: a plan's `rec` schedule becomes busy windows for the next 14 days (the gate) and one line per routine in the agent brief.
+- A structured people record from `add_person` events; a PEOPLE line separates people who share a first name.
+- Cancel versus decline: cancelling a meeting someone else organises is blocked in code (use `calendar_respond` declined); the user's id is inferred from the attendee list and never guessed on a tie.
+- Code-computed counts: day offsets "(in 3 days)" are computed by code; a to-do's due date is used for the upcoming list; importance is shown on card lines. Counting the dated entries is still done by the model over a wider card set (20 cards).
+- Extraction: tail pass, split, salvage, 12 ops, routine outcomes as `progress` cards (see the earlier section).
+- Answers: note clipping keeps the head, the tail and the sentences that match the question.
+
+## Still not built (documented limits)
+- A model-free noise filter (filler messages still go through extraction; they must move "now").
+- Counting by code (the model counts the dated entries it is shown).
+- Recomputing derived facts that are not linked to a parent card.
+- Rules beyond quiet hours / never contact / always cc stay text for the review model.
+- A paste inside a user turn that the paste heuristics miss is the injection weak spot.
+
+## How it was checked
+- 306 unit tests (all pass in the Python 3.12 image; the 10 vector tests skip on a Python without numpy).
+- Practice persona, LLM judge: 99.6 (before the later changes).
+- Synthetic dev persona S1 (175 messages, 46 questions, 23 jobs; LLM judge): 71.2 on the first run; 84.9 after the first round of general fixes (1 judge vote); the latest run is in `runs/s1_3`.
+- Held-out synthetic persona S2: run once, on the final code, with the same judge: `runs/s2_final`.
