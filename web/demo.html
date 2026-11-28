@@ -176,19 +176,9 @@ ol.cards{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;g
 .cmeta .src{font-family:var(--mono);font-size:11.5px}
 
 
-/* the memory panel is the one dark surface: it is the system's "mind" */
-#mem{--surface:#161c2b; --sunk:#1d2437; --ink:#e9ecf4; --mute:#a5adc1; --faint:#7c859c;
-  --line:#2a3247; --line-strong:#3b4560; --acc-ink:#a9b9ff;
-  --ok:#74d49c; --okbg:rgba(116,212,156,.12); --okline:rgba(116,212,156,.34);
-  --warn:#f1b85c; --warnbg:rgba(241,184,92,.12); --warnline:rgba(241,184,92,.34);
-  --bad:#ff8b7e; --badbg:rgba(255,139,126,.12); --badline:rgba(255,139,126,.34);
-  --info:#9db5ff; --infobg:rgba(157,181,255,.12); --infoline:rgba(157,181,255,.34);
-  background:var(--surface);border-color:var(--surface);color:var(--ink);color-scheme:dark}
-#mem button{background:var(--sunk);color:var(--ink);border-color:var(--line-strong)}
-#mem button:hover:not(:disabled){background:var(--line);border-color:var(--faint)}
-#mem .card{background:var(--sunk)}
-#mem .card.is-warn,#mem .card.is-bad,#mem .card.is-mute{background:transparent}
-#mem .stats{background:transparent}
+/* the memory panel uses the same light surface as the other panels */
+#mem{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.mem-head{border-radius:10px 10px 0 0}
 #memOut::-webkit-scrollbar{width:10px}#memOut::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:10px;border:2px solid var(--surface)}
 
 /* ---------- responsive ---------- */
