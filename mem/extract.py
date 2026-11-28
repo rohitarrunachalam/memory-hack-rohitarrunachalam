@@ -56,7 +56,8 @@ todo for the user (subject \"user\").
 - subject: who the fact is ABOUT ("user" for the user, otherwise the person's fullest name or handle as written), not who said \
 it. Two people who share a first name must get different subjects (use the surname or handle).
 - Dates are absolute ISO with the same UTC offset as Now; resolve "this Thursday", "next week" against Now. \
-rec: a routine such as "weekly tue,thu 19:30". effective_from: when a change only starts later.
+rec: a routine that repeats on a schedule, written as "weekly tue,thu 19:30", "daily 06:30" or "weekly mon 11:00-11:30". \
+Something that repeats (a class, a run, a weekly call) is a plan WITH rec, not a fact. effective_from: when a change only starts later.
 - Prefer updating an existing card (name its id) over adding a duplicate. Same key + subject for the same fact.
 - cat is one of: work, health, fitness, family, social, travel, finance, food, other. imp: 3 = a hard deadline, a commitment to \
 other people or a manager, or something the user called important; 2 = normal; 1 = trivia.

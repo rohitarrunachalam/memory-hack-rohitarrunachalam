@@ -307,7 +307,43 @@ DEFAULT_SPAN = timedelta(hours=1)      # a plan with a start but no end is assum
 TRAVEL_LEAD = timedelta(hours=2)       # a travel plan with no end blocks from this long before the start...
 
 
-def busy_windows(cards: list[dict], now: str) -> list[tuple[datetime, datetime, dict]]:
+_DAYS = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
+_REC = re.compile(r"^\s*(daily|weekly|weekdays|weekends)?\s*([a-z,\s]*?)\s*(\d{1,2}):(\d{2})(?:\s*-\s*(\d{1,2}):(\d{2}))?\s*$", re.I)
+
+
+def expand_rec(rec: str, now: str, days: int = 14) -> list[tuple[datetime, datetime]]:
+    """Occurrences (start, end) of a routine like 'weekly tue,thu 07:15' or 'daily 06:30-07:30' in [now-1d, now+days].
+    Unparseable text gives []. Default length 1 hour."""
+    m, n = _REC.match(str(rec or "")), parse_ts(now)
+    if not m or n is None:
+        return []
+    kind = (m.group(1) or "").lower()
+    names = [d for d in re.split(r"[,\s]+", m.group(2).lower()) if d]
+    wd = {_DAYS[d[:3]] for d in names if d[:3] in _DAYS}
+    if kind == "weekdays":
+        wd = {0, 1, 2, 3, 4}
+    elif kind == "weekends":
+        wd = {5, 6}
+    elif kind == "daily":
+        wd = set(range(7))
+    if not wd:
+        return []
+    h, mi = int(m.group(3)), int(m.group(4))
+    if h > 23 or mi > 59:
+        return []
+    dur = timedelta(hours=1)
+    if m.group(5):
+        eh, em = int(m.group(5)), int(m.group(6))
+        dur = (datetime(2000, 1, 1, eh, em) - datetime(2000, 1, 1, h, mi)) % timedelta(days=1) or dur
+    out = []
+    for i in range(-1, days + 1):
+        d = (n + timedelta(days=i)).replace(hour=h, minute=mi, second=0, microsecond=0)
+        if d.weekday() in wd:
+            out.append((d, d + dur))
+    return out
+
+
+def busy_windows(cards: list[dict], now: str, days: int = 14) -> list[tuple[datetime, datetime, dict]]:
     """Known commitments: every active plan with a start time, as (start, end, card). The calendar does not
     know about a flight or a dinner the user only mentioned in chat; this is how the gate learns it."""
     out = []
@@ -315,6 +351,10 @@ def busy_windows(cards: list[dict], now: str) -> list[tuple[datetime, datetime, 
         if c["type"] != "plan":
             continue
         cur = current(c["versions"], now)
+        if cur["status"] == "active" and cur["rec"]:                  # a routine: one window per occurrence
+            out += [(a, b, c) for a, b in expand_rec(cur["rec"], now, days)]
+            if not cur["start"]:
+                continue
         if cur["status"] != "active" or not cur["start"]:
             continue
         s = parse_ts(cur["start"])

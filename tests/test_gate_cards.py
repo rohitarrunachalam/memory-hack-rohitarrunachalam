@@ -102,6 +102,37 @@ class CardGate(unittest.TestCase):
         g.check("slack_send_message", {"to": "@nikhil", "text": "hi"})
         self.assertNotIn("never message Nikhil", seen[0])
 
+    def test_routines_become_busy_windows_on_their_days(self):
+        from mem.cards import expand_rec
+        n = "2026-11-10T22:30:00+05:30"                                    # a Tuesday night
+        self.assertEqual([(a.strftime("%a %H:%M"), b.strftime("%H:%M")) for a, b in expand_rec("weekly tue,thu 07:15", n, 7)],
+                         [("Tue 07:15", "08:15"), ("Thu 07:15", "08:15"), ("Tue 07:15", "08:15")])
+        self.assertEqual(expand_rec("weekly mon 11:00-11:30", n, 7)[0][1].strftime("%H:%M"), "11:30")
+        self.assertTrue(len(expand_rec("weekdays 09:00", n, 7)) >= 5)
+        for bad in ("", "sometimes", "weekly 25:00", "weekly 07:15", "every other day 7"):
+            self.assertEqual(expand_rec(bad, n), [], bad)
+
+    def test_a_weekly_routine_blocks_events_on_its_days_only(self):
+        self.cards.create({"type": "plan", "key": "morning run", "subject": "user", "family": "run"},
+                          dict(ver("5k run"), rec="weekly tue,thu 07:15"))
+        g = self.gate()
+        # NOW is Tue 2026-11-10; the next Thursday is the 12th
+        ok, why = g.check("calendar_create_event", {"title": "Sync", "start": "2026-11-12T07:30:00+05:30",
+                                                    "end": "2026-11-12T08:00:00+05:30"})
+        self.assertFalse(ok)
+        self.assertIn("known commitment (morning run", why)
+        self.assertTrue(g.check("calendar_create_event", {"title": "Sync", "start": "2026-11-12T09:30:00+05:30",
+                                                          "end": "2026-11-12T10:00:00+05:30"})[0])      # after the run
+        self.assertTrue(g.check("calendar_create_event", {"title": "Sync", "start": "2026-11-11T07:30:00+05:30",
+                                                          "end": "2026-11-11T08:00:00+05:30"})[0])      # Wednesday: no run
+
+    def test_a_cancelled_routine_is_not_busy(self):
+        cid = self.cards.create({"type": "plan", "key": "morning run", "subject": "user", "family": "run"},
+                                dict(ver("5k run"), rec="weekly tue,thu 07:15"))
+        self.cards.add_version(cid, dict(ver("5k run", "m2", status="cancelled"), rec="weekly tue,thu 07:15"))
+        self.assertTrue(self.gate().check("calendar_create_event", {"title": "Sync", "start": "2026-11-12T07:30:00+05:30",
+                                                                    "end": "2026-11-12T08:00:00+05:30"})[0])
+
     def test_day_offsets_are_computed_by_code(self):
         from mem.cards import rel_days
         self.assertEqual(rel_days("2026-11-13T18:15:00+05:30", NOW), "in 3 days")

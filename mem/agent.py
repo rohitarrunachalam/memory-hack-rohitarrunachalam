@@ -117,7 +117,7 @@ def _brief(notes_for, guard, request: str, cards=None, now: str = "") -> str:
         red = guard.redact
         rules = [card_line(c, now, quote=False, history=False, redact=red) for c in active_rules(allc, now)]
         busy = [card_line(c, now, quote=False, history=False, redact=red)
-                for _, _, c in sorted(busy_windows(allc, now), key=lambda w: w[0].isoformat())]
+                for _, _, c in sorted(busy_windows(allc, now, 7), key=lambda w: w[0].isoformat())]
         canc = [card_line(c, now, quote=False, history=True, redact=red)
                 for c in cancelled_for(cards, query_terms(request), now)]
         if canc:
