@@ -21,6 +21,12 @@ from .structured import state_line
 from .text import query_terms  # noqa: F401  (re-exported)
 from .tokens import approx_tokens, estimate_request
 
+_DONT_KNOW = re.compile(r"\b(?:i )?(?:don'?t|do not|can'?t|cannot|couldn'?t) (?:know|find|say)\b|\bno (?:record|information|mention)\b|"
+                        r"\bnot (?:stated|mentioned|recorded|stored)\b|\bnothing (?:stored|recorded)\b", re.I)
+RETRY_NUDGE = ("You said you do not know, but records were retrieved. Read them once more. If a line below states the fact "
+               "for the SAME person or thing the question names (even briefly or indirectly, such as a relationship, a "
+               "date or a count), answer from it and cite it. If no record is about that exact person or thing, say you "
+               "don't know again. Same JSON format.")
 ABSTAIN = "I don't know - I don't have anything stored that answers that."
 CONTEXT_TOKENS = 3300      # notes packed into the prompt (the whole call must stay under 4,000)
 NOTE_TOKENS = 350          # one note is clipped to this many tokens
@@ -46,6 +52,8 @@ listed and cite them; never guess beyond what is listed. \
 status cancelled or done means it no longer applies: say so. "was:" is the previous value (a change). \
 "pending change from D" means a newer value starts on date D. "(claim)" or "(other)" means someone else said it, \
 not the user: do not present it as the user's own statement. Subject is who the fact is about.
+- The speaker of a note is NOT its subject: "user: Kavya is allergic to nuts" is a fact about Kavya, not about the user. \
+For "am I / do I / my ..." questions use only facts whose subject is the user.
 - In chat notes, lines starting "user:" are the user's own words; "assistant:" lines are the assistant's replies.
 - Later information overrides earlier (changes, cancellations, corrections). Say when something changed.
 - Use "Now" for relative dates. Day offsets in parentheses like (in 3 days) or (2 days ago) are computed by code: trust them.\
@@ -288,6 +296,18 @@ def answer_question(question: str, store, llm, guard, deadline=None, cards=None,
     trace.append({"step": "model", "calls": budget.calls_used, "tokens": budget.tokens_used})
 
     data = parse_json(out)
+    if data and _DONT_KNOW.search(str(data.get("answer") or "")) and len(str(data.get("answer"))) < 400 \
+            and budget.calls_left() >= 1 and not (deadline is not None and deadline.expired()):
+        try:                                                         # "I don't know" guard: evidence was retrieved, look once more
+            retry = llm.chat(messages_for(up_sel, card_sel, packed) + [{"role": "assistant", "content": out},
+                                                                       {"role": "user", "content": RETRY_NUDGE}],
+                             budget, max_tokens=MAX_OUT, temperature=0.1, timeout=deadline.timeout() if deadline else 25)
+            again = parse_json(retry)
+            trace.append({"step": "retry_dont_know", "changed": bool(again) and not _DONT_KNOW.search(str(again.get("answer") or ""))})
+            if again:
+                data = again
+        except LLMError as e:
+            log("answer_retry_error", kind=e.kind)
     if not data:
         return _abstain(trace, "bad_output")
     answer = str(data.get("answer") or "").strip()

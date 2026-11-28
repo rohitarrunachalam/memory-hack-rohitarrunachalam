@@ -134,3 +134,29 @@ class QueryExpansion(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DontKnowGuard(Base):
+    class Twice:
+        def __init__(self, first, second):
+            self.replies, self.calls = [first, second], 0
+
+        def chat(self, messages, budget, **kw):
+            budget.charge(100)
+            r = self.replies[min(self.calls, 1)]
+            self.calls += 1
+            return json.dumps(r)
+
+    def test_a_dont_know_with_retrieved_evidence_gets_one_second_look(self):
+        self.card("fact", "partner job", "teaches maths", "m1")
+        llm = self.Twice({"answer": "I don't know.", "used": []}, {"answer": "Teaches maths.", "used": ["m1"]})
+        out = self.ask("what does my partner do", llm)
+        self.assertEqual(llm.calls, 2)
+        self.assertIn("maths", out["answer"])
+
+    def test_a_confirmed_dont_know_stays_an_abstention(self):
+        self.card("fact", "partner job", "teaches maths", "m1")
+        llm = self.Twice({"answer": "I don't know.", "used": []}, {"answer": "I don't know.", "used": []})
+        out = self.ask("what does my partner do", llm)
+        self.assertEqual(llm.calls, 2)
+        self.assertEqual(out["answer"], ans.ABSTAIN)
