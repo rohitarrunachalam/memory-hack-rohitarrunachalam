@@ -17,7 +17,7 @@ from .forget import PASTE_MARK
 from .llm import LLMError
 from .log import log
 from .notes import render_text
-from .text import query_terms
+from .text import STOP, query_terms
 
 MAX_OPS = 8
 MSG_TOKENS = 3000
@@ -235,7 +235,7 @@ class Extractor:
         if kind == "add":
             return self._add(op, msg, attribution, said_by, quote, ts, mid, oid)
 
-        card = self._resolve(op, oid)
+        card = self._resolve(dict(op, _ts=ts), oid)
         if card is None:
             log("card_miss", id=mid, op=kind)               # logged, never a duplicate
             return "miss"
@@ -262,7 +262,24 @@ class Extractor:
         if card is None and op.get("type") in TYPES and op.get("key"):
             found = self.cards.find(op["type"], norm_key(op["key"]), norm_subject(op.get("subject")))
             card = found[0] if found else None
-        return card
+        return card or self._fuzzy(op)
+
+    def _fuzzy(self, op: dict) -> dict | None:
+        """Last resort before an op is dropped: if EXACTLY ONE active card of the same subject shares most of
+        its key words with what the op says, apply the op to it (a dropped cancel is risky)."""
+        subject = norm_subject(op.get("subject"))
+        said = set(norm_key(f'{op.get("key", "")} {op.get("value", "")} {op.get("quote", "")}').split()) - STOP
+        ts = str(op.get("_ts") or "")
+        hits = []
+        for c in self.cards.all():
+            if c["subject"] != subject or (op.get("type") in TYPES and c["type"] != op["type"]):
+                continue
+            if current(c["versions"], ts)["status"] != "active":
+                continue
+            words = set(c["key"].split()) - STOP
+            if words and len(words & said) * 2 > len(words):
+                hits.append(c)
+        return hits[0] if len(hits) == 1 else None
 
     def _version(self, op: dict, base: dict | None, attribution: str, said_by: str, quote: str,
                  ts: str, mid: str) -> dict:

@@ -369,6 +369,7 @@ class ForgetGuard:
                     hits[h] += 1
         hashes = {h: k for h, k in hashes.items() if k == "rare" or hits[h] <= PLAIN_DROP_HITS}
         delete = list(dict.fromkeys(delete + sorted(extra)))
+        delete += [n for n in self.cards.family_notes(delete) if n != rid]       # the notes behind the cards below too
 
         tomb = store.add_tombstone(str(msg.get("ts") or ""), "forgotten")
         store.add_fingerprints([(h, tomb, k, hits.get(h, 0)) for h, k in hashes.items()])

@@ -171,11 +171,26 @@ class UpdateRules(CardBase):
         self.assertEqual(self.cur(self.cards[0])["value"], "Fri")
         buf = io.StringIO()
         self.r.queue.append({"forget": False, "ops": [{"op": "upd", "id": "c999", "type": "plan", "key": "nothing",
-                                                       "subject": "user", "value": "x", "quote": "dentist moved"}]})
+                                                       "subject": "user", "value": "x", "quote": "something else entirely"}]})
         with contextlib.redirect_stderr(buf):
-            self.m.add_message(chat("m3", "dentist moved again"))
+            self.m.add_message(chat("m3", "something else entirely"))
         self.assertEqual(len(self.cards), 1)                                   # logged, not duplicated
         self.assertIn("card_miss", buf.getvalue())
+
+    def test_cheap_match_rescues_a_cancel_whose_id_is_wrong(self):
+        self.feed(chat("m1", "dentist Thu 5 pm"), add("plan", "dentist appointment", "Thu", "dentist Thu 5 pm"))
+        self.feed(chat("m2", "cancel the dentist appointment"),
+                  {"op": "cancel", "id": "c404", "quote": "cancel the dentist appointment"})   # no type/key given
+        self.assertEqual(self.cur(self.cards[0])["status"], "cancelled")       # exactly one active card shares the words
+
+    def test_cheap_match_gives_up_when_it_is_ambiguous_or_a_different_subject(self):
+        self.feed(chat("m1", "dentist Thu"), add("plan", "dentist appointment", "Thu", "dentist Thu"),
+                  add("plan", "dentist checkup", "Fri", "dentist Thu", ))
+        self.feed(chat("m2", "cancel the dentist"), {"op": "cancel", "id": "c404", "quote": "cancel the dentist"})
+        self.assertEqual([self.cur(c)["status"] for c in self.cards], ["active", "active"])   # two candidates: not guessed
+        self.feed(chat("m3", "kavya cancels the dentist"),
+                  {"op": "cancel", "id": "c404", "subject": "kavya", "quote": "kavya cancels the dentist"})
+        self.assertEqual([self.cur(c)["status"] for c in self.cards], ["active", "active"])   # other subject
 
     def test_same_object_id_is_always_the_same_card(self):
         self.feed(event("m1", "add_event", {"id": "evt1", "title": "Standup", "start": "x"}),
@@ -262,7 +277,8 @@ class ForgetCascade(CardBase):
         self.assertNotIn(b"qwertyville", data)
         self.assertEqual(self.m.cards.search(["qwertyville"]), [])             # no card and no search row left
         self.assertEqual(self.m.cards.search(["charger"]), [])                 # the child card went with its parent
-        self.assertIn("m2", {n["id"] for n in self.m.store.all_notes()})       # but the child's own raw note stays
+        self.assertNotIn("m2", {n["id"] for n in self.m.store.all_notes()})    # a forget deletes the child's note too
+        self.assertIn("m3", {n["id"] for n in self.m.store.all_notes()})       # unrelated notes stay
 
 
 if __name__ == "__main__":

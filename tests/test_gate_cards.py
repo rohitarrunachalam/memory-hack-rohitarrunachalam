@@ -49,6 +49,15 @@ class CardGate(unittest.TestCase):
         self.assertTrue(self.create(self.gate(), "10:00", "11:00")[0])         # hours before: fine
         self.assertTrue(self.create(self.gate(), "15:00", "16:00")[0])
 
+    def test_travel_without_an_end_blocks_from_two_hours_before_until_midnight(self):
+        self.cards.add_version(self.flight, ver("6E 2134", "m2", cat="travel", start=f"{FLIGHT_DAY}T18:15:00+05:30"))
+        self.assertTrue(self.create(self.gate(), "14:00", "15:00")[0])        # well before the window
+        self.assertFalse(self.create(self.gate(), "16:30", "17:00")[0])       # inside the 2 h before departure
+        self.assertFalse(self.create(self.gate(), "22:00", "23:00")[0])       # after departure, same day
+        nxt = self.gate().check("calendar_create_event", {"title": "Gym", "start": "2026-11-14T07:00:00+05:30",
+                                                          "end": "2026-11-14T08:00:00+05:30"})
+        self.assertTrue(nxt[0])                                                # the next day is free
+
     def test_plan_without_an_end_is_assumed_to_last_an_hour(self):
         self.assertFalse(self.create(self.gate(), "18:30", "19:00")[0])
         self.assertTrue(self.create(self.gate(), "19:15", "20:00")[0])         # after the assumed hour

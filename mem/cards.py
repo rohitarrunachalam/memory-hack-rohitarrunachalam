@@ -186,6 +186,25 @@ class CardStore:
             return self._db.execute("SELECT COUNT(*) FROM cards").fetchone()[0]
 
     # ---- forget ------------------------------------------------------------------------------
+    def family_notes(self, note_ids: list[str]) -> list[str]:
+        """Notes to delete along with `note_ids` on a FORGET: every note behind any version of a card that
+        has a version from these notes, and behind the cards below it (repeated until nothing new).
+        A plain cancel never calls this: it never deletes notes."""
+        have, todo = set(note_ids), list(note_ids)
+        with self.s._lock:
+            while todo:
+                nid = todo.pop()
+                cids = {r[0] for r in self._db.execute("SELECT DISTINCT cid FROM card_versions WHERE source=?", (nid,))}
+                for c in list(cids):
+                    cids.update(self.descendants(c))
+                for c in cids:
+                    for (src,) in self._db.execute("SELECT DISTINCT source FROM card_versions WHERE cid=?", (c,)):
+                        if src not in have:
+                            have.add(src)
+                            todo.append(src)
+        return sorted(have - set(note_ids))
+
+
     def delete_by_sources(self, note_ids: list[str]) -> list[str]:
         """Delete every card that has a version from one of these notes (whole card, deleting more rather
         than less) plus the cards below it. The caller compacts the file afterwards."""
@@ -267,6 +286,7 @@ def upcoming(cards: list[dict], now: str, days: int = 14, limit: int = 8) -> lis
 
 
 DEFAULT_SPAN = timedelta(hours=1)      # a plan with a start but no end is assumed to last this long
+TRAVEL_LEAD = timedelta(hours=2)       # a travel plan with no end blocks from this long before the start...
 
 
 def busy_windows(cards: list[dict], now: str) -> list[tuple[datetime, datetime, dict]]:
@@ -283,7 +303,10 @@ def busy_windows(cards: list[dict], now: str) -> list[tuple[datetime, datetime, 
         if s is None or (len(cur["start"]) <= 10 and cur["end"] == ""):
             continue                                    # a date with no time of day is not a time window
         e = parse_ts(cur["end"]) if cur["end"] else None
-        if e is None or e <= s:
+        if (e is None or e <= s) and cur["cat"] == "travel":
+            e = s.replace(hour=23, minute=59, second=59)                  # ...until the end of that day
+            s = s - TRAVEL_LEAD
+        elif e is None or e <= s:
             e = s + DEFAULT_SPAN
         out.append((s, e, c))
     return out
