@@ -100,7 +100,7 @@ def _evidence_text(store, guard, nid: str, quotes: dict, raw_safe: dict) -> str:
     return text[:SNIPPET_CHARS]
 
 
-def answer_question(question: str, store, llm, guard, deadline=None, cards=None, state=None) -> dict:
+def answer_question(question: str, store, llm, guard, deadline=None, cards=None, state=None, retriever=None) -> dict:
     trace: list = []
 
     direct = guard.touches_forgotten(question)                       # hook 1: tombstone check
@@ -108,14 +108,15 @@ def answer_question(question: str, store, llm, guard, deadline=None, cards=None,
         return {"answer": direct, "evidence": [], "trace": [{"step": "tombstone"}]}
 
     terms = query_terms(question)
-    hits = store.search(terms, TOP_K)
+    hits = retriever.notes(question, terms, TOP_K) if retriever is not None else store.search(terms, TOP_K)
     now_iso = store.now()
     up: list[dict] = []
     matched: list[dict] = []
     if cards is not None:
         up = upcoming(cards.all(), now_iso)
         seen = {c["cid"] for c in up}
-        matched = [c for c in cards.search(terms, CARD_LIMIT) if c["cid"] not in seen]
+        found = retriever.cards_for(question, terms, CARD_LIMIT) if retriever is not None else cards.search(terms, CARD_LIMIT)
+        matched = [c for c in found if c["cid"] not in seen]
     state_rows: list[dict] = []
     if state is not None:                                            # exact records: matching ones, then what is coming up
         state_rows = state.search(terms, 6)

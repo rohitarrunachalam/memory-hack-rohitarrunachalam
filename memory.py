@@ -17,6 +17,9 @@ from mem.forget import ForgetGuard, forget_request, user_text
 from mem.llm import RequestBudget
 from mem.llm import LLM
 from mem.log import log
+from mem.notes import render_text
+from mem.retrieval import Retriever
+from mem.vectors import VectorIndex
 from mem.structured import StateStore
 from mem.timeguard import DEADLINES, Deadline, RunClock
 
@@ -31,9 +34,11 @@ class MemorySystem:
         except Exception as e:                      # never let startup text escape
             log("init_error", err=type(e).__name__)
             raise RuntimeError("init failed") from None
-        self.guard = ForgetGuard(self.store)
+        self.vindex = VectorIndex(self.store)          # one shared index: embeddings of notes and cards
+        self.guard = ForgetGuard(self.store, self.vindex)
         self.cards = CardStore(self.store)
         self.state = StateStore(self.store)
+        self.retriever = Retriever(self.store, self.cards, self.vindex)
         self.extractor = Extractor(self.store, self.cards, lambda: self.llm)
 
     def reset(self) -> None:
@@ -58,6 +63,10 @@ class MemorySystem:
             log("stored", id=mid, new=new)
             if new:
                 try:
+                    self.retriever.index_note(str(to_store.get("id")), render_text(to_store))
+                except Exception as e:
+                    log("index_error", id=mid, err=type(e).__name__)
+                try:
                     self.state.apply(to_store)               # calendar / tickets / reminders: code only, no model
                 except Exception as e:
                     log("state_error", id=mid, err=type(e).__name__)
@@ -74,7 +83,7 @@ class MemorySystem:
     def answer(self, question: str) -> dict:
         try:
             return answer_question(str(question), self.store, self.llm, self.guard,
-                                   Deadline(DEADLINES["answer"]), self.cards, self.state)
+                                   Deadline(DEADLINES["answer"]), self.cards, self.state, self.retriever)
         except Exception as e:
             log("answer_error", err=type(e).__name__)
             return {"answer": ABSTAIN, "evidence": [], "trace": []}

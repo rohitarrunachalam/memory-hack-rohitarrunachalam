@@ -177,8 +177,9 @@ def _older(ts: str | None, than: str) -> bool:
 
 
 class ForgetGuard:
-    def __init__(self, store=None):
+    def __init__(self, store=None, vindex=None):
         self.store = store
+        self.vindex = vindex                                      # shared embedding index (None: no vectors)
         self.cards = CardStore(store) if store is not None else None
         self.state = StateStore(store) if store is not None else None
 
@@ -397,7 +398,10 @@ class ForgetGuard:
 
         tomb = store.add_tombstone(str(msg.get("ts") or ""), "forgotten")
         store.add_fingerprints([(h, tomb, k, hits.get(h, 0)) for h, k in hashes.items()])
-        self.cards.delete_by_sources(delete)                     # cards (and the cards below them) from these notes
+        doomed_cards = self.cards.delete_by_sources(delete)      # cards (and the cards below them) from these notes
+        if self.vindex is not None:
+            self.vindex.delete("note", delete)
+            self.vindex.delete("card", doomed_cards)
         self.state.delete_by_sources(delete)                     # calendar / ticket / reminder objects too
         store.delete_notes(delete)                               # also compacts the file
         self._redact_request(rid)
