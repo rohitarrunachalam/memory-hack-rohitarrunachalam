@@ -51,6 +51,18 @@ class RoutineTitleInItsSlot(CardGate):
         self.assertFalse(mk("Gym", "19:45", "20:30")[0])                     # same words but not the same slot
 
 
+class StaleWindowsDoNotBlock(CardGate):
+    def test_a_multi_day_or_midnight_plan_is_not_a_clash_but_a_timed_one_is(self):
+        self.cards.create({"type": "plan", "key": "research round", "subject": "user", "family": "rr"},
+                          dict(ver("research round"), start="2026-11-09T00:00:00+05:30", end="2026-11-13T00:00:00+05:30"))
+        self.cards.create({"type": "plan", "key": "dentist visit", "subject": "user", "family": "dv"},
+                          dict(ver("dentist"), start="2026-11-10T15:00:00+05:30", end="2026-11-10T16:00:00+05:30"))
+        g = self.gate()
+        mk = lambda t, a, b: g.check("calendar_create_event", {"title": t, "start": f"2026-11-10T{a}:00+05:30", "end": f"2026-11-10T{b}:00+05:30"})
+        self.assertTrue(mk("Morning run", "07:15", "08:00")[0])
+        self.assertFalse(mk("Lunch", "15:30", "16:30")[0])
+
+
 class ClaimsWithoutWrites(AgentBase):
     def go(self, llm, world):
         w, orig = world, agent.World

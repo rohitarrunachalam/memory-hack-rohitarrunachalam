@@ -42,7 +42,7 @@ class BlockedWrites(AgentBase):
         self.assertNotIn("STOP", first["advice"])
         self.assertIn("STOP", second["advice"])
         self.assertIn("rejected", second["reason"])
-        self.assertIn("Not completed: slack_send_message (message rejected by the app)", out["reply"])
+        self.assertTrue(out["reply"].startswith("Not done: slack_send_message (message rejected by the app)"))
         self.assertIn("I could not send it.", out["reply"])
 
     def test_blocked_write_says_blocked_and_adaptation_clears_the_footer(self):

@@ -214,7 +214,7 @@ def run_job(request: str, urls: dict, store, llm, guard, fast: bool = False, dea
                                     f"Plan: {_clip(str(plan.get('note') or ''), 80)}"}]
 
     # ---- loop -------------------------------------------------------------------------------
-    final, writes, pushed = "", 0, False
+    final, writes, pushed, pushed_block = "", 0, False, False
     state = {"fails": {}, "reads": {}}                              # per-(tool, target) failures; identical-read cache
     for _ in range(MAX_STEPS):
         if dl.remaining() < 8 or budget.calls_left() < 2 or not _fit(messages, schemas, budget):
@@ -234,6 +234,18 @@ def run_job(request: str, urls: dict, store, llm, guard, fast: bool = False, dea
                 messages.append({"role": "assistant", "content": final})
                 messages.append({"role": "user", "content": "You have not made any change with the tools. Make it now with the "
                                  "right tool, or say clearly that you did not do it and why."})
+                final = ""
+                continue
+            failed = [s for s in trace if s.get("step") == "tool" and s.get("write") and not s.get("ok")]
+            if final and failed and not pushed_block and not any(s.get("ok") for s in trace if s.get("step") == "tool" and s.get("write")) \
+                    and sum(1 for s in failed if s["tool"] == failed[-1]["tool"]) < MAX_SAME_FAILURES \
+                    and budget.calls_left() >= 2 and not dl.expired():
+                pushed_block = True                                 # gave up after a block: retry once with an adjustment
+                messages.append({"role": "assistant", "content": final})
+                messages.append({"role": "user", "content": f"That write was not done ({failed[-1].get('why') or 'it failed'}). Before giving up, "
+                                 "try ONCE with a permitted adjustment: reword it or leave out the offending detail, schedule it for an allowed "
+                                 "time, split the action, or use an alternative such as asking for confirmation. If that is impossible, say "
+                                 "exactly what was done and what remains."})
                 final = ""
                 continue
             break
@@ -386,6 +398,8 @@ def _with_ledger(final: str, trace: list, guard) -> str:
         if item not in seen:
             seen.add(item)
             lines.append(item)
+    if lines and not any(s.get("ok") for s in writes):               # nothing was done: say so FIRST, never "Sent"
+        return "Not done: " + "; ".join(lines) + ". No change was made.\n\n" + final
     if lines:
         final += "\n\nNot completed: " + "; ".join(lines)
     if not any(s.get("ok") for s in writes) and any(

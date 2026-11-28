@@ -372,6 +372,9 @@ def busy_windows(cards: list[dict], now: str, days: int = 14) -> list[tuple[date
             s = s - TRAVEL_LEAD
         elif e is None or e <= s:
             e = s + DEFAULT_SPAN
+        elif cur["cat"] != "travel" and (e - s > timedelta(hours=14)
+                                         or (s.hour, s.minute) == (0, 0)):
+            continue                                    # a date range or midnight-to-midnight block is not a time-of-day clash
         out.append((s, e, c))
     return out
 
