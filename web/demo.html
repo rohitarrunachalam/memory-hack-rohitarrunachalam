@@ -69,6 +69,31 @@ tbody tr:last-child td{border-bottom:0}
   .counts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:520px){.cols{grid-template-columns:minmax(0,1fr)}}
+/* type and alignment polish */
+body{font-size:14.5px;line-height:1.55;font-weight:400;letter-spacing:-.003em;font-feature-settings:"cv11","ss01"}
+header h1{font-weight:600;font-size:15px;display:flex;align-items:center;gap:var(--s2)}
+header h1:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--acc)}
+h2{font-weight:600;font-size:15px;letter-spacing:-.01em}
+h3{font-weight:600;font-size:10.5px;letter-spacing:.09em}
+.hint,p.hint{font-size:13px;line-height:1.5}
+label{font-weight:500;font-size:12px}
+button,input,textarea,select{min-height:36px}
+button{font-weight:500;line-height:1.2}
+button.primary{font-weight:600;box-shadow:0 1px 0 rgba(15,23,42,.06)}
+input,textarea{line-height:1.45}
+input::placeholder,textarea::placeholder{color:#94a3b8}
+input:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(79,70,229,.14)}
+section{box-shadow:0 1px 2px rgba(15,23,42,.03)}
+.row{align-items:flex-end}
+.row>button{align-self:center}
+.chips{gap:6px}
+.chip{font-weight:400}
+.box{font-size:14px;line-height:1.6}
+.count b{font-weight:600;font-variant-numeric:tabular-nums}
+.pill{font-weight:500;font-size:11.5px;padding:2px 9px}
+th{font-weight:600}
+td{font-size:13px}
+code,.mono,ol.trace li{font-size:12px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -174,9 +199,13 @@ tbody tr:last-child td{border-bottom:0}
       return r.text().then(function (t) {
         var data = null;
         try { data = t ? JSON.parse(t) : null; } catch (e) { data = null; }
+        var html = /^\s*<(!doctype|html)/i.test(t || "");
+        if (html || (r.ok && data === null && method === "GET" && path !== "/health")) {
+          throw new Error("HTTP " + r.status + ": this address is not the memory service (it answered with a web page, not JSON). " +
+                          "Start it with docker compose up and open http://localhost:8000/demo");
+        }
         if (!r.ok) {
-          var e = new Error("HTTP " + r.status + " " + r.statusText + (t ? ": " + t.slice(0, 300) : ""));
-          throw e;
+          throw new Error("HTTP " + r.status + " " + r.statusText + (t ? ": " + t.slice(0, 300) : ""));
         }
         return data;
       });
@@ -198,7 +227,8 @@ tbody tr:last-child td{border-bottom:0}
     api("GET", "/health").then(function (d) {
       var h = $("health"); h.className = "pill ok"; h.textContent = "health: ok" + (d && d.ok === false ? " (not ok)" : "");
     }).catch(function (e) {
-      var h = $("health"); h.className = "pill bad"; h.textContent = "health: down (" + e.message.slice(0, 40) + ")";
+      var h = $("health"); h.className = "pill bad"; h.textContent = /not the memory service/.test(e.message) ? "wrong server: open localhost:8000/demo" : "health: down";
+      h.title = e.message;
     });
   }
 
