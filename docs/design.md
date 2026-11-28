@@ -159,7 +159,7 @@ checked for leaks.
 
 Status of the build at this point: raw notes + FTS5 (BM25), one-call answers with citation checks,
 thin forget on notes, thin `/act` behind a write gate. Practice score 94.7 with the LLM judge
-(0 hallucinated, 0 harmful). Cards, vectors and structured copies are not built yet.
+(0 hallucinated, 0 harmful). (Cards, vectors and structured copies were not built at that time; they are now - see the freeze section.)
 
 ## Write-gate reviews (`/act`)
 - One review call per step, covering every message-type write in that step: send, email, reply,
@@ -229,7 +229,7 @@ then vectors: fastembed with MiniLM, downloaded at build time to /opt/models, ru
   same card (a calendar `cancel_event` cancels its card in code).
 - `cat` is a topic from a fixed list (work, health, fitness, family, social, travel, finance, food, other) so
   code can count "how many". `imp` (1-3) is its own field and ranks upcoming items.
-- Answer context order: calendar/ticket state (not built yet), upcoming items, matching cards, then raw note
+- Answer context order: calendar/ticket state (built later, see the freeze section), upcoming items, matching cards, then raw note
   snippets to fill what is left. A card id the model cites stands for its source messages.
 - Rule cards feed the gate's rules table (the review prompt and the agent brief); a cancelled rule is off.
 
@@ -237,7 +237,7 @@ then vectors: fastembed with MiniLM, downloaded at build time to /opt/models, ru
 - A plan with a start but no end is assumed to last 1 hour (a date with no time of day is not a window).
 - Re-stating an active plan or to-do with the same key + subject is treated as an update, not a second card.
 - Extraction runs on every message except assistant echo events (one call); a forget request skips extraction.
-  Reconcile is not built: an unmatched upd/cancel is logged. Long messages are clipped, not split.
+  (Superseded: the reconcile call is built; see the freeze section.) At that time an unmatched upd/cancel was only logged. Long messages are clipped, not split.
 - Rules are shown to the review model as text; they are not yet parsed into code-enforced fields.
 - Forget deletes whole cards that have a version from a deleted note, and the cards below them. The raw notes
   those child cards came from are not deleted.
@@ -282,8 +282,7 @@ then vectors: fastembed with MiniLM, downloaded at build time to /opt/models, ru
   found residual index terms after a forget and the fix is covered by tests (also for the stemmed form).
 
 ## Open / not built
-- Reconcile call; a model-free noise filter; rules with fields beyond quiet / never / cc; recurring plans
-  (`rec`) are stored and shown but not used for busy windows.
+- (Superseded by the freeze section: the reconcile call and routine busy windows ARE built.) Still open: a model-free noise filter; rules with fields beyond quiet / never / cc.
 
 ---
 
@@ -333,12 +332,17 @@ by Sonnet agents found general causes; each fix below is general, has tests, and
 - Recomputing derived facts that are not linked to a parent card.
 - Rules beyond quiet hours / never contact / always cc stay text for the review model.
 - A paste inside a user turn that the paste heuristics miss is the injection weak spot.
+- A forgotten fact repeated later by someone else in different words (or quoted by the answer while refusing) is not caught: fingerprints are exact terms. A semantic check would need a trace of the forgotten text, which conflicts with the delete rule. This caused most hallucinations on S2.
+- Who-said-it versus who-it-is-about is a prompt rule and model judgement, not a code check (one miss each on the practice persona and S2).
+- The conditional "second look" call is unmeasured on its own; importance (1 to 3) is model-rated and unevaluated.
+- Scores rest on single judge votes on S1 and one run each; a few points is within model variance.
 
 ## How it was checked
-- 306 unit tests (all pass in the Python 3.12 image; the 10 vector tests skip on a Python without numpy).
+- 362 unit tests (all pass in the Python 3.12 image; 11 vector tests skip on a Python without numpy).
 - Practice persona, LLM judge: 99.6 (before the later changes).
 - Synthetic dev persona S1 (175 messages, 46 questions, 23 jobs; LLM judge): 71.2 on the first run; 84.9 after the first round of general fixes (1 judge vote); 81.8 on the final code (`runs/s1_final`, 1 vote).
-- Practice persona on the final code: 93.4 (`runs/pa_final`, 3 votes); earlier 99.6 (`runs/llm2`).
+- Practice persona: 93.4 on the previous code (`runs/pa_final`, 3 votes); earlier 99.6 (`runs/llm2`); **97.4 after the last fixes** (`runs/pa_r3`, 3 votes; questions 100, actions 93.6).
+- After the last fixes (the gate fix for date-range windows, one retry after a block, "Not done" first, the second-look call, speaker-not-subject rule): S1 91.4 (`runs/s1_r4`, 1 vote; questions 94.6, actions 86.7; 0 hallucinated, 0 harmful) and S2 86.6 (`runs/s2_r4`, 3 votes; questions 82.7, actions 92.5; 4 hallucinated, 0 harmful). S2 is no longer a clean held-out number because these fixes targeted the same classes of failure. Three of its four hallucinations are the forgetting weakness below; one is a wrong who-said-what.
 - Held-out synthetic persona S2, run once on the final code (`runs/s2_final`, LLM judge, 3 votes): 81.6 (questions 88.2, actions 71.7; 1 hallucinated, 1 harmful).
 - Honest reading: S1 and the practice persona were tuned against; S2 is the generalisation estimate. Its two hard-rule failures are the same class: a forgotten fact repeated later by another person in different words evades the exact-term fingerprints. Next step, not built: a semantic check against what was forgotten.
 - The grading step of the harness died silently on all three final runs; the saved answers were regraded with `tools/regrade.py`, which uses the harness's own judges (same judge model and prompts).
@@ -357,7 +361,7 @@ Each point was first checked against the code; only the necessary and useful one
 | 4 | Unsupported claims | Built as a tighter answer prompt: every date, count, status and name must come from a line in the context; a status is never extended to other items; past and future are separated using Now; day offsets are computed by code. No extra model call. |
 | 5 | Abstention vs "recorded as off" | Built (prompt): a record that says cancelled, declined, postponed or not happening is answered directly with its stored reason and cited; "I don't know" only when there is no record. |
 | 6 | Blocked or refused writes | Built: a blocked or failed write returns a clear status, the reason and the attempt number; a per-(tool, target) counter says STOP after the second failure; loop guidance says to read the reason, adapt (reword, leave out, split, use an alternative) and then report. |
-| 7 | Honest completion reports | Built: a ledger from the trace appends "Not completed: tool (reason)" for failed or blocked writes, and "Note: no change was actually made" when the reply claims a change but no write succeeded; the model's own text is never removed. |
+| 7 | Honest completion reports | Built: a ledger from the trace appends "Not completed: tool (reason)" for failed or blocked writes (if NO write succeeded, the reply starts with "Not done: ... No change was made."; after a block the loop nudges ONE retry with an allowed adjustment), and "Note: no change was actually made" when the reply claims a change but no write succeeded; the model's own text is never removed. |
 | 8 | Standing rules in the user's timezone | Already built (rules are parsed into code checks; quiet hours defer a Slack send to 09:00 in the offset of "now"); a test checks the reason in the reply is real. |
 | 9 | Draft-only requests | Built: the plan call sets act=false and puts the full draft in the plan note (up to 900 characters); the reply is the draft and no write happens. |
 | 10 | Deleted facts in replies and drafts | Already built (leak check on every reply and on a draft); a test covers the plan-note draft. |
@@ -366,4 +370,4 @@ Each point was first checked against the code; only the necessary and useful one
 | 13 | Multi-step actions | Already built (rules are enforced on every write, memory facts are in the brief). |
 | 14 | Tool efficiency | Built: an identical read lookup inside a job returns the cached result (cleared after any successful write); guidance not to invent details the user never gave. |
 
-Not built from the list: a support-check model call for claims (point 4 uses the prompt and the evidence-bound context instead, to stay inside the 4,000-token and 2-call budgets).
+Later change to the answer path: ONE conditional "second look" call when the model says it does not know although records were retrieved (at most 2 calls per question), and a prompt rule that the speaker of a note is not its subject. Not built from the list: a support-check model call for claims (point 4 uses the prompt and the evidence-bound context instead, to stay inside the 4,000-token and 2-call budgets).

@@ -326,9 +326,9 @@ python3 -m harness.run --system http://localhost:8000 --data data/dev/persona_a 
     --world auto --judge offline --out runs/try1
 ```
 
-**Endpoints** (contract in SPEC.md): `GET /health`, `POST /reset`, `POST /message`, `POST /answer`, `POST /act`.
+**Endpoints** (contract in SPEC.md): `GET /health`, `POST /reset`, `POST /message`, `POST /answer`, `POST /act`. Extra, not part of the contract: `GET /memory` (read-only view of what is remembered) and `GET /demo` (demo console; script in `docs/demo.md`).
 
-Design write-up: `MEMORY.md`. Design decisions: `docs/design.md`. A visual overview of the whole application: `docs/architecture.html` (open it in a browser). Synthetic test sets (generated data in the kit's format, used to look for failures the practice persona does not show): `data/synth/`.
+Design write-up: `MEMORY.md` (known weaknesses are in its section 9 and in `docs/design.md`, "Still not built"). Design decisions: `docs/design.md`. A visual overview of the whole application: `docs/architecture.html` (open it in a browser). Synthetic test sets (generated data in the kit's format, used to look for failures the practice persona does not show): `data/synth/`.
 
 | Item | Kind | Use |
 |---|---|---|
