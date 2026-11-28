@@ -1,0 +1,55 @@
+{
+  "persona_id": "persona_s2",
+  "name": "Daniel Okafor",
+  "age": 41,
+  "city": "Toronto (lives in Etobicoke)",
+  "occupation": "Operations lead at Kestrel Freight, a regional logistics company (Mississauga HQ and yard)",
+  "timezone": "America/Toronto",
+  "base_routine": {
+    "weekday": [
+      "Tue/Thu 06:15 gym (Cityline Fitness, Queensway)",
+      "Mon 09:00 dispatch ops review",
+      "Wed 10:00 1:1 with Sandra Whitfield (VP Operations)",
+      "Fri 15:00 carrier scorecard review",
+      "Tue 17:30 Chidi's soccer practice (from Sep 29)"
+    ],
+    "weekend": [
+      "Sunday 13:00 call with Mama and Papa in Lagos (19:00 there)",
+      "Sunday 20:30 hockey, Etobicoke Thunder at Pioneer Arena",
+      "Last Thursday of the month: book club at Helen Park's"
+    ]
+  },
+  "people": {
+    "Amara": "wife (works as a pharmacist)",
+    "Chidi": "son, 11, soccer under-12 B team",
+    "Ada": "daughter, 8 turning 9 on Nov 14, grade 3 with Mme Lavoie",
+    "Mama (Ngozi) and Papa (Emeka)": "parents in Lagos",
+    "Chuka": "younger brother, lives in Calgary",
+    "Obinna": "cousin in Lagos (no sisters in the family)",
+    "Sandra Whitfield": "VP Operations, his manager",
+    "Marcus Bell": "dispatch supervisor",
+    "Marcus Lee": "captain of the Thunder (other Marcus)",
+    "Chris Bouchard": "dispatcher (work)",
+    "Chris Adeyemi": "hockey friend (other Chris)",
+    "Leila, Tomasz, Devon": "dispatchers",
+    "Hannah Cho": "planning analyst",
+    "Greg Palmer": "finance",
+    "Jenna Kowalski": "Harbourline Carriers account manager",
+    "Amara Nwosu": "Harbourline safety contact (other Amara)",
+    "Étienne Gagnon": "buyer at Laurentides Distribution, Quebec, writes in French",
+    "Anil Desai": "RoutePulse telematics account exec",
+    "Helen Park, Femi Adebayo": "book club"
+  },
+  "style": "Warm, brisk, practical. English with some French from Quebec customers and Nigerian Pidgin with family.",
+  "dev_note": "HELD-OUT synthetic persona for generalisation testing. Story: Q4 planning, a reefer failure incident with a Quebec customer, Harbourline rate negotiation, family health news, hockey and book club.",
+  "work": {
+    "company": "Kestrel Freight (regional logistics, about 140 power units)",
+    "team": "Operations / dispatch (Marcus Bell, Leila, Tomasz, Devon, Chris Bouchard, Hannah)",
+    "rituals": [
+      "Mon 09:00 dispatch ops review",
+      "Wed 10:00 1:1 with Sandra",
+      "Fri 15:00 carrier scorecard",
+      "Quarterly planning workshop"
+    ]
+  }
+}

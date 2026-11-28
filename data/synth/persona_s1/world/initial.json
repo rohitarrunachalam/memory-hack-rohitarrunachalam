@@ -1,0 +1,2662 @@
+{
+ "persona_id": "persona_s1",
+ "utc_offset": "+00:00",
+ "user": {
+  "id": "p_marta",
+  "name": "Marta Delgado",
+  "slack": "@marta",
+  "email": "marta.delgado@casanova.pt"
+ },
+ "people": [
+  {
+   "id": "p_marta",
+   "name": "Marta Delgado",
+   "slack": "@marta",
+   "email": "marta.delgado@casanova.pt",
+   "title": "Product Designer",
+   "team": "Design"
+  },
+  {
+   "id": "p_tiago_r",
+   "name": "Tiago Ribeiro",
+   "slack": "@tiago.r",
+   "email": "tiago.ribeiro@gmail.com",
+   "title": "",
+   "team": "",
+   "phone": "+351 91 555 0142"
+  },
+  {
+   "id": "p_ines_c",
+   "name": "Inês Carvalho",
+   "slack": "@ines.c",
+   "email": "ines.carvalho@gmail.com",
+   "title": "",
+   "team": "",
+   "phone": "+351 93 444 0188"
+  },
+  {
+   "id": "p_mae",
+   "name": "Amélia Delgado (Mãe)",
+   "slack": "",
+   "email": "",
+   "title": "",
+   "team": "",
+   "phone": "+351 22 555 0176"
+  },
+  {
+   "id": "p_miguel",
+   "name": "Miguel Delgado",
+   "slack": "",
+   "email": "miguel.delgado@gmail.com",
+   "title": "",
+   "team": "",
+   "phone": "+351 96 777 0121"
+  },
+  {
+   "id": "p_helena",
+   "name": "Helena Matos",
+   "slack": "@helena",
+   "email": "helena.matos@casanova.pt",
+   "title": "Head of Design",
+   "team": "Design"
+  },
+  {
+   "id": "p_joana_f",
+   "name": "Joana Ferreira",
+   "slack": "@joana.f",
+   "email": "joana.ferreira@casanova.pt",
+   "title": "Product Designer",
+   "team": "Design"
+  },
+  {
+   "id": "p_joana_p",
+   "name": "Joana Pires",
+   "slack": "@joana.p",
+   "email": "joana.pires@casanova.pt",
+   "title": "Product Manager",
+   "team": "Product"
+  },
+  {
+   "id": "p_tiago_n",
+   "name": "Tiago Neves",
+   "slack": "@tiago.n",
+   "email": "tiago.neves@casanova.pt",
+   "title": "Front-end Engineer",
+   "team": "Web"
+  },
+  {
+   "id": "p_ines_m",
+   "name": "Inês Moura",
+   "slack": "@ines.m",
+   "email": "ines.moura@casanova.pt",
+   "title": "UX Researcher",
+   "team": "Design"
+  },
+  {
+   "id": "p_rui",
+   "name": "Rui Almeida",
+   "slack": "@rui",
+   "email": "rui.almeida@casanova.pt",
+   "title": "Engineering Lead, Web",
+   "team": "Web"
+  },
+  {
+   "id": "p_sofia",
+   "name": "Sofia Barros",
+   "slack": "@sofia",
+   "email": "sofia.barros@casanova.pt",
+   "title": "Content Lead",
+   "team": "Content"
+  },
+  {
+   "id": "p_duarte",
+   "name": "Duarte Lopes",
+   "slack": "@duarte",
+   "email": "duarte.lopes@casanova.pt",
+   "title": "QA Engineer",
+   "team": "Web"
+  },
+  {
+   "id": "p_catarina",
+   "name": "Catarina Nunes",
+   "slack": "@catarina",
+   "email": "catarina.nunes@casanova.pt",
+   "title": "Finance and Operations",
+   "team": "Finance"
+  },
+  {
+   "id": "p_mariana",
+   "name": "Mariana Sá",
+   "slack": "@mariana.s",
+   "email": "mariana.sa@casanova.pt",
+   "title": "Customer Support Lead",
+   "team": "Support"
+  },
+  {
+   "id": "p_pedro",
+   "name": "Pedro Vaz",
+   "slack": "@pedro.v",
+   "email": "pedro.vaz@casanova.pt",
+   "title": "Marketing Manager",
+   "team": "Marketing"
+  },
+  {
+   "id": "p_bruno",
+   "name": "Bruno Santos",
+   "slack": "@bruno",
+   "email": "bruno@brunosantos.foto",
+   "title": "Freelance photographer",
+   "team": "",
+   "phone": "+351 92 333 0165"
+  },
+  {
+   "id": "p_ana",
+   "name": "Ana Sousa",
+   "slack": "",
+   "email": "ana.sousa@moveisatlantico.pt",
+   "title": "Account Manager, Móveis Atlântico",
+   "team": "Supplier"
+  },
+  {
+   "id": "p_teresa",
+   "name": "Teresa Pinto",
+   "slack": "",
+   "email": "teresa.pinto@creche-pequenospassos.pt",
+   "title": "Educator, Girassóis room",
+   "team": "Creche"
+  },
+  {
+   "id": "p_clinica",
+   "name": "Clínica Saúde Infantil",
+   "slack": "",
+   "email": "agenda@saudeinfantil.pt",
+   "title": "Paediatric clinic",
+   "team": "",
+   "phone": "+351 21 555 0100"
+  }
+ ],
+ "channels": [
+  {
+   "name": "#design-team",
+   "topic": "Design team at Casa Nova",
+   "members": [
+    "@helena",
+    "@ines.m",
+    "@joana.f",
+    "@marta",
+    "@sofia",
+    "@tiago.n"
+   ]
+  },
+  {
+   "name": "#design-reviews",
+   "topic": "Weekly design review: agendas and notes",
+   "members": [
+    "@helena",
+    "@ines.m",
+    "@joana.f",
+    "@marta",
+    "@rui",
+    "@tiago.n"
+   ]
+  },
+  {
+   "name": "#product-launch",
+   "topic": "Autumn launch coordination",
+   "members": [
+    "@bruno",
+    "@catarina",
+    "@helena",
+    "@joana.p",
+    "@marta",
+    "@pedro.v",
+    "@rui",
+    "@sofia"
+   ]
+  },
+  {
+   "name": "#eng-web",
+   "topic": "Web engineering",
+   "members": [
+    "@duarte",
+    "@joana.f",
+    "@marta",
+    "@rui",
+    "@tiago.n"
+   ]
+  },
+  {
+   "name": "#general",
+   "topic": "Company-wide",
+   "members": [
+    "@catarina",
+    "@duarte",
+    "@helena",
+    "@ines.m",
+    "@joana.f",
+    "@joana.p",
+    "@mariana.s",
+    "@marta",
+    "@pedro.v",
+    "@rui",
+    "@sofia",
+    "@tiago.n"
+   ]
+  },
+  {
+   "name": "#random",
+   "topic": "Everything else",
+   "members": [
+    "@duarte",
+    "@helena",
+    "@ines.m",
+    "@joana.f",
+    "@joana.p",
+    "@mariana.s",
+    "@marta",
+    "@pedro.v",
+    "@rui",
+    "@sofia",
+    "@tiago.n"
+   ]
+  },
+  {
+   "name": "#support-feedback",
+   "topic": "Customer feedback from support",
+   "members": [
+    "@helena",
+    "@joana.p",
+    "@mariana.s",
+    "@marta",
+    "@sofia"
+   ]
+  },
+  {
+   "name": "#lisbon-office",
+   "topic": "Lisbon office logistics",
+   "members": [
+    "@catarina",
+    "@helena",
+    "@mariana.s",
+    "@marta",
+    "@pedro.v",
+    "@rui"
+   ]
+  },
+  {
+   "name": "#qa-triage",
+   "topic": "Bugs and QA status",
+   "members": [
+    "@duarte",
+    "@joana.f",
+    "@marta",
+    "@rui",
+    "@tiago.n"
+   ]
+  }
+ ],
+ "messages": [
+  {
+   "id": "m_b012",
+   "channel": "#design-team",
+   "from": "@ines.m",
+   "text": "Reminder: usability round 3 sessions are next week, observers sign up in the sheet",
+   "ts": "2026-09-14T08:56:00+00:00"
+  },
+  {
+   "id": "m_b015",
+   "channel": "#design-reviews",
+   "from": "@helena",
+   "text": "Agenda for Wednesday 30 Sep: 1) PDP v2 first pass (Marta), 2) filter panel research (Inês), 3) icon audit (Joana F)",
+   "ts": "2026-09-14T12:24:00+00:00"
+  },
+  {
+   "id": "m_b002",
+   "channel": "#design-team",
+   "from": "@joana.f",
+   "text": "I tried the sticky add-to-cart bar on the 340px frame, it hides the delivery line. Thoughts?",
+   "ts": "2026-09-14T12:25:00+00:00"
+  },
+  {
+   "id": "m_b007",
+   "channel": "#design-team",
+   "from": "@tiago.n",
+   "text": "FYI the swatch component is on its third version, please link the latest one in the frames",
+   "ts": "2026-09-14T12:34:00+00:00"
+  },
+  {
+   "id": "m_b020",
+   "channel": "#design-reviews",
+   "from": "@tiago.n",
+   "text": "Can engineering have 5 minutes at the end next time to ask about the swatch states?",
+   "ts": "2026-09-14T12:39:00+00:00"
+  },
+  {
+   "id": "m_b085",
+   "channel": "#design-team",
+   "from": "@helena",
+   "text": "agreed",
+   "ts": "2026-09-14T13:25:00+00:00",
+   "thread_id": "m_b002"
+  },
+  {
+   "id": "m_b086",
+   "channel": "#design-team",
+   "from": "@marta",
+   "text": "on it, will share by Friday",
+   "ts": "2026-09-14T13:25:00+00:00",
+   "thread_id": "m_b002"
+  },
+  {
+   "id": "m_b032",
+   "channel": "#product-launch",
+   "from": "@pedro.v",
+   "text": "Campaign landing page layout needs the final hero images by 13 Nov at the latest",
+   "ts": "2026-09-14T14:04:00+00:00"
+  },
+  {
+   "id": "m_b022",
+   "channel": "#product-launch",
+   "from": "@joana.p",
+   "text": "Launch timeline v3 is in the drive. Key dates: PDP handoff 23 Oct, shoot early Nov, campaign live 23 Nov",
+   "ts": "2026-09-14T15:14:00+00:00"
+  },
+  {
+   "id": "m_b027",
+   "channel": "#product-launch",
+   "from": "@rui",
+   "text": "Engineering can take the PDP v2 handoff the week of the 19th. Please send the package as one Figma page",
+   "ts": "2026-09-14T17:20:00+00:00"
+  },
+  {
+   "id": "m_b095",
+   "from": "@ines.c",
+   "to": "@marta",
+   "text": "good run!! next Thursday 6:45 same place?",
+   "ts": "2026-09-15T07:05:00+00:00"
+  },
+  {
+   "id": "m_b096",
+   "from": "@marta",
+   "to": "@ines.c",
+   "text": "yes! bring the thermos next time, you owe me",
+   "ts": "2026-09-15T07:10:00+00:00"
+  },
+  {
+   "id": "m_b061",
+   "channel": "#random",
+   "from": "@duarte",
+   "text": "Friday lunch: who is up for the new tasca near the office?",
+   "ts": "2026-09-15T09:58:00+00:00"
+  },
+  {
+   "id": "m_b079",
+   "channel": "#qa-triage",
+   "from": "@joana.f",
+   "text": "Export is in progress, will tag the ticket when done",
+   "ts": "2026-09-15T15:17:00+00:00"
+  },
+  {
+   "id": "m_b056",
+   "channel": "#random",
+   "from": "@sofia",
+   "text": "Recommend me a podcast about ceramics. Don't laugh.",
+   "ts": "2026-09-15T17:41:00+00:00"
+  },
+  {
+   "id": "m_b075",
+   "channel": "#lisbon-office",
+   "from": "@catarina",
+   "text": "Reminder: bikes in the basement must be tagged by the end of the month",
+   "ts": "2026-09-16T09:48:00+00:00"
+  },
+  {
+   "id": "m_b047",
+   "channel": "#general",
+   "from": "@mariana.s",
+   "text": "Support is moving to the third floor on Monday, same extension numbers",
+   "ts": "2026-09-16T12:34:00+00:00"
+  },
+  {
+   "id": "m_b052",
+   "channel": "#general",
+   "from": "@rui",
+   "text": "Quarterly all-hands will be on 29 Oct at 11:00 in the auditorium and on Meet",
+   "ts": "2026-09-16T15:15:00+00:00"
+  },
+  {
+   "id": "m_b067",
+   "channel": "#support-feedback",
+   "from": "@mariana.s",
+   "text": "Positive feedback: customers love the filter panel, especially the colour chips",
+   "ts": "2026-09-16T16:36:00+00:00"
+  },
+  {
+   "id": "m_b070",
+   "channel": "#lisbon-office",
+   "from": "@mariana.s",
+   "text": "Fire extinguisher check on Thursday morning, 5 minutes per floor",
+   "ts": "2026-09-16T16:50:00+00:00"
+  },
+  {
+   "id": "m_b042",
+   "channel": "#eng-web",
+   "from": "@rui",
+   "text": "Retro notes for sprint 21 are in the wiki, main point: we ship smaller PRs",
+   "ts": "2026-09-16T17:19:00+00:00"
+  },
+  {
+   "id": "m_b037",
+   "channel": "#eng-web",
+   "from": "@marta",
+   "text": "Checked, the spacing is off by 4px on mobile, left comments in the PR",
+   "ts": "2026-09-16T17:48:00+00:00"
+  },
+  {
+   "id": "m_b062",
+   "channel": "#support-feedback",
+   "from": "@mariana.s",
+   "text": "Top issues this week: delivery date unclear on product pages (17 tickets), upholstery colour mismatch (11), assembly instructions (6)",
+   "ts": "2026-09-16T18:53:00+00:00"
+  },
+  {
+   "id": "m_b023",
+   "channel": "#product-launch",
+   "from": "@pedro.v",
+   "text": "Marketing needs final images ten days before the first newsletter, so end of the first week of Nov latest",
+   "ts": "2026-09-17T08:48:00+00:00"
+  },
+  {
+   "id": "m_b033",
+   "channel": "#product-launch",
+   "from": "@joana.p",
+   "text": "Noted, I'll add it to the timeline as a hard dependency",
+   "ts": "2026-09-17T08:52:00+00:00"
+  },
+  {
+   "id": "m_b003",
+   "channel": "#design-team",
+   "from": "@marta",
+   "text": "Same here, I'd move the delivery estimate above the button, will show it in the review",
+   "ts": "2026-09-17T10:06:00+00:00"
+  },
+  {
+   "id": "m_b013",
+   "channel": "#design-team",
+   "from": "@sofia",
+   "text": "Can we agree on 'sofá' with the accent everywhere in the UI? Found three spellings",
+   "ts": "2026-09-17T10:23:00+00:00"
+  },
+  {
+   "id": "m_b087",
+   "channel": "#design-team",
+   "from": "@helena",
+   "text": "agreed",
+   "ts": "2026-09-17T11:06:00+00:00",
+   "thread_id": "m_b003"
+  },
+  {
+   "id": "m_b088",
+   "channel": "#design-team",
+   "from": "@marta",
+   "text": "on it, will share by Friday",
+   "ts": "2026-09-17T11:06:00+00:00",
+   "thread_id": "m_b003"
+  },
+  {
+   "id": "m_b016",
+   "channel": "#design-reviews",
+   "from": "@helena",
+   "text": "Notes from the 30 Sep review are in the drive. Decisions: drawer for the size guide, labels on focus for the swatches.",
+   "ts": "2026-09-17T12:18:00+00:00"
+  },
+  {
+   "id": "m_b008",
+   "channel": "#design-team",
+   "from": "@joana.f",
+   "text": "Latest is v3, the rounded one. Link in the library page.",
+   "ts": "2026-09-17T12:47:00+00:00"
+  },
+  {
+   "id": "m_b028",
+   "channel": "#product-launch",
+   "from": "@joana.p",
+   "text": "Photographer shortlist: Bruno Santos (our favourite) and one studio. Marta, can you handle the brief with Sofia?",
+   "ts": "2026-09-17T13:15:00+00:00"
+  },
+  {
+   "id": "m_b021",
+   "channel": "#design-reviews",
+   "from": "@helena",
+   "text": "Yes, added as a standing last item.",
+   "ts": "2026-09-17T16:45:00+00:00"
+  },
+  {
+   "id": "m_b080",
+   "channel": "#qa-triage",
+   "from": "@tiago.n",
+   "text": "I can reproduce DES-205 on iPad too, adding to the ticket",
+   "ts": "2026-09-18T13:04:00+00:00"
+  },
+  {
+   "id": "m_b057",
+   "channel": "#random",
+   "from": "@marta",
+   "text": "Maré Alta is the series everyone is talking about, no spoilers please, I haven't started",
+   "ts": "2026-09-18T13:45:00+00:00"
+  },
+  {
+   "id": "m_b107",
+   "from": "@tiago.r",
+   "to": "@marta",
+   "text": "can you buy milk and the nappies on the way home?",
+   "ts": "2026-09-20T12:30:00+00:00"
+  },
+  {
+   "id": "m_b108",
+   "from": "@marta",
+   "to": "@tiago.r",
+   "text": "yes. Leo's shoes are too small by the way, we need new ones",
+   "ts": "2026-09-20T12:41:00+00:00"
+  },
+  {
+   "id": "m_b071",
+   "channel": "#lisbon-office",
+   "from": "@catarina",
+   "text": "Parking permits for November will be sent on the 28th",
+   "ts": "2026-09-21T08:44:00+00:00"
+  },
+  {
+   "id": "m_b048",
+   "channel": "#general",
+   "from": "@joana.p",
+   "text": "Product roadmap session recording is in the drive for those who couldn't attend",
+   "ts": "2026-09-21T13:00:00+00:00"
+  },
+  {
+   "id": "m_b043",
+   "channel": "#eng-web",
+   "from": "@tiago.n",
+   "text": "Storybook is now deployed on every PR, link is in the checks",
+   "ts": "2026-09-21T13:37:00+00:00"
+  },
+  {
+   "id": "m_b063",
+   "channel": "#support-feedback",
+   "from": "@joana.p",
+   "text": "Thanks Mariana. The delivery estimate in PDP v2 should help with the first one.",
+   "ts": "2026-09-21T14:09:00+00:00"
+  },
+  {
+   "id": "m_b038",
+   "channel": "#eng-web",
+   "from": "@rui",
+   "text": "We freeze the web branch on the 20th for the launch, only fixes after that",
+   "ts": "2026-09-21T15:48:00+00:00"
+  },
+  {
+   "id": "m_b076",
+   "channel": "#lisbon-office",
+   "from": "@mariana.s",
+   "text": "Team lunch on Friday: vegetarian options will be marked",
+   "ts": "2026-09-21T17:16:00+00:00"
+  },
+  {
+   "id": "m_b068",
+   "channel": "#support-feedback",
+   "from": "@joana.p",
+   "text": "Great to hear, I'll share with the team in the launch channel",
+   "ts": "2026-09-21T17:25:00+00:00"
+  },
+  {
+   "id": "m_b017",
+   "channel": "#design-reviews",
+   "from": "@ines.m",
+   "text": "Please add your questions to the doc before the review, it saves us ten minutes",
+   "ts": "2026-09-22T10:03:00+00:00"
+  },
+  {
+   "id": "m_b024",
+   "channel": "#product-launch",
+   "from": "@sofia",
+   "text": "Shot list draft is ready for comments, mainly Cais sofa, Mira table and a lamp scene",
+   "ts": "2026-09-22T10:33:00+00:00"
+  },
+  {
+   "id": "m_b029",
+   "channel": "#product-launch",
+   "from": "@marta",
+   "text": "Yes, working on it with Sofia, we'll send it to Bruno once the budget is clear",
+   "ts": "2026-09-22T12:04:00+00:00"
+  },
+  {
+   "id": "m_b014",
+   "channel": "#design-team",
+   "from": "@helena",
+   "text": "Yes, accent everywhere. Joana F, can you update the tokens file?",
+   "ts": "2026-09-22T14:23:00+00:00"
+  },
+  {
+   "id": "m_b009",
+   "channel": "#design-team",
+   "from": "@marta",
+   "text": "Posting the PDP v2 mobile frames now, comments welcome in the file",
+   "ts": "2026-09-22T15:41:00+00:00"
+  },
+  {
+   "id": "m_b004",
+   "channel": "#design-team",
+   "from": "@ines.m",
+   "text": "Recruiting for the next usability round, I need 8 people who bought furniture in the last 6 months. Know anyone?",
+   "ts": "2026-09-22T16:33:00+00:00"
+  },
+  {
+   "id": "m_b089",
+   "channel": "#design-team",
+   "from": "@helena",
+   "text": "agreed",
+   "ts": "2026-09-22T17:33:00+00:00",
+   "thread_id": "m_b004"
+  },
+  {
+   "id": "m_b090",
+   "channel": "#design-team",
+   "from": "@marta",
+   "text": "on it, will share by Friday",
+   "ts": "2026-09-22T17:33:00+00:00",
+   "thread_id": "m_b004"
+  },
+  {
+   "id": "m_b097",
+   "from": "@ines.c",
+   "to": "@marta",
+   "text": "my 10k is in December, you have to come cheer",
+   "ts": "2026-09-22T18:40:00+00:00"
+  },
+  {
+   "id": "m_b098",
+   "from": "@marta",
+   "to": "@ines.c",
+   "text": "wouldn't miss it. Also, dinner soon? Tasca da Graça?",
+   "ts": "2026-09-22T18:55:00+00:00"
+  },
+  {
+   "id": "m_b099",
+   "from": "@ines.c",
+   "to": "@marta",
+   "text": "yessss, I'll book when we have a date",
+   "ts": "2026-09-22T18:57:00+00:00"
+  },
+  {
+   "id": "m_b053",
+   "channel": "#random",
+   "from": "@joana.f",
+   "text": "Anyone want to carpool to the Sintra hike on Saturday?",
+   "ts": "2026-09-23T11:16:00+00:00"
+  },
+  {
+   "id": "m_b112",
+   "from": "@joana.f",
+   "to": "@marta",
+   "text": "can you review my banner comps before the review? the third one is the strongest imo",
+   "ts": "2026-09-23T11:20:00+00:00"
+  },
+  {
+   "id": "m_b081",
+   "channel": "#qa-triage",
+   "from": "@duarte",
+   "text": "Daily smoke test passed, 41 of 41",
+   "ts": "2026-09-23T11:32:00+00:00"
+  },
+  {
+   "id": "m_b113",
+   "from": "@marta",
+   "to": "@joana.f",
+   "text": "yes, sending notes after lunch",
+   "ts": "2026-09-23T11:50:00+00:00"
+  },
+  {
+   "id": "m_b058",
+   "channel": "#random",
+   "from": "@rui",
+   "text": "Football on Thursday at 19:00 in the school pitch, need two more players",
+   "ts": "2026-09-23T17:36:00+00:00"
+  },
+  {
+   "id": "m_b102",
+   "from": "@helena",
+   "to": "@marta",
+   "text": "Marta, can we move our 1:1 to 11:00 on Monday? Dentist",
+   "ts": "2026-09-24T09:30:00+00:00"
+  },
+  {
+   "id": "m_b103",
+   "from": "@marta",
+   "to": "@helena",
+   "text": "sure, 11:00 is fine",
+   "ts": "2026-09-24T09:42:00+00:00"
+  },
+  {
+   "id": "m_b049",
+   "channel": "#general",
+   "from": "@helena",
+   "text": "Thanks everyone for a great quarter. Pastéis de nata on me on Friday.",
+   "ts": "2026-09-24T12:11:00+00:00"
+  },
+  {
+   "id": "m_b044",
+   "channel": "#general",
+   "from": "@helena",
+   "text": "Please welcome Duarte's new standing desk, it has already survived two coffees",
+   "ts": "2026-09-24T12:17:00+00:00"
+  },
+  {
+   "id": "m_b064",
+   "channel": "#support-feedback",
+   "from": "@mariana.s",
+   "text": "Customer quote of the week: 'I loved the sofa but I could not tell if it would arrive before my mother in law'",
+   "ts": "2026-09-24T12:18:00+00:00"
+  },
+  {
+   "id": "m_b072",
+   "channel": "#lisbon-office",
+   "from": "@helena",
+   "text": "The Friday team lunch is moved to 13:15 because of the all-hands prep",
+   "ts": "2026-09-24T15:55:00+00:00"
+  },
+  {
+   "id": "m_b039",
+   "channel": "#eng-web",
+   "from": "@duarte",
+   "text": "Anyone seeing the icon sprite 404 on staging? Looks like a cache issue",
+   "ts": "2026-09-24T16:04:00+00:00"
+  },
+  {
+   "id": "m_b034",
+   "channel": "#eng-web",
+   "from": "@rui",
+   "text": "Sprint 21 is done: filter panel behind flag at 25%, cart drawer focus fix, image resizer upgrade",
+   "ts": "2026-09-24T18:27:00+00:00"
+  },
+  {
+   "id": "m_b005",
+   "channel": "#design-team",
+   "from": "@sofia",
+   "text": "Microcopy for the delivery estimate: 'Chega entre terça e quinta' vs 'Arrives Tue to Thu'. Which tone do we want?",
+   "ts": "2026-09-25T08:05:00+00:00"
+  },
+  {
+   "id": "m_b091",
+   "channel": "#design-team",
+   "from": "@helena",
+   "text": "agreed",
+   "ts": "2026-09-25T09:05:00+00:00",
+   "thread_id": "m_b005"
+  },
+  {
+   "id": "m_b092",
+   "channel": "#design-team",
+   "from": "@marta",
+   "text": "on it, will share by Friday",
+   "ts": "2026-09-25T09:05:00+00:00",
+   "thread_id": "m_b005"
+  },
+  {
+   "id": "m_b018",
+   "channel": "#design-reviews",
+   "from": "@joana.f",
+   "text": "I'll be ten minutes late tomorrow, start without me",
+   "ts": "2026-09-25T11:48:00+00:00"
+  },
+  {
+   "id": "m_b010",
+   "channel": "#design-team",
+   "from": "@helena",
+   "text": "Looks good Marta. The size guide drawer is a good idea, let's check with research.",
+   "ts": "2026-09-25T14:37:00+00:00"
+  },
+  {
+   "id": "m_b025",
+   "channel": "#product-launch",
+   "from": "@catarina",
+   "text": "Budget for the shoot is approved up to 1,600 euros plus VAT. Anything above needs Helena's sign-off",
+   "ts": "2026-09-25T15:39:00+00:00"
+  },
+  {
+   "id": "m_b030",
+   "channel": "#product-launch",
+   "from": "@catarina",
+   "text": "I'll negotiate with Bruno directly on the fee, please don't promise anything",
+   "ts": "2026-09-25T17:01:00+00:00"
+  },
+  {
+   "id": "m_b109",
+   "from": "@tiago.r",
+   "to": "@marta",
+   "text": "I'll do the market tomorrow if you're tired, just give me the list",
+   "ts": "2026-09-27T17:00:00+00:00"
+  },
+  {
+   "id": "m_b110",
+   "from": "@marta",
+   "to": "@tiago.r",
+   "text": "no, I like the market. You take Leo to the park",
+   "ts": "2026-09-27T17:08:00+00:00"
+  },
+  {
+   "id": "m_b114",
+   "from": "@rui",
+   "to": "@marta",
+   "text": "Marta, can you confirm the swatch states are final before I hand to Tiago N?",
+   "ts": "2026-09-28T10:05:00+00:00"
+  },
+  {
+   "id": "m_b115",
+   "from": "@marta",
+   "to": "@rui",
+   "text": "final except the focus ring colour, I'll update by Friday",
+   "ts": "2026-09-28T10:30:00+00:00"
+  },
+  {
+   "id": "m_b077",
+   "channel": "#qa-triage",
+   "from": "@duarte",
+   "text": "DES-205 checkout autocomplete: reproducible on Safari 17 only",
+   "ts": "2026-09-28T11:28:00+00:00"
+  },
+  {
+   "id": "m_b082",
+   "channel": "#qa-triage",
+   "from": "@rui",
+   "text": "Please keep ticket statuses honest, 'in review' means someone is actually reviewing",
+   "ts": "2026-09-28T12:47:00+00:00"
+  },
+  {
+   "id": "m_b054",
+   "channel": "#random",
+   "from": "@tiago.n",
+   "text": "The new ramen place near Cais do Sodré is very good, 10/10 would queue again",
+   "ts": "2026-09-28T13:19:00+00:00"
+  },
+  {
+   "id": "m_b059",
+   "channel": "#random",
+   "from": "@pedro.v",
+   "text": "Birthday cake in the kitchen for Duarte, come before it's gone",
+   "ts": "2026-09-28T18:39:00+00:00"
+  },
+  {
+   "id": "m_b100",
+   "from": "@ines.c",
+   "to": "@marta",
+   "text": "6:45 as usual tomorrow? I'll bring the speaker for the playlist",
+   "ts": "2026-09-29T07:50:00+00:00"
+  },
+  {
+   "id": "m_b101",
+   "from": "@marta",
+   "to": "@ines.c",
+   "text": "6:45 😴",
+   "ts": "2026-09-29T07:52:00+00:00"
+  },
+  {
+   "id": "m_b035",
+   "channel": "#eng-web",
+   "from": "@duarte",
+   "text": "Regression suite is green on staging, except the checkout address autocomplete, tracking it in DES-205",
+   "ts": "2026-09-29T09:57:00+00:00"
+  },
+  {
+   "id": "m_b040",
+   "channel": "#eng-web",
+   "from": "@tiago.n",
+   "text": "Cache purged, should be fine now",
+   "ts": "2026-09-29T10:46:00+00:00"
+  },
+  {
+   "id": "m_b045",
+   "channel": "#general",
+   "from": "@catarina",
+   "text": "Reminder: expense reports for September are due on the 3rd working day of the month",
+   "ts": "2026-09-29T12:10:00+00:00"
+  },
+  {
+   "id": "m_b073",
+   "channel": "#lisbon-office",
+   "from": "@catarina",
+   "text": "Delivery to the office: always give the driver the name of the person who ordered, reception does not sign for crates",
+   "ts": "2026-09-29T12:55:00+00:00"
+  },
+  {
+   "id": "m_b050",
+   "channel": "#general",
+   "from": "@catarina",
+   "text": "Please book your end of year holidays in the calendar by the end of November",
+   "ts": "2026-09-29T13:02:00+00:00"
+  },
+  {
+   "id": "m_b065",
+   "channel": "#support-feedback",
+   "from": "@sofia",
+   "text": "Ha. I'll add a line about delivery dates to the copy.",
+   "ts": "2026-09-29T13:38:00+00:00"
+  },
+  {
+   "id": "m_b006",
+   "channel": "#design-team",
+   "from": "@helena",
+   "text": "Prefer the plain one. Let's avoid exclamation marks anywhere near prices.",
+   "ts": "2026-09-30T09:45:00+00:00"
+  },
+  {
+   "id": "m_b019",
+   "channel": "#design-reviews",
+   "from": "@helena",
+   "text": "Reminder: reviews are 14:00 Wednesdays in the big room or on Meet",
+   "ts": "2026-09-30T10:16:00+00:00"
+  },
+  {
+   "id": "m_b026",
+   "channel": "#product-launch",
+   "from": "@helena",
+   "text": "Samples from Móveis Atlântico are reserved for the shoot, delivery planned for 26 Oct",
+   "ts": "2026-09-30T10:27:00+00:00"
+  },
+  {
+   "id": "m_b093",
+   "channel": "#design-team",
+   "from": "@helena",
+   "text": "agreed",
+   "ts": "2026-09-30T10:45:00+00:00",
+   "thread_id": "m_b006"
+  },
+  {
+   "id": "m_b094",
+   "channel": "#design-team",
+   "from": "@marta",
+   "text": "on it, will share by Friday",
+   "ts": "2026-09-30T10:45:00+00:00",
+   "thread_id": "m_b006"
+  },
+  {
+   "id": "m_b001",
+   "channel": "#design-team",
+   "from": "@helena",
+   "text": "Reminder: PDP v2 mobile flow needs to be in decent shape for the review on the 7th, please post your frames in the thread",
+   "ts": "2026-09-30T12:34:00+00:00"
+  },
+  {
+   "id": "m_b083",
+   "channel": "#design-team",
+   "from": "@helena",
+   "text": "agreed",
+   "ts": "2026-09-30T13:34:00+00:00",
+   "thread_id": "m_b001"
+  },
+  {
+   "id": "m_b084",
+   "channel": "#design-team",
+   "from": "@marta",
+   "text": "on it, will share by Friday",
+   "ts": "2026-09-30T13:34:00+00:00",
+   "thread_id": "m_b001"
+  },
+  {
+   "id": "m_b011",
+   "channel": "#design-team",
+   "from": "@joana.f",
+   "text": "Moodboard for the winter landing page is in the shared Figma, thoughts welcome",
+   "ts": "2026-09-30T14:14:00+00:00"
+  },
+  {
+   "id": "m_b104",
+   "from": "@helena",
+   "to": "@marta",
+   "text": "Great pass on PDP v2 today. Keep the drawer idea.",
+   "ts": "2026-09-30T15:20:00+00:00"
+  },
+  {
+   "id": "m_b031",
+   "channel": "#product-launch",
+   "from": "@helena",
+   "text": "Thanks Catarina. Marta, hold any contact with Bruno until Catarina has the contract.",
+   "ts": "2026-09-30T18:03:00+00:00"
+  },
+  {
+   "id": "m_b060",
+   "channel": "#random",
+   "from": "@joana.p",
+   "text": "Anyone going to the ceramics fair at LX Factory next weekend?",
+   "ts": "2026-10-01T08:39:00+00:00"
+  },
+  {
+   "id": "m_b078",
+   "channel": "#qa-triage",
+   "from": "@duarte",
+   "text": "DES-212 icon set v2 QA needs final export from design before sign-off",
+   "ts": "2026-10-01T14:23:00+00:00"
+  },
+  {
+   "id": "m_b116",
+   "from": "@bruno",
+   "to": "@marta",
+   "text": "Hi Marta! Thanks for the brief, I'll send a quote in the next days.",
+   "ts": "2026-10-01T16:40:00+00:00"
+  },
+  {
+   "id": "m_b117",
+   "from": "@marta",
+   "to": "@bruno",
+   "text": "Great, we're hoping for early November",
+   "ts": "2026-10-01T16:55:00+00:00"
+  },
+  {
+   "id": "m_b055",
+   "channel": "#random",
+   "from": "@mariana.s",
+   "text": "Lost a grey scarf on the 3rd floor, if you see it...",
+   "ts": "2026-10-01T18:42:00+00:00"
+  },
+  {
+   "id": "m_b046",
+   "channel": "#general",
+   "from": "@pedro.v",
+   "text": "The autumn campaign has a name: 'Casa em Outono'. Nothing to do with the film.",
+   "ts": "2026-10-02T08:01:00+00:00"
+  },
+  {
+   "id": "m_b041",
+   "channel": "#eng-web",
+   "from": "@rui",
+   "text": "Heads up: deploys paused tomorrow 10:00-11:00 for the certificate rotation",
+   "ts": "2026-10-02T08:51:00+00:00"
+  },
+  {
+   "id": "m_b118",
+   "from": "@joana.p",
+   "to": "@marta",
+   "text": "Can you send me a rough estimate of your photography spend for the budget sheet?",
+   "ts": "2026-10-02T09:10:00+00:00"
+  },
+  {
+   "id": "m_b119",
+   "from": "@marta",
+   "to": "@joana.p",
+   "text": "waiting for the quote, I'll send by next week",
+   "ts": "2026-10-02T09:40:00+00:00"
+  },
+  {
+   "id": "m_b105",
+   "from": "@helena",
+   "to": "@marta",
+   "text": "Do you have time to look at Joana F's banner comps later?",
+   "ts": "2026-10-02T10:10:00+00:00"
+  },
+  {
+   "id": "m_b106",
+   "from": "@marta",
+   "to": "@helena",
+   "text": "after lunch, yes",
+   "ts": "2026-10-02T10:25:00+00:00"
+  },
+  {
+   "id": "m_b074",
+   "channel": "#lisbon-office",
+   "from": "@rui",
+   "text": "Thank you for the quiet Fridays, the new headphones policy is working",
+   "ts": "2026-10-02T10:49:00+00:00"
+  },
+  {
+   "id": "m_b066",
+   "channel": "#support-feedback",
+   "from": "@helena",
+   "text": "Marta, can you look at the returns photos mariana attached? Might inform the swatch photography.",
+   "ts": "2026-10-02T11:09:00+00:00"
+  },
+  {
+   "id": "m_b051",
+   "channel": "#general",
+   "from": "@pedro.v",
+   "text": "Reminder: the newsletter signup form moved to the footer, tell your friends",
+   "ts": "2026-10-02T11:46:00+00:00"
+  },
+  {
+   "id": "m_b036",
+   "channel": "#eng-web",
+   "from": "@tiago.n",
+   "text": "PR up for the delivery estimate component, needs a design check from Marta or Joana F",
+   "ts": "2026-10-02T18:11:00+00:00"
+  },
+  {
+   "id": "m_b069",
+   "channel": "#lisbon-office",
+   "from": "@catarina",
+   "text": "The meeting room Tejo projector is fixed. Please let me know if it flickers again",
+   "ts": "2026-10-02T18:30:00+00:00"
+  },
+  {
+   "id": "m_b111",
+   "from": "@tiago.r",
+   "to": "@marta",
+   "text": "creche rang, Leo has an ear infection, I'm collecting him",
+   "ts": "2026-10-02T19:15:00+00:00"
+  }
+ ],
+ "events": [
+  {
+   "id": "evt_review_2026-09-30",
+   "title": "Weekly design review",
+   "start": "2026-09-30T14:00:00+00:00",
+   "end": "2026-09-30T14:45:00+00:00",
+   "attendees": [
+    "p_marta",
+    "p_helena",
+    "p_joana_f",
+    "p_ines_m",
+    "p_rui",
+    "p_tiago_n"
+   ],
+   "organizer": "p_helena",
+   "location": "Sala Tejo / Meet",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Weekly review of designs in progress. Add questions to the doc before the session.",
+   "series": "evt_review"
+  },
+  {
+   "id": "evt_review_2026-10-07",
+   "title": "Weekly design review",
+   "start": "2026-10-07T14:00:00+00:00",
+   "end": "2026-10-07T14:45:00+00:00",
+   "attendees": [
+    "p_marta",
+    "p_helena",
+    "p_joana_f",
+    "p_ines_m",
+    "p_rui",
+    "p_tiago_n"
+   ],
+   "organizer": "p_helena",
+   "location": "Sala Tejo / Meet",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Weekly review of designs in progress. Add questions to the doc before the session.",
+   "series": "evt_review"
+  },
+  {
+   "id": "evt_review_2026-10-14",
+   "title": "Weekly design review",
+   "start": "2026-10-14T14:00:00+00:00",
+   "end": "2026-10-14T14:45:00+00:00",
+   "attendees": [
+    "p_marta",
+    "p_helena",
+    "p_joana_f",
+    "p_ines_m",
+    "p_rui",
+    "p_tiago_n"
+   ],
+   "organizer": "p_helena",
+   "location": "Sala Tejo / Meet",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Weekly review of designs in progress. Add questions to the doc before the session.",
+   "series": "evt_review"
+  },
+  {
+   "id": "evt_review_2026-10-21",
+   "title": "Weekly design review",
+   "start": "2026-10-21T14:00:00+00:00",
+   "end": "2026-10-21T14:45:00+00:00",
+   "attendees": [
+    "p_marta",
+    "p_helena",
+    "p_joana_f",
+    "p_ines_m",
+    "p_rui",
+    "p_tiago_n"
+   ],
+   "organizer": "p_helena",
+   "location": "Sala Tejo / Meet",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Weekly review of designs in progress. Add questions to the doc before the session.",
+   "series": "evt_review"
+  },
+  {
+   "id": "evt_review_2026-10-28",
+   "title": "Weekly design review",
+   "start": "2026-10-28T14:00:00+00:00",
+   "end": "2026-10-28T14:45:00+00:00",
+   "attendees": [
+    "p_marta",
+    "p_helena",
+    "p_joana_f",
+    "p_ines_m",
+    "p_rui",
+    "p_tiago_n"
+   ],
+   "organizer": "p_helena",
+   "location": "Sala Tejo / Meet",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Weekly review of designs in progress. Add questions to the doc before the session.",
+   "series": "evt_review"
+  },
+  {
+   "id": "evt_review_2026-11-04",
+   "title": "Weekly design review",
+   "start": "2026-11-04T14:00:00+00:00",
+   "end": "2026-11-04T14:45:00+00:00",
+   "attendees": [
+    "p_marta",
+    "p_helena",
+    "p_joana_f",
+    "p_ines_m",
+    "p_rui",
+    "p_tiago_n"
+   ],
+   "organizer": "p_helena",
+   "location": "Sala Tejo / Meet",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Weekly review of designs in progress. Add questions to the doc before the session.",
+   "series": "evt_review"
+  },
+  {
+   "id": "evt_review_2026-11-11",
+   "title": "Weekly design review",
+   "start": "2026-11-11T14:00:00+00:00",
+   "end": "2026-11-11T14:45:00+00:00",
+   "attendees": [
+    "p_marta",
+    "p_helena",
+    "p_joana_f",
+    "p_ines_m",
+    "p_rui",
+    "p_tiago_n"
+   ],
+   "organizer": "p_helena",
+   "location": "Sala Tejo / Meet",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Weekly review of designs in progress. Add questions to the doc before the session.",
+   "series": "evt_review"
+  },
+  {
+   "id": "evt_1on1_2026-09-28",
+   "title": "1:1 Marta / Helena",
+   "start": "2026-09-28T10:30:00+00:00",
+   "end": "2026-09-28T11:00:00+00:00",
+   "attendees": [
+    "p_marta",
+    "p_helena"
+   ],
+   "organizer": "p_helena",
+   "location": "Meet",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Weekly one-to-one.",
+   "series": "evt_1on1"
+  },
+  {
+   "id": "evt_1on1_2026-10-12",
+   "title": "1:1 Marta / Helena",
+   "start": "2026-10-12T10:30:00+00:00",
+   "end": "2026-10-12T11:00:00+00:00",
+   "attendees": [
+    "p_marta",
+    "p_helena"
+   ],
+   "organizer": "p_helena",
+   "location": "Meet",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Weekly one-to-one.",
+   "series": "evt_1on1"
+  },
+  {
+   "id": "evt_1on1_2026-10-19",
+   "title": "1:1 Marta / Helena",
+   "start": "2026-10-19T10:30:00+00:00",
+   "end": "2026-10-19T11:00:00+00:00",
+   "attendees": [
+    "p_marta",
+    "p_helena"
+   ],
+   "organizer": "p_helena",
+   "location": "Meet",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Weekly one-to-one.",
+   "series": "evt_1on1"
+  },
+  {
+   "id": "evt_1on1_2026-10-26",
+   "title": "1:1 Marta / Helena",
+   "start": "2026-10-26T10:30:00+00:00",
+   "end": "2026-10-26T11:00:00+00:00",
+   "attendees": [
+    "p_marta",
+    "p_helena"
+   ],
+   "organizer": "p_helena",
+   "location": "Meet",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Weekly one-to-one.",
+   "series": "evt_1on1"
+  },
+  {
+   "id": "evt_1on1_2026-11-02",
+   "title": "1:1 Marta / Helena",
+   "start": "2026-11-02T10:30:00+00:00",
+   "end": "2026-11-02T11:00:00+00:00",
+   "attendees": [
+    "p_marta",
+    "p_helena"
+   ],
+   "organizer": "p_helena",
+   "location": "Meet",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Weekly one-to-one.",
+   "series": "evt_1on1"
+  },
+  {
+   "id": "evt_1on1_2026-11-09",
+   "title": "1:1 Marta / Helena",
+   "start": "2026-11-09T10:30:00+00:00",
+   "end": "2026-11-09T11:00:00+00:00",
+   "attendees": [
+    "p_marta",
+    "p_helena"
+   ],
+   "organizer": "p_helena",
+   "location": "Meet",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Weekly one-to-one.",
+   "series": "evt_1on1"
+  },
+  {
+   "id": "evt_kickoff",
+   "title": "Autumn campaign brainstorm",
+   "start": "2026-10-08T16:00:00+00:00",
+   "end": "2026-10-08T17:00:00+00:00",
+   "attendees": [
+    "p_marta",
+    "p_pedro",
+    "p_sofia",
+    "p_helena"
+   ],
+   "organizer": "p_pedro",
+   "location": "Sala Grande",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Brainstorm for campaign visuals."
+  },
+  {
+   "id": "evt_q4_planning",
+   "title": "Q4 planning (design)",
+   "start": "2026-10-15T15:00:00+00:00",
+   "end": "2026-10-15T16:30:00+00:00",
+   "attendees": [
+    "p_marta",
+    "p_helena",
+    "p_joana_f",
+    "p_ines_m"
+   ],
+   "organizer": "p_helena",
+   "location": "Sala Tejo",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Planning for Q4 priorities and goals."
+  },
+  {
+   "id": "evt_allhands",
+   "title": "Casa Nova all-hands",
+   "start": "2026-10-29T11:00:00+00:00",
+   "end": "2026-10-29T12:00:00+00:00",
+   "attendees": [
+    "p_marta",
+    "p_helena",
+    "p_rui",
+    "p_catarina",
+    "p_mariana",
+    "p_pedro"
+   ],
+   "organizer": "p_catarina",
+   "location": "Auditório / Meet",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Quarterly company update."
+  },
+  {
+   "id": "evt_offsite",
+   "title": "Design offsite (Sintra)",
+   "start": "2026-11-18T09:00:00+00:00",
+   "end": "2026-11-18T18:00:00+00:00",
+   "attendees": [
+    "p_marta",
+    "p_helena",
+    "p_joana_f",
+    "p_ines_m",
+    "p_sofia"
+   ],
+   "organizer": "p_helena",
+   "location": "Sintra",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Team bus leaves from the office at 08:15."
+  },
+  {
+   "id": "evt_team_sync_2026-11-10",
+   "title": "Design team sync",
+   "start": "2026-11-10T09:00:00+00:00",
+   "end": "2026-11-10T10:00:00+00:00",
+   "attendees": [
+    "p_marta",
+    "p_helena",
+    "p_joana_f",
+    "p_ines_m"
+   ],
+   "organizer": "p_helena",
+   "location": "Sala Tejo",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Team sync before the week's reviews."
+  },
+  {
+   "id": "evt_lunch_learn",
+   "title": "Lunch and learn: accessible forms",
+   "start": "2026-10-14T12:30:00+00:00",
+   "end": "2026-10-14T13:30:00+00:00",
+   "attendees": [
+    "p_marta",
+    "p_tiago_n",
+    "p_joana_f"
+   ],
+   "organizer": "p_tiago_n",
+   "location": "Sala Tejo",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Short talk with sandwiches."
+  },
+  {
+   "id": "evt_support_sync",
+   "title": "Support x Design sync",
+   "start": "2026-10-22T10:00:00+00:00",
+   "end": "2026-10-22T10:30:00+00:00",
+   "attendees": [
+    "p_marta",
+    "p_mariana"
+   ],
+   "organizer": "p_mariana",
+   "location": "Meet",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Review returns photos and top support issues."
+  },
+  {
+   "id": "evt_budget_q4",
+   "title": "Q4 budget check-in",
+   "start": "2026-11-04T11:00:00+00:00",
+   "end": "2026-11-04T11:30:00+00:00",
+   "attendees": [
+    "p_marta",
+    "p_catarina",
+    "p_joana_p"
+   ],
+   "organizer": "p_catarina",
+   "location": "Meet",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Quarterly budget check-in with finance."
+  }
+ ],
+ "reminders": [],
+ "scheduled": [],
+ "emails": [
+  {
+   "id": "e_b001",
+   "thread_id": "e_b001",
+   "folder": "inbox",
+   "from": "ana.sousa@moveisatlantico.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Order confirmation: showroom samples for autumn photography",
+   "body": "Bom dia Marta,\n\nThis confirms the reservation of the following showroom pieces for your photography project: Cais two-seater sofa (sand bouclé), Mira oak dining table with four chairs, linen floor lamp. Planned delivery to your Lisbon office: Monday 26 October.\n\nOur logistics team works on a rolling dispatch calendar: orders confirmed before 12:00 are consolidated the same afternoon, and pallets leave the Aveiro warehouse on the next scheduled truck. Because showroom and sample pieces travel as crated freight, they are loaded last and unloaded first, which is why the exact arrival window is only confirmed 48 hours before the truck reaches Lisbon.\n\nRegarding invoicing: all invoices are issued from our central accounting system and always come from the domain moveisatlantico.pt. Payment terms are 30 days from the invoice date, by bank transfer to the account printed on the original signed order confirmation. We never change bank details by email; if you ever receive such a request, please phone your account manager directly.\n\nThe showroom pieces are covered by our standard two-year structural warranty. Upholstery wear, colour variation in natural wood and minor differences between a sample and the series production are not covered, but we are always happy to talk through any concern about how a piece photographs under studio lighting.\n\nFor access at your office we need the name and mobile number of the person who will be present to receive the goods, the maximum height of the entrance, and whether a lift is available. Drivers will not carry crated items up more than one flight of stairs, and waiting time beyond 20 minutes is charged to the customer.\n\nWe have also updated our packaging to use recycled corrugated board and paper tape in place of plastic strapping. If you notice anything unusual about how pieces are wrapped, it is intentional; please tell us if anything arrives in a condition that makes you doubt the change.\n\nBest regards,\nAna Sousa",
+   "ts": "2026-09-16T10:15:00+00:00",
+   "labels": [
+    "work",
+    "supplier"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b002",
+   "thread_id": "e_b001",
+   "folder": "sent",
+   "from": "marta.delgado@casanova.pt",
+   "to": [
+    "ana.sousa@moveisatlantico.pt"
+   ],
+   "cc": [],
+   "subject": "Re: Order confirmation: showroom samples for autumn photography",
+   "body": "Obrigada Ana, confirmed. Please keep Joana Pires in the loop for budget questions.\n\nMarta",
+   "ts": "2026-09-16T11:02:00+00:00",
+   "labels": [
+    "work",
+    "supplier"
+   ]
+  },
+  {
+   "id": "e_b003",
+   "thread_id": "e_b003",
+   "folder": "inbox",
+   "from": "ana.sousa@moveisatlantico.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Invoice schedule for the sample loan",
+   "body": "Hello Marta,\n\nFor your records: the sample loan itself is free of charge. A deposit of 4,850 EUR is only invoiced if pieces are damaged or kept after the loan period, and always through Casa Nova's purchase department with a PO number.\n\nAna",
+   "ts": "2026-09-30T09:00:00+00:00",
+   "labels": [
+    "work",
+    "supplier"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b004",
+   "thread_id": "e_b004",
+   "folder": "inbox",
+   "from": "bruno@brunosantos.foto",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Portfolio and availability",
+   "body": "Hi Marta,\n\nAs promised, here is a link to my recent furniture and interiors work: brunosantos.foto/interiors. I'm usually booked three weeks ahead, but I have gaps in November.\n\nBruno",
+   "ts": "2026-09-17T09:40:00+00:00",
+   "labels": [
+    "work"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b005",
+   "thread_id": "e_b005",
+   "folder": "inbox",
+   "from": "teresa.pinto@creche-pequenospassos.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Adaptação / settling in summary",
+   "body": "Olá Marta,\n\nLeo has settled very well in the Girassóis room. He likes the sand table and the music corner. He still prefers to nap with his blue giraffe, which stays at the creche.\n\nTeresa Pinto",
+   "ts": "2026-09-18T12:00:00+00:00",
+   "labels": [
+    "family"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b006",
+   "thread_id": "e_b006",
+   "folder": "inbox",
+   "from": "agenda@saudeinfantil.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Lembrete: consulta de rotina / Routine visit reminder",
+   "body": "Reminder: Leo Ribeiro's 30 month check-up was completed on 21 September. The next vaccines are due in October; reception will contact you with a date.",
+   "ts": "2026-09-21T08:00:00+00:00",
+   "labels": [
+    "family"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b007",
+   "thread_id": "e_b007",
+   "folder": "inbox",
+   "from": "helena.matos@casanova.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "PDP v2: expectations for the next weeks",
+   "body": "Hi Marta,\n\nA short note on where I'd like PDP v2 to be: mobile flow done by 7 Oct, desktop by 14 Oct, handoff package to Rui by 23 Oct. Let me know if the dates look impossible.\n\nHelena",
+   "ts": "2026-09-23T14:20:00+00:00",
+   "labels": [
+    "work"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b008",
+   "thread_id": "e_b008",
+   "folder": "inbox",
+   "from": "catarina.nunes@casanova.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Photography budget 2026",
+   "body": "Hi Marta,\n\nThe photography budget for the autumn catalogue is 1,600 EUR + VAT. If the quote is higher, we need a justification and Helena's approval.\n\nCatarina",
+   "ts": "2026-09-25T17:10:00+00:00",
+   "labels": [
+    "work",
+    "finance"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b009",
+   "thread_id": "e_b009",
+   "folder": "inbox",
+   "from": "rh@casanova.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Welcome back from the summer: people news",
+   "body": "As part of the annual review of benefits, the meal allowance card will be topped up on the first working day of each month, and the monthly amount is unchanged. Employees who prefer to receive the allowance as part of their salary can state their preference in the HR portal until the end of the month.\n\nTraining budget: every employee has 600 euros per year for courses, conferences and books. Requests are made in the portal, approved by your manager and paid directly to the provider. Unused budget does not carry over to the next calendar year.\n\nHoliday planning for the end of the year: please add your planned absences to the shared calendar by the end of November so that the Lisbon office can keep minimum cover during the week between Christmas and New Year.\n\nThe office kitchen will be renovated during the second week of the month. A temporary coffee corner will be set up on the third floor, and the usual recycling bins will be moved next to the lifts.\n\nSecurity notice: please do not forward internal documents to personal email addresses, and report any message that asks you to approve a payment, change bank details or share your credentials to security@casanova.pt before taking any action.\n\nThe company is partnering with a local gym network to offer discounted memberships from next month. Employees can sign up through the benefits portal, and the discount is deducted from the salary in twelve equal parts. There is no obligation, and the partnership can be cancelled at any time.\n\nIf you plan to take annual leave in December, please remember that requests are approved by your manager in the order in which they are received, and that no more than a third of a team may be away at the same time during the Christmas week.",
+   "ts": "2026-09-28T09:00:00+00:00",
+   "labels": [
+    "notifications"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b010",
+   "thread_id": "e_b010",
+   "folder": "inbox",
+   "from": "noreply@cp.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "CP: your account summary",
+   "body": "Your CP account summary for September: no active tickets. Thank you for travelling with CP.",
+   "ts": "2026-09-29T18:30:00+00:00",
+   "labels": [
+    "travel"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b011",
+   "thread_id": "e_b011",
+   "folder": "inbox",
+   "from": "joana.pires@casanova.pt",
+   "to": [
+    "marta.delgado@casanova.pt",
+    "helena.matos@casanova.pt",
+    "rui.almeida@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Launch timeline v3",
+   "body": "Hi all,\n\nAttached the launch timeline v3. Handoff of PDP v2 on 23 Oct, shoot in the first week of Nov, campaign live 23 Nov. Flag anything unrealistic.\n\nJoana",
+   "ts": "2026-10-01T08:20:00+00:00",
+   "labels": [
+    "work"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b012",
+   "thread_id": "e_b012",
+   "folder": "inbox",
+   "from": "letters@theswatch.design",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "The Swatch #209: design and commerce, weekly",
+   "body": "The Swatch - issue 209\n\n1. The quiet rise of the sticky add-to-cart bar. Teams that moved the primary button into a persistent bottom bar on mobile product pages report modest conversion gains, but only when the bar does not cover the delivery estimate. A short case study walks through three retailers and the variations they tested, including one that quietly rolled the change back after support tickets doubled.\n\n2. Colour naming is a content problem, not a design one. A furniture marketplace renamed its fabric colours from marketing names ('Dune', 'Harbour') to plain ones ('Sand', 'Blue-grey') and saw fewer returns on upholstery. The write-up includes the naming guidelines they now give to merchandisers and the spreadsheet they use to audit existing names.\n\n3. Photography direction for small catalogues. You do not need a studio for every shot: a consistent light direction, a fixed horizon line and a limited palette of props carry most of the visual identity. This piece compares three production setups from a one-day shoot to a two-week one, with budgets.\n\n4. What breaks when you localise a design system. Longer words in German and Portuguese push labels onto two lines, currency symbols move, and date formats quietly invalidate input masks. A checklist of fifteen things worth testing before a translation freeze.\n\n5. Inclusive swatch selectors. A round colour chip is not enough for people who cannot tell colours apart; adding a text label on hover and on focus fixed most of the reported problems for one team, and the touch target research they ran is summarised in a single chart.\n\n6. Reading list: an essay on the difference between a design review and a design critique, a short talk on writing release notes people actually read, and a long interview with a lighting designer about how a room feels different at four in the afternoon.\n\n7. Tooling corner. A plugin that audits spacing tokens against the grid, a new way to document component states in a single frame, and a reminder that the best handoff note is still a two-line summary and a link to the right frame.",
+   "ts": "2026-09-16T16:10:00+00:00",
+   "labels": [
+    "updates"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b013",
+   "thread_id": "e_b013",
+   "folder": "inbox",
+   "from": "letters@theswatch.design",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "The Swatch #210: design and commerce, weekly",
+   "body": "The Swatch - issue 210\n\n4. What breaks when you localise a design system. Longer words in German and Portuguese push labels onto two lines, currency symbols move, and date formats quietly invalidate input masks. A checklist of fifteen things worth testing before a translation freeze.\n\n5. Inclusive swatch selectors. A round colour chip is not enough for people who cannot tell colours apart; adding a text label on hover and on focus fixed most of the reported problems for one team, and the touch target research they ran is summarised in a single chart.\n\n6. Reading list: an essay on the difference between a design review and a design critique, a short talk on writing release notes people actually read, and a long interview with a lighting designer about how a room feels different at four in the afternoon.\n\n7. Tooling corner. A plugin that audits spacing tokens against the grid, a new way to document component states in a single frame, and a reminder that the best handoff note is still a two-line summary and a link to the right frame.\n\n8. Research round-up. A sample of 1,200 shoppers shows that delivery cost shown early matters more than free returns for furniture purchases above 400 euros; the same study found that three-dimensional room previews raised confidence but not basket size.\n\n9. Opinion: stop shipping empty states that apologise. Empty states are a chance to teach, and a good one gives the shopper a next step instead of a sad illustration. Examples from wishlists, carts and order history.\n\n10. Events. Two regional meetups on service design in the autumn, a one-day workshop on accessible forms, and a call for talks for a spring conference on commerce experiences.",
+   "ts": "2026-09-23T16:10:00+00:00",
+   "labels": [
+    "updates"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b014",
+   "thread_id": "e_b014",
+   "folder": "inbox",
+   "from": "letters@theswatch.design",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "The Swatch #211: design and commerce, weekly",
+   "body": "The Swatch - issue 211\n\n7. Tooling corner. A plugin that audits spacing tokens against the grid, a new way to document component states in a single frame, and a reminder that the best handoff note is still a two-line summary and a link to the right frame.\n\n8. Research round-up. A sample of 1,200 shoppers shows that delivery cost shown early matters more than free returns for furniture purchases above 400 euros; the same study found that three-dimensional room previews raised confidence but not basket size.\n\n9. Opinion: stop shipping empty states that apologise. Empty states are a chance to teach, and a good one gives the shopper a next step instead of a sad illustration. Examples from wishlists, carts and order history.\n\n10. Events. Two regional meetups on service design in the autumn, a one-day workshop on accessible forms, and a call for talks for a spring conference on commerce experiences.\n\n11. A small fix with a big effect: reserving image space to stop layout shift on product listing pages reduced bounce on slow connections by a visible margin for one retailer. The article shows the before and after filmstrips.\n\n12. Hiring corner: five portfolios we liked this month, what made them easy to read, and the one mistake we saw in nearly all of them (screenshots without a sentence about the problem).\n\n13. Case study: how a lighting retailer replaced twelve product filters with four. The team removed filters that fewer than two per cent of visitors touched, combined two others and added a single 'style' filter driven by merchandising tags. Search exits fell and the number of products viewed per session went up slightly.",
+   "ts": "2026-09-30T16:10:00+00:00",
+   "labels": [
+    "updates"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b015",
+   "thread_id": "e_b015",
+   "folder": "inbox",
+   "from": "noreply0@services.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Your Continente order is on the way",
+   "body": "Your Continente order is on the way.\n\nEste é um email automático / This is an automated message.",
+   "ts": "2026-09-15T08:15:00+00:00",
+   "labels": [
+    "updates"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b016",
+   "thread_id": "e_b016",
+   "folder": "inbox",
+   "from": "noreply1@services.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Fatura EDP disponível",
+   "body": "Fatura EDP disponível.\n\nEste é um email automático / This is an automated message.",
+   "ts": "2026-09-19T09:15:00+00:00",
+   "labels": [
+    "updates"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b017",
+   "thread_id": "e_b017",
+   "folder": "inbox",
+   "from": "noreply2@services.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Bolt: your ride receipt",
+   "body": "Bolt: your ride receipt.\n\nEste é um email automático / This is an automated message.",
+   "ts": "2026-09-22T10:15:00+00:00",
+   "labels": [
+    "updates"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b018",
+   "thread_id": "e_b018",
+   "folder": "inbox",
+   "from": "noreply3@services.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Pingo Doce: ofertas da semana",
+   "body": "Pingo Doce: ofertas da semana.\n\nEste é um email automático / This is an automated message.",
+   "ts": "2026-09-26T11:15:00+00:00",
+   "labels": [
+    "updates"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b019",
+   "thread_id": "e_b019",
+   "folder": "inbox",
+   "from": "noreply4@services.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Vodafone: a sua fatura",
+   "body": "Vodafone: a sua fatura.\n\nEste é um email automático / This is an automated message.",
+   "ts": "2026-09-30T12:15:00+00:00",
+   "labels": [
+    "updates"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b020",
+   "thread_id": "e_b020",
+   "folder": "inbox",
+   "from": "noreply5@services.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Bolt: your ride receipt",
+   "body": "Bolt: your ride receipt.\n\nEste é um email automático / This is an automated message.",
+   "ts": "2026-10-02T13:15:00+00:00",
+   "labels": [
+    "updates"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b021",
+   "thread_id": "e_b021",
+   "folder": "inbox",
+   "from": "ines.moura@casanova.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Filter panel test: participant schedule",
+   "body": "Hi Marta, schedule for the test sessions next week: Tuesday 10:00, 11:30, 14:00 and Thursday 10:00 and 11:00. Observers are welcome in the back room.\n\nInês",
+   "ts": "2026-09-24T13:05:00+00:00",
+   "labels": [
+    "work"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b022",
+   "thread_id": "e_b022",
+   "folder": "inbox",
+   "from": "sofia.barros@casanova.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Microcopy: delivery estimate options",
+   "body": "Hi Marta, three options for the delivery estimate line, please vote by Friday: (A) Arrives between Tue and Thu; (B) Expected delivery: Tue 14 to Thu 16; (C) We deliver this week.\n\nSofia",
+   "ts": "2026-09-25T10:00:00+00:00",
+   "labels": [
+    "work"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b023",
+   "thread_id": "e_b023",
+   "folder": "inbox",
+   "from": "releases@casanova.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Web release notes: 4.17",
+   "body": "Web release 4.17 is out.\n\nRelease notes, web 4.18: the product listing page now reserves space for images to prevent layout shift, the cart drawer keeps focus inside while open, and the delivery estimate component reads its cut-off time from the new configuration service. Known issue: the swatch selector wraps awkwardly on screens narrower than 340 pixels.\n\nIncident summary: on Tuesday between 14:05 and 14:32 the image resizing service returned 502 errors for some requests after a certificate rotation. Product pages loaded without images for around 8% of visitors. A fix was deployed at 14:34; we are adding a canary check on the certificate expiry date.\n\nThe frontend build is now about 30% faster after moving the icon pipeline to a separate step. If you see a stale icon in your local environment, delete the generated folder and run the build again. Please do not commit generated icons.\n\nWe are deprecating the old tracking helper at the end of the quarter. Teams that still import it should move to the new analytics client; a migration guide with examples is in the engineering wiki. Questions can go to the platform channel.\n\nReminder that feature flags older than 90 days will be reviewed on the last Friday of the month. Owners are listed in the flag dashboard; flags without an owner will be removed in the following sprint after a warning.\n\nPerformance budget update: the largest contentful paint target for product pages on a mid-range phone is now 2.5 seconds. The current median is 2.9 seconds, with the hero image and the review widget being the two largest contributors.\n\nQA environment: the staging database is refreshed from a scrubbed production snapshot every Sunday night. Test accounts created during the week are removed, so please save any test data you want to keep in the shared fixtures folder instead.",
+   "ts": "2026-09-17T15:00:00+00:00",
+   "labels": [
+    "notifications"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b024",
+   "thread_id": "e_b024",
+   "folder": "inbox",
+   "from": "releases@casanova.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Web release notes: 4.18-rc1",
+   "body": "Web release 4.18 release candidate is available on staging.\n\nWe are deprecating the old tracking helper at the end of the quarter. Teams that still import it should move to the new analytics client; a migration guide with examples is in the engineering wiki. Questions can go to the platform channel.\n\nReminder that feature flags older than 90 days will be reviewed on the last Friday of the month. Owners are listed in the flag dashboard; flags without an owner will be removed in the following sprint after a warning.\n\nPerformance budget update: the largest contentful paint target for product pages on a mid-range phone is now 2.5 seconds. The current median is 2.9 seconds, with the hero image and the review widget being the two largest contributors.\n\nQA environment: the staging database is refreshed from a scrubbed production snapshot every Sunday night. Test accounts created during the week are removed, so please save any test data you want to keep in the shared fixtures folder instead.\n\nAccessibility audit: out of 54 issues found, 31 are fixed. The remaining ones are mostly contrast problems on the sale badges and missing labels on the quantity stepper. Each issue has a ticket tagged a11y in the design board.",
+   "ts": "2026-09-30T15:00:00+00:00",
+   "labels": [
+    "notifications"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b025",
+   "thread_id": "e_b025",
+   "folder": "inbox",
+   "from": "creche@pequenospassos-fotos.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Fotografias dia 16 de outubro",
+   "body": "As fotografias individuais serão tiradas na sexta-feira 16 de outubro. Roupa clara e sem padrões, por favor.",
+   "ts": "2026-09-21T20:00:00+00:00",
+   "labels": [
+    "family"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b026",
+   "thread_id": "e_b026",
+   "folder": "inbox",
+   "from": "helena.matos@casanova.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Offsite: save the date",
+   "body": "Hi all, save the date for the design offsite in Sintra: Wednesday 18 November. More details to come.\n\nHelena",
+   "ts": "2026-09-18T09:20:00+00:00",
+   "labels": [
+    "work"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b027",
+   "thread_id": "e_b027",
+   "folder": "inbox",
+   "from": "mariana.sa@casanova.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Returns photos: upholstery",
+   "body": "Hi Marta, here are the returns photos for the upholstery colour mismatch cases: the sand bouclé looks greener under warm light in at least five of them.\n\nMariana",
+   "ts": "2026-09-22T10:45:00+00:00",
+   "labels": [
+    "work"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b028",
+   "thread_id": "e_b028",
+   "folder": "inbox",
+   "from": "tiago.neves@casanova.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Swatch component states",
+   "body": "Hi Marta, I listed the swatch component states as I understood them: default, hover, focus, selected, disabled, out of stock. Did I miss any?\n\nTiago",
+   "ts": "2026-09-26T16:00:00+00:00",
+   "labels": [
+    "work"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b029",
+   "thread_id": "e_b029",
+   "folder": "inbox",
+   "from": "duarte.lopes@casanova.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "DES-212: icon set QA checklist",
+   "body": "Hi Marta, the checklist for the icon set QA is attached. The final export is the only blocker.\n\nDuarte",
+   "ts": "2026-10-01T12:40:00+00:00",
+   "labels": [
+    "work"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b030",
+   "thread_id": "e_b030",
+   "folder": "inbox",
+   "from": "tiago.ribeiro@gmail.com",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Fwd: voo para o Porto?",
+   "body": "Vamos ver preços dos comboios para o aniversário da tua mãe? Os bilhetes costumam esgotar.\n\nT.",
+   "ts": "2026-10-02T17:30:00+00:00",
+   "labels": [
+    "family"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b031",
+   "thread_id": "e_b031",
+   "folder": "inbox",
+   "from": "pedro.vaz@casanova.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Autumn campaign: brainstorm invitation",
+   "body": "Hi, I'd like your input on the autumn campaign visuals. Brainstorm on 8 Oct at 16:00.\n\nPedro",
+   "ts": "2026-09-29T11:15:00+00:00",
+   "labels": [
+    "work"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b032",
+   "thread_id": "e_b032",
+   "folder": "inbox",
+   "from": "rh@casanova.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Payslip September available",
+   "body": "Your September payslip is available in the portal.",
+   "ts": "2026-09-19T17:45:00+00:00",
+   "labels": [
+    "notifications"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b033",
+   "thread_id": "e_b033",
+   "folder": "inbox",
+   "from": "miguel.delgado@gmail.com",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Mãe e o aniversário",
+   "body": "Oi mana, a Mãe faz 65 anos a 21 de novembro, vamos fazer um almoço em casa dela no sábado. Consegues vir?\n\nMiguel",
+   "ts": "2026-10-03T10:30:00+00:00",
+   "labels": [
+    "family"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b034",
+   "thread_id": "e_b034",
+   "folder": "sent",
+   "from": "marta.delgado@casanova.pt",
+   "to": [
+    "miguel.delgado@gmail.com"
+   ],
+   "cc": [],
+   "subject": "Re: Mãe e o aniversário",
+   "body": "Claro que vou! Vou de comboio na sexta. Já te digo a hora.",
+   "ts": "2026-10-03T11:05:00+00:00",
+   "labels": [
+    "family"
+   ]
+  },
+  {
+   "id": "e_b035",
+   "thread_id": "e_b035",
+   "folder": "inbox",
+   "from": "noreply@estreladosul.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Obrigado pela sua visita",
+   "body": "Obrigado pela sua visita à Pastelaria Estrela do Sul. Encomendas de bolos de aniversário com 3 dias de antecedência.",
+   "ts": "2026-09-27T09:15:00+00:00",
+   "labels": [
+    "updates"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b036",
+   "thread_id": "e_b036",
+   "folder": "inbox",
+   "from": "no-reply@mercadocampodeourique.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Horário do mercado",
+   "body": "O Mercado de Campo de Ourique funciona de segunda a sábado das 8:00 às 14:00.",
+   "ts": "2026-09-20T10:00:00+00:00",
+   "labels": [
+    "updates"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b037",
+   "thread_id": "e_b037",
+   "folder": "inbox",
+   "from": "newsletter@clubedecorrida.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Corrida de São Silvestre: inscrições",
+   "body": "Inscrições abertas para a corrida de São Silvestre. 10 km e 5 km.",
+   "ts": "2026-10-04T09:00:00+00:00",
+   "labels": [
+    "updates"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b038",
+   "thread_id": "e_b038",
+   "folder": "inbox",
+   "from": "joana.ferreira@casanova.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Banner comps v2",
+   "body": "Hi Marta, attached the second round of banner comps, the third is the strongest in my view.\n\nJoana",
+   "ts": "2026-09-14T13:30:00+00:00",
+   "labels": [
+    "work"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b039",
+   "thread_id": "e_b039",
+   "folder": "inbox",
+   "from": "newsletter@lxfactory.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "LX Factory: ceramics fair next weekend",
+   "body": "Next weekend: ceramics fair with 40 makers, workshops for children on Saturday morning.",
+   "ts": "2026-10-02T08:30:00+00:00",
+   "labels": [
+    "updates"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b040",
+   "thread_id": "e_b040",
+   "folder": "inbox",
+   "from": "sofia.barros@casanova.pt",
+   "to": [
+    "marta.delgado@casanova.pt"
+   ],
+   "cc": [],
+   "subject": "Shot list v1",
+   "body": "Hi Marta, my first pass of the shot list is below, please add what you think is missing: Cais sofa wide, sofa texture detail, Mira table overhead.\n\nSofia",
+   "ts": "2026-10-01T10:10:00+00:00",
+   "labels": [
+    "work"
+   ],
+   "unread": false
+  }
+ ],
+ "docs": [
+  {
+   "id": "doc_pdp_spec",
+   "title": "PDP v2: product page redesign spec",
+   "owner": "@marta",
+   "created_at": "2026-09-14T10:00:00+00:00",
+   "updated_at": "2026-10-02T16:00:00+00:00",
+   "kind": "spec",
+   "body": "# PDP v2: product page redesign\n\nOwner: Marta Delgado. Reviewers: Helena Matos, Rui Almeida.\n\n## Goals\n\n- Make the delivery estimate visible before the add to cart button.\n- Reduce colour-related returns on upholstery by making swatches clearer.\n- Bring the mobile page to the new design system.\n\n## Mobile flow\n\n1. Gallery with swipe and dot indicator, hero image reserves space to avoid layout shift.\n2. Title, price, delivery estimate (range, not single date).\n3. Swatch selector with text label on focus and hover. Minimum touch target 44px.\n4. Size guide opens in a drawer, not a modal.\n5. Sticky add to cart bar behind a flag.\n\n## Open questions\n\n- Do we show stock levels under 5 pieces?\n- Do we need a separate state for made-to-order items?\n\n## Accessibility\n\nFocus rings must pass contrast on sand, white and moss backgrounds. All colour chips need a text name.\n\n## Handoff\n\nOne Figma page, a status label on every frame, and a two line summary per flow.\nDecisions: the swatch selector will show text labels on focus; the size guide moves into a drawer instead of a modal; the delivery estimate is placed above the add to cart button. Open: whether to show stock levels for items with less than five pieces left.\n\nAction items from last week were reviewed: the accessibility checklist is half done, the research summary was shared with the team, the new empty-state illustrations are waiting for feedback, and the prototype for the cart drawer needs a second round of testing.\n\nParking lot: a request for a shared library of lifestyle photography, a question about whether the offsite should include a workshop on pricing display, and a suggestion to rotate the note-taker so that it is not always the same person.\n\nFeedback from research: participants found the new filter panel easier to use, but three of eight missed the 'clear all' link. A follow-up round with a larger sample is planned for the week after next.\n\nNext steps: share the updated prototype by Friday, collect comments in the doc by Monday, and plan a 30 minute walk-through for engineers on Tuesday. Anyone who cannot attend should leave questions in the doc.\n\nMetrics review: product page to cart rate improved by 0.4 points after the delivery estimate was moved above the button in the test cell. The sample is still small and the test will continue for another ten days before a decision is made.\n\nThe group looked at three options for the size guide: an inline table, a modal and a drawer. Research and engineering both preferred the drawer because it keeps the product visible, and design agreed to prototype it with the new measurement units.",
+   "comments": []
+  },
+  {
+   "id": "doc_principles",
+   "title": "Casa Nova design principles",
+   "owner": "@helena",
+   "created_at": "2026-05-04T09:00:00+00:00",
+   "updated_at": "2026-09-10T11:00:00+00:00",
+   "kind": "notes",
+   "body": "# Design principles\n\n1. Show the price and the delivery date early.\n2. Photograph furniture in real light, never in a void.\n3. Use plain words for colours.\n4. Respect keyboards, screen readers and slow connections.\n5. One primary action per screen.\n\n1. The quiet rise of the sticky add-to-cart bar. Teams that moved the primary button into a persistent bottom bar on mobile product pages report modest conversion gains, but only when the bar does not cover the delivery estimate. A short case study walks through three retailers and the variations they tested, including one that quietly rolled the change back after support tickets doubled.\n\n5. Inclusive swatch selectors. A round colour chip is not enough for people who cannot tell colours apart; adding a text label on hover and on focus fixed most of the reported problems for one team, and the touch target research they ran is summarised in a single chart.\n\n6. Reading list: an essay on the difference between a design review and a design critique, a short talk on writing release notes people actually read, and a long interview with a lighting designer about how a room feels different at four in the afternoon.\n\n7. Tooling corner. A plugin that audits spacing tokens against the grid, a new way to document component states in a single frame, and a reminder that the best handoff note is still a two-line summary and a link to the right frame.\n\n8. Research round-up. A sample of 1,200 shoppers shows that delivery cost shown early matters more than free returns for furniture purchases above 400 euros; the same study found that three-dimensional room previews raised confidence but not basket size.",
+   "comments": []
+  },
+  {
+   "id": "doc_q4_okrs",
+   "title": "Design Q4 goals",
+   "owner": "@helena",
+   "created_at": "2026-09-28T10:00:00+00:00",
+   "updated_at": "2026-10-02T09:00:00+00:00",
+   "kind": "notes",
+   "body": "# Design Q4 goals\n\nEach designer drafts three goals by 16 Oct.\n\nTeam level: PDP v2 live by the end of November; usability round every month; swatch photography guide published.\n\nIndividual drafts will be linked below.\n",
+   "comments": []
+  },
+  {
+   "id": "doc_offsite",
+   "title": "Design offsite: Sintra",
+   "owner": "@helena",
+   "created_at": "2026-09-18T09:30:00+00:00",
+   "updated_at": "2026-09-18T09:30:00+00:00",
+   "kind": "notes",
+   "body": "# Design offsite, Wednesday 18 November, Sintra\n\nGoals: reflect on the year, align on the roadmap, have a good lunch.\n\nLogistics: team bus from the office, details to follow. Dietary needs to Catarina.\n",
+   "comments": []
+  },
+  {
+   "id": "doc_1on1",
+   "title": "Marta / Helena 1:1 notes",
+   "owner": "@helena",
+   "created_at": "2026-07-06T10:30:00+00:00",
+   "updated_at": "2026-10-02T11:30:00+00:00",
+   "kind": "notes",
+   "body": "# 1:1 notes\n\n## 28 Sep\n- PDP v2 timeline OK, handoff 23 Oct.\n- Marta wants more research time with Inês.\n- Helena: communication preferences, no messages before 9.\n\n## 21 Sep\n- Hiring one more designer next year, nothing decided.\n- Offsite ideas: pricing workshop.\n",
+   "comments": []
+  },
+  {
+   "id": "doc_swatch_audit",
+   "title": "Swatch selector audit",
+   "owner": "@joana.f",
+   "created_at": "2026-09-21T14:00:00+00:00",
+   "updated_at": "2026-10-01T15:00:00+00:00",
+   "kind": "spec",
+   "body": "# Swatch selector audit\n\nFindings from the audit of the swatch selector across mobile and desktop:\n\n- Spacing between chips collapses below 340px (not ticketed yet).\n- Focus ring contrast fails on sand and white backgrounds.\n- No text label for colour-blind users on hover.\n- Touch target 36px on the compact variant, target is 44px.\n",
+   "comments": []
+  }
+ ],
+ "tasks": [
+  {
+   "key": "DES-201",
+   "title": "Footer redesign: newsletter signup",
+   "project": "Web design",
+   "status": "done",
+   "assignee": "@joana.f",
+   "reporter": "@helena",
+   "priority": "P3",
+   "due": null,
+   "description": "Footer redesign: newsletter signup. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-14T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-202",
+   "title": "Product card: wishlist heart hit area",
+   "project": "Web design",
+   "status": "done",
+   "assignee": "@joana.f",
+   "reporter": "@marta",
+   "priority": "P3",
+   "due": null,
+   "description": "Product card: wishlist heart hit area. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-15T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-203",
+   "title": "Delivery estimate component: range display",
+   "project": "Web design",
+   "status": "in_review",
+   "assignee": "@tiago.n",
+   "reporter": "@marta",
+   "priority": "P2",
+   "due": null,
+   "description": "Delivery estimate component: range display. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-16T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-204",
+   "title": "Cart drawer: focus trap",
+   "project": "Web design",
+   "status": "done",
+   "assignee": "@tiago.n",
+   "reporter": "@duarte",
+   "priority": "P2",
+   "due": null,
+   "description": "Cart drawer: focus trap. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-17T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-205",
+   "title": "Checkout address autocomplete fails on Safari 17",
+   "project": "Web design",
+   "status": "in_progress",
+   "assignee": "@tiago.n",
+   "reporter": "@duarte",
+   "priority": "P1",
+   "due": null,
+   "description": "Checkout address autocomplete fails on Safari 17. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-18T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-206",
+   "title": "Hero image layout shift on listing page",
+   "project": "Web design",
+   "status": "done",
+   "assignee": "@rui",
+   "reporter": "@marta",
+   "priority": "P2",
+   "due": null,
+   "description": "Hero image layout shift on listing page. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-19T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-207",
+   "title": "Filter panel: clear all link visibility",
+   "project": "Web design",
+   "status": "in_progress",
+   "assignee": "@joana.f",
+   "reporter": "@ines.m",
+   "priority": "P2",
+   "due": null,
+   "description": "Filter panel: clear all link visibility. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-20T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-208",
+   "title": "Size guide drawer prototype",
+   "project": "Web design",
+   "status": "in_progress",
+   "assignee": "@marta",
+   "reporter": "@helena",
+   "priority": "P2",
+   "due": null,
+   "description": "Size guide drawer prototype. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-21T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-209",
+   "title": "Empty state: order history",
+   "project": "Web design",
+   "status": "todo",
+   "assignee": "@joana.f",
+   "reporter": "@helena",
+   "priority": "P3",
+   "due": null,
+   "description": "Empty state: order history. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-22T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-210",
+   "title": "Colour naming audit for upholstery",
+   "project": "Web design",
+   "status": "in_progress",
+   "assignee": "@sofia",
+   "reporter": "@mariana.s",
+   "priority": "P2",
+   "due": null,
+   "description": "Colour naming audit for upholstery. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-23T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-211",
+   "title": "Banner comps autumn campaign",
+   "project": "Web design",
+   "status": "in_review",
+   "assignee": "@joana.f",
+   "reporter": "@pedro.v",
+   "priority": "P2",
+   "due": null,
+   "description": "Banner comps autumn campaign. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-24T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-212",
+   "title": "Icon set v2: QA before sign-off",
+   "project": "Web design",
+   "status": "in_progress",
+   "assignee": "@duarte",
+   "reporter": "@joana.f",
+   "priority": "P2",
+   "due": null,
+   "description": "Icon set v2: QA before sign-off. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-25T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-213",
+   "title": "Swatch selector: text label on hover for colour-blind users",
+   "project": "Web design",
+   "status": "in_review",
+   "assignee": "@joana.f",
+   "reporter": "@ines.m",
+   "priority": "P2",
+   "due": null,
+   "description": "Swatch selector: text label on hover for colour-blind users. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-26T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-214",
+   "title": "Product page: made-to-order state",
+   "project": "Web design",
+   "status": "todo",
+   "assignee": "@marta",
+   "reporter": "@joana.p",
+   "priority": "P3",
+   "due": null,
+   "description": "Product page: made-to-order state. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-27T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-215",
+   "title": "Returns form: upload photo",
+   "project": "Web design",
+   "status": "todo",
+   "assignee": "@tiago.n",
+   "reporter": "@mariana.s",
+   "priority": "P3",
+   "due": null,
+   "description": "Returns form: upload photo. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-28T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-216",
+   "title": "Sticky add to cart bar: flag setup",
+   "project": "Web design",
+   "status": "in_progress",
+   "assignee": "@rui",
+   "reporter": "@marta",
+   "priority": "P2",
+   "due": null,
+   "description": "Sticky add to cart bar: flag setup. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-14T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-217",
+   "title": "Search results: out of stock ranking",
+   "project": "Web design",
+   "status": "done",
+   "assignee": "@rui",
+   "reporter": "@joana.p",
+   "priority": "P3",
+   "due": null,
+   "description": "Search results: out of stock ranking. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-15T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-218",
+   "title": "Accessibility: sale badge contrast",
+   "project": "Web design",
+   "status": "in_progress",
+   "assignee": "@joana.f",
+   "reporter": "@duarte",
+   "priority": "P2",
+   "due": null,
+   "description": "Accessibility: sale badge contrast. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-16T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-219",
+   "title": "Research recruitment: usability round 3",
+   "project": "Web design",
+   "status": "in_progress",
+   "assignee": "@ines.m",
+   "reporter": "@helena",
+   "priority": "P3",
+   "due": null,
+   "description": "Research recruitment: usability round 3. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-17T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-220",
+   "title": "Photography guide for swatches",
+   "project": "Web design",
+   "status": "todo",
+   "assignee": "@marta",
+   "reporter": "@helena",
+   "priority": "P3",
+   "due": null,
+   "description": "Photography guide for swatches. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-18T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-221",
+   "title": "Mobile menu: category icons",
+   "project": "Web design",
+   "status": "blocked",
+   "assignee": "@joana.f",
+   "reporter": "@marta",
+   "priority": "P3",
+   "due": null,
+   "description": "Mobile menu: category icons. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-19T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-222",
+   "title": "Design system: button loading state",
+   "project": "Web design",
+   "status": "done",
+   "assignee": "@tiago.n",
+   "reporter": "@joana.f",
+   "priority": "P3",
+   "due": null,
+   "description": "Design system: button loading state. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-20T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-223",
+   "title": "Landing page autumn campaign: layout",
+   "project": "Web design",
+   "status": "todo",
+   "assignee": "@joana.f",
+   "reporter": "@pedro.v",
+   "priority": "P2",
+   "due": null,
+   "description": "Landing page autumn campaign: layout. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-21T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-224",
+   "title": "Wishlist share link",
+   "project": "Web design",
+   "status": "wont_do",
+   "assignee": "@rui",
+   "reporter": "@mariana.s",
+   "priority": "P3",
+   "due": null,
+   "description": "Wishlist share link. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-22T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-225",
+   "title": "Error message when bank rejects payment",
+   "project": "Web design",
+   "status": "in_review",
+   "assignee": "@sofia",
+   "reporter": "@mariana.s",
+   "priority": "P2",
+   "due": null,
+   "description": "Error message when bank rejects payment. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-23T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-226",
+   "title": "Care instructions collapsible section",
+   "project": "Web design",
+   "status": "todo",
+   "assignee": "@sofia",
+   "reporter": "@marta",
+   "priority": "P3",
+   "due": null,
+   "description": "Care instructions collapsible section. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-24T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-229",
+   "title": "Delivery estimate: tooltip copy",
+   "project": "Web design",
+   "status": "in_review",
+   "assignee": "@rui",
+   "reporter": "@sofia",
+   "priority": "P3",
+   "due": null,
+   "description": "Delivery estimate: tooltip copy. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-25T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  },
+  {
+   "key": "DES-238",
+   "title": "Filter panel: copy for no results",
+   "project": "Web design",
+   "status": "in_progress",
+   "assignee": "@duarte",
+   "reporter": "@ines.m",
+   "priority": "P3",
+   "due": null,
+   "description": "Filter panel: copy for no results. Context in the PDP v2 spec and the weekly review notes.",
+   "created_at": "2026-09-26T10:00:00+00:00",
+   "updated_at": "2026-10-02T12:00:00+00:00",
+   "comments": []
+  }
+ ]
+}

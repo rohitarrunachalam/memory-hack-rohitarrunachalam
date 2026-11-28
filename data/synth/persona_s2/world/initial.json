@@ -1,0 +1,2685 @@
+{
+ "persona_id": "persona_s2",
+ "utc_offset": "-05:00",
+ "user": {
+  "id": "p_daniel",
+  "name": "Daniel Okafor",
+  "slack": "@daniel",
+  "email": "daniel.okafor@kestrelfreight.ca"
+ },
+ "people": [
+  {
+   "id": "p_daniel",
+   "name": "Daniel Okafor",
+   "slack": "@daniel",
+   "email": "daniel.okafor@kestrelfreight.ca",
+   "title": "Operations Lead",
+   "team": "Operations"
+  },
+  {
+   "id": "p_amara",
+   "name": "Amara Okafor",
+   "slack": "@amara",
+   "email": "amara.okafor@gmail.com",
+   "title": "",
+   "phone": "+1 416 555 0142"
+  },
+  {
+   "id": "p_chuka",
+   "name": "Chuka Okafor",
+   "slack": "@chuka",
+   "email": "chuka.okafor@gmail.com",
+   "title": "Brother (Calgary)"
+  },
+  {
+   "id": "p_mama",
+   "name": "Mama (Ngozi Okafor)",
+   "slack": "@mama",
+   "email": "ngozi.okafor@gmail.com",
+   "title": "Mother (Lagos)"
+  },
+  {
+   "id": "p_papa",
+   "name": "Papa (Emeka Okafor)",
+   "slack": "@papa",
+   "email": "emeka.okafor@gmail.com",
+   "title": "Father (Lagos)"
+  },
+  {
+   "id": "p_obinna",
+   "name": "Obinna Eze",
+   "slack": "@obinna",
+   "email": "obinna.eze@gmail.com",
+   "title": "Cousin (Lagos)"
+  },
+  {
+   "id": "p_sandra",
+   "name": "Sandra Whitfield",
+   "slack": "@sandra.w",
+   "email": "sandra.whitfield@kestrelfreight.ca",
+   "title": "VP Operations",
+   "team": "Operations"
+  },
+  {
+   "id": "p_marcus_bell",
+   "name": "Marcus Bell",
+   "slack": "@marcus.b",
+   "email": "marcus.bell@kestrelfreight.ca",
+   "title": "Dispatch Supervisor",
+   "team": "Operations"
+  },
+  {
+   "id": "p_marcus_lee",
+   "name": "Marcus Lee",
+   "slack": "@marcus.l",
+   "email": "marcus.lee.hockey@gmail.com",
+   "title": "Captain, Etobicoke Thunder"
+  },
+  {
+   "id": "p_chris_b",
+   "name": "Chris Bouchard",
+   "slack": "@chris.b",
+   "email": "chris.bouchard@kestrelfreight.ca",
+   "title": "Dispatcher",
+   "team": "Operations"
+  },
+  {
+   "id": "p_chris_a",
+   "name": "Chris Adeyemi",
+   "slack": "@chris.a",
+   "email": "chris.adeyemi@gmail.com",
+   "title": "Hockey teammate"
+  },
+  {
+   "id": "p_leila",
+   "name": "Leila Haddad",
+   "slack": "@leila",
+   "email": "leila.haddad@kestrelfreight.ca",
+   "title": "Dispatcher",
+   "team": "Operations"
+  },
+  {
+   "id": "p_tomasz",
+   "name": "Tomasz Wrobel",
+   "slack": "@tomasz",
+   "email": "tomasz.wrobel@kestrelfreight.ca",
+   "title": "Dispatcher",
+   "team": "Operations"
+  },
+  {
+   "id": "p_devon",
+   "name": "Devon Clarke",
+   "slack": "@devon",
+   "email": "devon.clarke@kestrelfreight.ca",
+   "title": "Dispatcher",
+   "team": "Operations"
+  },
+  {
+   "id": "p_hannah",
+   "name": "Hannah Cho",
+   "slack": "@hannah",
+   "email": "hannah.cho@kestrelfreight.ca",
+   "title": "Planning Analyst",
+   "team": "Operations"
+  },
+  {
+   "id": "p_greg",
+   "name": "Greg Palmer",
+   "slack": "@greg",
+   "email": "greg.palmer@kestrelfreight.ca",
+   "title": "Finance Manager",
+   "team": "Finance"
+  },
+  {
+   "id": "p_jenna",
+   "name": "Jenna Kowalski",
+   "slack": "",
+   "email": "jenna.kowalski@harbourline.ca",
+   "title": "Account Manager, Harbourline Carriers"
+  },
+  {
+   "id": "p_amara_nwosu",
+   "name": "Amara Nwosu",
+   "slack": "",
+   "email": "amara.nwosu@harbourline.ca",
+   "title": "Safety and Compliance, Harbourline Carriers"
+  },
+  {
+   "id": "p_marcus_p",
+   "name": "Marcus Pelletier",
+   "slack": "",
+   "email": "marcus.pelletier@harbourline.ca",
+   "title": "Night Desk Lead, Harbourline Carriers"
+  },
+  {
+   "id": "p_anil",
+   "name": "Anil Desai",
+   "slack": "",
+   "email": "anil.desai@routepulse.io",
+   "title": "Account Executive, RoutePulse"
+  },
+  {
+   "id": "p_etienne",
+   "name": "Étienne Gagnon",
+   "slack": "",
+   "email": "egagnon@laurentidesdist.qc.ca",
+   "title": "Acheteur principal, Laurentides Distribution"
+  },
+  {
+   "id": "p_julie",
+   "name": "Julie Bergeron",
+   "slack": "",
+   "email": "j.bergeron@laurentidesdist.qc.ca",
+   "title": "Receiving, Laurentides Distribution"
+  },
+  {
+   "id": "p_helen",
+   "name": "Helen Park",
+   "slack": "@helen",
+   "email": "helen.park@gmail.com",
+   "title": "Book club host"
+  },
+  {
+   "id": "p_femi",
+   "name": "Femi Adebayo",
+   "slack": "@femi",
+   "email": "femi.adebayo@gmail.com",
+   "title": "Book club"
+  },
+  {
+   "id": "p_lavoie",
+   "name": "Claire Lavoie",
+   "slack": "",
+   "email": "c.lavoie@rosedalepark-ps.ca",
+   "title": "Teacher, Rosedale Park P.S."
+  },
+  {
+   "id": "p_summit",
+   "name": "Fleet Tech Summit Events",
+   "slack": "",
+   "email": "events@fleet-tech-summit.example",
+   "title": "Event organizer"
+  },
+  {
+   "id": "p_recruiter",
+   "name": "Dana Reeves",
+   "slack": "",
+   "email": "dana.reeves@trilliumhaulage.example",
+   "title": "Recruiter, Trillium Haulage"
+  }
+ ],
+ "channels": [
+  {
+   "name": "#dispatch",
+   "topic": "Daily dispatch board",
+   "members": [
+    "@daniel",
+    "@marcus.b",
+    "@chris.b",
+    "@leila",
+    "@tomasz",
+    "@devon",
+    "@hannah"
+   ]
+  },
+  {
+   "name": "#ops-leads",
+   "topic": "Operations leads",
+   "members": [
+    "@daniel",
+    "@sandra.w",
+    "@marcus.b",
+    "@greg",
+    "@hannah",
+    "@devon"
+   ]
+  },
+  {
+   "name": "#incidents",
+   "topic": "Incidents and outages",
+   "members": [
+    "@daniel",
+    "@sandra.w",
+    "@marcus.b",
+    "@chris.b",
+    "@leila",
+    "@tomasz",
+    "@devon",
+    "@hannah"
+   ]
+  },
+  {
+   "name": "#q4-planning",
+   "topic": "Q4 planning cycle",
+   "members": [
+    "@daniel",
+    "@sandra.w",
+    "@marcus.b",
+    "@greg",
+    "@hannah"
+   ]
+  },
+  {
+   "name": "#carriers",
+   "topic": "Carrier updates and tenders",
+   "members": [
+    "@daniel",
+    "@marcus.b",
+    "@tomasz",
+    "@leila",
+    "@greg"
+   ]
+  },
+  {
+   "name": "#general",
+   "topic": "Company-wide",
+   "members": [
+    "@daniel",
+    "@sandra.w",
+    "@marcus.b",
+    "@chris.b",
+    "@leila",
+    "@tomasz",
+    "@devon",
+    "@hannah",
+    "@greg"
+   ]
+  },
+  {
+   "name": "#random",
+   "topic": "Anything goes",
+   "members": [
+    "@daniel",
+    "@marcus.b",
+    "@leila",
+    "@tomasz",
+    "@devon",
+    "@hannah"
+   ]
+  },
+  {
+   "name": "#thunder-hockey",
+   "topic": "Etobicoke Thunder Div C",
+   "members": [
+    "@daniel",
+    "@marcus.l",
+    "@chris.a"
+   ]
+  },
+  {
+   "name": "#bookclub",
+   "topic": "Book club",
+   "members": [
+    "@daniel",
+    "@helen",
+    "@femi"
+   ]
+  }
+ ],
+ "messages": [
+  {
+   "id": "m_b0011",
+   "from": "@tms-bot",
+   "text": "Yard camera 6 offline since 02:14, ticket opened with facilities.",
+   "ts": "2026-08-31T08:40:00-05:00",
+   "channel": "#incidents"
+  },
+  {
+   "id": "m_b0005",
+   "from": "@leila",
+   "text": "Coffee machine on the 2nd floor is fixed. The nation can rest.",
+   "ts": "2026-08-31T09:15:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0008",
+   "from": "@devon",
+   "text": "Loaded KF-62609, wrapped and strapped, leaving the yard 10 min early.",
+   "ts": "2026-08-31T10:55:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0004",
+   "from": "@hannah",
+   "text": "Photo of the sunrise over the yard this morning.",
+   "ts": "2026-08-31T11:00:00-05:00",
+   "channel": "#random"
+  },
+  {
+   "id": "m_b0010",
+   "from": "@devon",
+   "text": "Loaded KF-62847, wrapped and strapped, leaving the yard 10 min early.",
+   "ts": "2026-08-31T12:05:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0001",
+   "from": "@tomasz",
+   "text": "TMS is slow again for me, is it just me?",
+   "ts": "2026-08-31T12:15:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0006",
+   "from": "@chris.b",
+   "text": "Customer called asking for ETA on KF-62546. Told them 15:30, driver confirmed.",
+   "ts": "2026-08-31T12:25:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0007",
+   "from": "@leila",
+   "text": "Anyone know if the Hamilton consignee takes deliveries before 7? their site says 6:30 but the gate guy says no.",
+   "ts": "2026-08-31T14:15:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0002",
+   "from": "@tms-bot",
+   "text": "ELD sync delay detected for 4 units, retrying.",
+   "ts": "2026-08-31T14:40:00-05:00",
+   "channel": "#incidents"
+  },
+  {
+   "id": "m_b0009",
+   "from": "@hannah",
+   "text": "I refreshed the on-time dashboard, numbers now include the weekend loads.",
+   "ts": "2026-08-31T15:05:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0003",
+   "from": "@hannah",
+   "text": "Potluck in the 3rd floor kitchen on Friday at noon, sign up in the sheet!",
+   "ts": "2026-08-31T15:50:00-05:00",
+   "channel": "#general"
+  },
+  {
+   "id": "m_b0102",
+   "from": "@sandra.w",
+   "text": "Welcome back everyone. Q3 close is Sept 30. Planning for Q4 starts Sept 14, I will send a kickoff.",
+   "ts": "2026-09-01T09:05:00-05:00",
+   "channel": "#ops-leads"
+  },
+  {
+   "id": "m_b0019",
+   "from": "@marcus.b",
+   "text": "Night shift handover: 2 reefers still at the Brampton yard waiting for drivers, rest is moving.",
+   "ts": "2026-09-01T09:20:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0012",
+   "from": "@leila",
+   "text": "Coffee machine on the 2nd floor is fixed. The nation can rest.",
+   "ts": "2026-09-01T12:40:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0015",
+   "from": "@tms-bot",
+   "text": "TMS alert: tender response SLA breached for 2 loads on the Montreal lane.",
+   "ts": "2026-09-01T13:00:00-05:00",
+   "channel": "#incidents"
+  },
+  {
+   "id": "m_b0017",
+   "from": "@chris.b",
+   "text": "Road report: ramp from 427 to 401 eastbound is slow, plan an extra 20 min.",
+   "ts": "2026-09-01T13:05:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0020",
+   "from": "@tms-bot",
+   "text": "Reefer telemetry: unit KF-T229 reporting set point drift of 2.1C, no action required yet.",
+   "ts": "2026-09-01T14:25:00-05:00",
+   "channel": "#incidents"
+  },
+  {
+   "id": "m_b0014",
+   "from": "@greg",
+   "text": "Payroll runs a day early because of the holiday.",
+   "ts": "2026-09-01T14:30:00-05:00",
+   "channel": "#general"
+  },
+  {
+   "id": "m_b0016",
+   "from": "@marcus.b",
+   "text": "Fuel card for unit 2231 was declined at the Husky, finance is looking at it.",
+   "ts": "2026-09-01T14:50:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0013",
+   "from": "@leila",
+   "text": "Tender accepted by Harbourline for the Ottawa run tomorrow, 2 trailers.",
+   "ts": "2026-09-01T16:45:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0018",
+   "from": "@tomasz",
+   "text": "Anyone watching the Leafs opener tonight?",
+   "ts": "2026-09-01T17:35:00-05:00",
+   "channel": "#random"
+  },
+  {
+   "id": "m_b0022",
+   "from": "@devon",
+   "text": "Loaded KF-62116, wrapped and strapped, leaving the yard 10 min early.",
+   "ts": "2026-09-02T07:15:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0021",
+   "from": "@marcus.b",
+   "text": "Night shift handover: 2 reefers still at the Brampton yard waiting for drivers, rest is moving.",
+   "ts": "2026-09-02T07:35:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0103",
+   "from": "@sandra.w",
+   "text": "Daniel, our 1:1 stays Wednesdays at 10:00 for the quarter. Shout if that moves.",
+   "ts": "2026-09-02T08:12:00-05:00",
+   "to": "@daniel"
+  },
+  {
+   "id": "m_b0104",
+   "from": "@daniel",
+   "text": "Works for me.",
+   "ts": "2026-09-02T08:20:00-05:00",
+   "to": "@sandra.w"
+  },
+  {
+   "id": "m_b0025",
+   "from": "@chris.b",
+   "text": "KF-62981 is at dock 3 loading, seal number photo is in the sheet.",
+   "ts": "2026-09-02T09:10:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0026",
+   "from": "@leila",
+   "text": "Coffee machine on the 2nd floor is fixed. The nation can rest.",
+   "ts": "2026-09-02T10:50:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0024",
+   "from": "@tomasz",
+   "text": "Anyone watching the Leafs opener tonight?",
+   "ts": "2026-09-02T11:15:00-05:00",
+   "channel": "#random"
+  },
+  {
+   "id": "m_b0023",
+   "from": "@devon",
+   "text": "Picked up the Windsor load, driver says the reefer is holding -18, all good.",
+   "ts": "2026-09-02T13:35:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0028",
+   "from": "@tomasz",
+   "text": "TMS is slow again for me, is it just me?",
+   "ts": "2026-09-02T14:40:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0029",
+   "from": "@chris.b",
+   "text": "Customer called asking for ETA on KF-62294. Told them 15:30, driver confirmed.",
+   "ts": "2026-09-02T16:30:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0027",
+   "from": "@tomasz",
+   "text": "Anyone want a spare ticket for the Raptors preseason game?",
+   "ts": "2026-09-02T16:55:00-05:00",
+   "channel": "#general"
+  },
+  {
+   "id": "m_b0031",
+   "from": "@leila",
+   "text": "Anyone know if the Hamilton consignee takes deliveries before 7? their site says 6:30 but the gate guy says no.",
+   "ts": "2026-09-03T07:55:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0040",
+   "from": "@greg",
+   "text": "Reminder: expense reports for the month are due the 25th.",
+   "ts": "2026-09-03T08:20:00-05:00",
+   "channel": "#general"
+  },
+  {
+   "id": "m_b0032",
+   "from": "@leila",
+   "text": "Anyone know if the Hamilton consignee takes deliveries before 7? their site says 6:30 but the gate guy says no.",
+   "ts": "2026-09-03T08:40:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0036",
+   "from": "@hannah",
+   "text": "I refreshed the on-time dashboard, numbers now include the weekend loads.",
+   "ts": "2026-09-03T08:40:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0041",
+   "from": "@tms-bot",
+   "text": "TMS alert: tender response SLA breached for 2 loads on the Montreal lane.",
+   "ts": "2026-09-03T09:25:00-05:00",
+   "channel": "#incidents"
+  },
+  {
+   "id": "m_b0030",
+   "from": "@leila",
+   "text": "Anyone know if the Hamilton consignee takes deliveries before 7? their site says 6:30 but the gate guy says no.",
+   "ts": "2026-09-03T10:00:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0037",
+   "from": "@hannah",
+   "text": "Photo of the sunrise over the yard this morning.",
+   "ts": "2026-09-03T11:25:00-05:00",
+   "channel": "#random"
+  },
+  {
+   "id": "m_b0039",
+   "from": "@tms-bot",
+   "text": "Gate scanner at Brampton restarted automatically.",
+   "ts": "2026-09-03T11:30:00-05:00",
+   "channel": "#incidents"
+  },
+  {
+   "id": "m_b0033",
+   "from": "@leila",
+   "text": "Coffee machine on the 2nd floor is fixed. The nation can rest.",
+   "ts": "2026-09-03T13:10:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0034",
+   "from": "@leila",
+   "text": "Coffee machine on the 2nd floor is fixed. The nation can rest.",
+   "ts": "2026-09-03T14:35:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0035",
+   "from": "@leila",
+   "text": "Look at this trailer wrap design from a Calgary fleet, wow.",
+   "ts": "2026-09-03T17:30:00-05:00",
+   "channel": "#random"
+  },
+  {
+   "id": "m_b0038",
+   "from": "@leila",
+   "text": "Coffee machine on the 2nd floor is fixed. The nation can rest.",
+   "ts": "2026-09-03T17:40:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0105",
+   "from": "@chuka",
+   "text": "Bros, how the kids? Calgary is cold already o. Tell Mama I go call Sunday.",
+   "ts": "2026-09-03T19:10:00-05:00",
+   "to": "@daniel"
+  },
+  {
+   "id": "m_b0106",
+   "from": "@daniel",
+   "text": "They are fine, Ada lost a tooth. Mama dey ask for you every Sunday.",
+   "ts": "2026-09-03T19:25:00-05:00",
+   "to": "@chuka"
+  },
+  {
+   "id": "m_b0049",
+   "from": "@devon",
+   "text": "Picked up the Windsor load, driver says the reefer is holding -18, all good.",
+   "ts": "2026-09-04T07:05:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0046",
+   "from": "@marcus.b",
+   "text": "Night shift handover: 2 reefers still at the Brampton yard waiting for drivers, rest is moving.",
+   "ts": "2026-09-04T08:25:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0044",
+   "from": "@tms-bot",
+   "text": "TMS alert: tender response SLA breached for 2 loads on the Montreal lane.",
+   "ts": "2026-09-04T09:50:00-05:00",
+   "channel": "#incidents"
+  },
+  {
+   "id": "m_b0048",
+   "from": "@tms-bot",
+   "text": "TMS alert: tender response SLA breached for 2 loads on the Montreal lane.",
+   "ts": "2026-09-04T13:40:00-05:00",
+   "channel": "#incidents"
+  },
+  {
+   "id": "m_b0047",
+   "from": "@hannah",
+   "text": "Photo of the sunrise over the yard this morning.",
+   "ts": "2026-09-04T14:55:00-05:00",
+   "channel": "#random"
+  },
+  {
+   "id": "m_b0042",
+   "from": "@tms-bot",
+   "text": "Gate scanner at Brampton restarted automatically.",
+   "ts": "2026-09-04T15:00:00-05:00",
+   "channel": "#incidents"
+  },
+  {
+   "id": "m_b0045",
+   "from": "@tms-bot",
+   "text": "TMS alert: tender response SLA breached for 2 loads on the Montreal lane.",
+   "ts": "2026-09-04T16:45:00-05:00",
+   "channel": "#incidents"
+  },
+  {
+   "id": "m_b0050",
+   "from": "@leila",
+   "text": "Look at this trailer wrap design from a Calgary fleet, wow.",
+   "ts": "2026-09-04T17:20:00-05:00",
+   "channel": "#random"
+  },
+  {
+   "id": "m_b0043",
+   "from": "@leila",
+   "text": "Look at this trailer wrap design from a Calgary fleet, wow.",
+   "ts": "2026-09-04T17:55:00-05:00",
+   "channel": "#random"
+  },
+  {
+   "id": "m_b0107",
+   "from": "@amara",
+   "text": "Pick up milk and bread on the way home? Also the school photo forms are on the fridge.",
+   "ts": "2026-09-05T11:40:00-05:00",
+   "to": "@daniel"
+  },
+  {
+   "id": "m_b0108",
+   "from": "@daniel",
+   "text": "On it.",
+   "ts": "2026-09-05T11:48:00-05:00",
+   "to": "@amara"
+  },
+  {
+   "id": "m_b0109",
+   "from": "@marcus.l",
+   "text": "Thunder: season starts next Sunday. Jerseys are in the bag from last year. Registration fee reminder, $85 e-transfer.",
+   "ts": "2026-09-06T17:20:00-05:00",
+   "channel": "#thunder-hockey"
+  },
+  {
+   "id": "m_b0060",
+   "from": "@greg",
+   "text": "Payroll runs a day early because of the holiday.",
+   "ts": "2026-09-07T09:25:00-05:00",
+   "channel": "#general"
+  },
+  {
+   "id": "m_b0110",
+   "from": "@marcus.b",
+   "text": "Daniel, Labour Day coverage was fine. No incidents.",
+   "ts": "2026-09-07T10:05:00-05:00",
+   "to": "@daniel"
+  },
+  {
+   "id": "m_b0058",
+   "from": "@marcus.b",
+   "text": "Fuel card for unit 2231 was declined at the Husky, finance is looking at it.",
+   "ts": "2026-09-07T12:50:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0052",
+   "from": "@greg",
+   "text": "Reminder: expense reports for the month are due the 25th.",
+   "ts": "2026-09-07T13:40:00-05:00",
+   "channel": "#general"
+  },
+  {
+   "id": "m_b0053",
+   "from": "@tomasz",
+   "text": "Lunch order going in at 11:45, add your name to the doc.",
+   "ts": "2026-09-07T14:15:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0054",
+   "from": "@hannah",
+   "text": "Reminder that the Friday scorecard pulls from the sheet at 14:00 sharp.",
+   "ts": "2026-09-07T14:15:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0056",
+   "from": "@tomasz",
+   "text": "TMS is slow again for me, is it just me?",
+   "ts": "2026-09-07T15:15:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0051",
+   "from": "@chris.b",
+   "text": "KF-62563 is at dock 3 loading, seal number photo is in the sheet.",
+   "ts": "2026-09-07T15:50:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0055",
+   "from": "@greg",
+   "text": "Payroll runs a day early because of the holiday.",
+   "ts": "2026-09-07T16:30:00-05:00",
+   "channel": "#general"
+  },
+  {
+   "id": "m_b0057",
+   "from": "@tms-bot",
+   "text": "Yard camera 6 offline since 02:14, ticket opened with facilities.",
+   "ts": "2026-09-07T16:50:00-05:00",
+   "channel": "#incidents"
+  },
+  {
+   "id": "m_b0059",
+   "from": "@leila",
+   "text": "Tender accepted by Harbourline for the Ottawa run tomorrow, 2 trailers.",
+   "ts": "2026-09-07T17:15:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0062",
+   "from": "@leila",
+   "text": "Anyone know if the Hamilton consignee takes deliveries before 7? their site says 6:30 but the gate guy says no.",
+   "ts": "2026-09-08T08:35:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0067",
+   "from": "@hannah",
+   "text": "Reminder that the Friday scorecard pulls from the sheet at 14:00 sharp.",
+   "ts": "2026-09-08T09:30:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0068",
+   "from": "@tms-bot",
+   "text": "Yard camera 6 offline since 02:14, ticket opened with facilities.",
+   "ts": "2026-09-08T11:00:00-05:00",
+   "channel": "#incidents"
+  },
+  {
+   "id": "m_b0063",
+   "from": "@tms-bot",
+   "text": "Yard camera 6 offline since 02:14, ticket opened with facilities.",
+   "ts": "2026-09-08T11:10:00-05:00",
+   "channel": "#incidents"
+  },
+  {
+   "id": "m_b0071",
+   "from": "@tms-bot",
+   "text": "TMS alert: tender response SLA breached for 2 loads on the Montreal lane.",
+   "ts": "2026-09-08T11:45:00-05:00",
+   "channel": "#incidents"
+  },
+  {
+   "id": "m_b0065",
+   "from": "@greg",
+   "text": "Payroll runs a day early because of the holiday.",
+   "ts": "2026-09-08T13:05:00-05:00",
+   "channel": "#general"
+  },
+  {
+   "id": "m_b0064",
+   "from": "@hannah",
+   "text": "Reminder that the Friday scorecard pulls from the sheet at 14:00 sharp.",
+   "ts": "2026-09-08T13:30:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0111",
+   "from": "@greg",
+   "text": "Daniel, Harbourline's August invoice is $212 over the PO, I have asked Jenna to correct it.",
+   "ts": "2026-09-08T14:30:00-05:00",
+   "to": "@daniel"
+  },
+  {
+   "id": "m_b0069",
+   "from": "@tms-bot",
+   "text": "Gate scanner at Brampton restarted automatically.",
+   "ts": "2026-09-08T14:40:00-05:00",
+   "channel": "#incidents"
+  },
+  {
+   "id": "m_b0066",
+   "from": "@leila",
+   "text": "Coffee machine on the 2nd floor is fixed. The nation can rest.",
+   "ts": "2026-09-08T15:25:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0061",
+   "from": "@chris.b",
+   "text": "Road report: ramp from 427 to 401 eastbound is slow, plan an extra 20 min.",
+   "ts": "2026-09-08T15:35:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0070",
+   "from": "@marcus.b",
+   "text": "Fuel card for unit 2231 was declined at the Husky, finance is looking at it.",
+   "ts": "2026-09-08T16:05:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0079",
+   "from": "@marcus.b",
+   "text": "Fuel card for unit 2231 was declined at the Husky, finance is looking at it.",
+   "ts": "2026-09-09T07:05:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0073",
+   "from": "@tomasz",
+   "text": "Lunch order going in at 11:45, add your name to the doc.",
+   "ts": "2026-09-09T07:35:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0082",
+   "from": "@devon",
+   "text": "The parking lot line painting happens Saturday, move cars off row C Friday night.",
+   "ts": "2026-09-09T07:50:00-05:00",
+   "channel": "#general"
+  },
+  {
+   "id": "m_b0074",
+   "from": "@devon",
+   "text": "Picked up the Windsor load, driver says the reefer is holding -18, all good.",
+   "ts": "2026-09-09T08:50:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0072",
+   "from": "@devon",
+   "text": "Picked up the Windsor load, driver says the reefer is holding -18, all good.",
+   "ts": "2026-09-09T09:05:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0081",
+   "from": "@leila",
+   "text": "Tender accepted by Harbourline for the Ottawa run tomorrow, 2 trailers.",
+   "ts": "2026-09-09T10:40:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0077",
+   "from": "@hannah",
+   "text": "Potluck in the 3rd floor kitchen on Friday at noon, sign up in the sheet!",
+   "ts": "2026-09-09T10:55:00-05:00",
+   "channel": "#general"
+  },
+  {
+   "id": "m_b0112",
+   "from": "@chris.a",
+   "text": "Beers after the first game? I will buy the first round if you score.",
+   "ts": "2026-09-09T12:10:00-05:00",
+   "to": "@daniel"
+  },
+  {
+   "id": "m_b0113",
+   "from": "@daniel",
+   "text": "Deal. I will make you pay.",
+   "ts": "2026-09-09T12:18:00-05:00",
+   "to": "@chris.a"
+  },
+  {
+   "id": "m_b0075",
+   "from": "@tomasz",
+   "text": "Anyone want a spare ticket for the Raptors preseason game?",
+   "ts": "2026-09-09T12:30:00-05:00",
+   "channel": "#general"
+  },
+  {
+   "id": "m_b0078",
+   "from": "@tomasz",
+   "text": "Anyone want a spare ticket for the Raptors preseason game?",
+   "ts": "2026-09-09T14:05:00-05:00",
+   "channel": "#general"
+  },
+  {
+   "id": "m_b0080",
+   "from": "@leila",
+   "text": "Anyone know if the Hamilton consignee takes deliveries before 7? their site says 6:30 but the gate guy says no.",
+   "ts": "2026-09-09T14:20:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0076",
+   "from": "@hannah",
+   "text": "Reminder that the Friday scorecard pulls from the sheet at 14:00 sharp.",
+   "ts": "2026-09-09T16:05:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0092",
+   "from": "@leila",
+   "text": "Tender accepted by Harbourline for the Ottawa run tomorrow, 2 trailers.",
+   "ts": "2026-09-10T07:00:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0089",
+   "from": "@devon",
+   "text": "Whoever left the pallet jack in bay 2, it is in the way of the forklift lane.",
+   "ts": "2026-09-10T08:50:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0083",
+   "from": "@leila",
+   "text": "Look at this trailer wrap design from a Calgary fleet, wow.",
+   "ts": "2026-09-10T09:40:00-05:00",
+   "channel": "#random"
+  },
+  {
+   "id": "m_b0085",
+   "from": "@hannah",
+   "text": "Welcome our new yard assistant starting Monday, say hi!",
+   "ts": "2026-09-10T10:25:00-05:00",
+   "channel": "#general"
+  },
+  {
+   "id": "m_b0084",
+   "from": "@leila",
+   "text": "Anyone know if the Hamilton consignee takes deliveries before 7? their site says 6:30 but the gate guy says no.",
+   "ts": "2026-09-10T12:20:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0088",
+   "from": "@marcus.b",
+   "text": "Fuel card for unit 2231 was declined at the Husky, finance is looking at it.",
+   "ts": "2026-09-10T13:45:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0091",
+   "from": "@greg",
+   "text": "Reminder: expense reports for the month are due the 25th.",
+   "ts": "2026-09-10T14:25:00-05:00",
+   "channel": "#general"
+  },
+  {
+   "id": "m_b0087",
+   "from": "@hannah",
+   "text": "Welcome our new yard assistant starting Monday, say hi!",
+   "ts": "2026-09-10T14:35:00-05:00",
+   "channel": "#general"
+  },
+  {
+   "id": "m_b0090",
+   "from": "@leila",
+   "text": "Found a set of keys with a red tag near reception.",
+   "ts": "2026-09-10T15:25:00-05:00",
+   "channel": "#general"
+  },
+  {
+   "id": "m_b0114",
+   "from": "@hannah",
+   "text": "Daniel, the Q3 lane report draft is in the shared drive. Numbers are preliminary.",
+   "ts": "2026-09-10T16:45:00-05:00",
+   "to": "@daniel"
+  },
+  {
+   "id": "m_b0086",
+   "from": "@tms-bot",
+   "text": "TMS alert: tender response SLA breached for 2 loads on the Montreal lane.",
+   "ts": "2026-09-10T17:35:00-05:00",
+   "channel": "#incidents"
+  },
+  {
+   "id": "m_b0098",
+   "from": "@marcus.b",
+   "text": "Night shift handover: 2 reefers still at the Brampton yard waiting for drivers, rest is moving.",
+   "ts": "2026-09-11T07:00:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0100",
+   "from": "@tomasz",
+   "text": "TMS is slow again for me, is it just me?",
+   "ts": "2026-09-11T08:20:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0115",
+   "from": "@helen",
+   "text": "Reminder: September book is Half of a Yellow Sun, Thursday the 24th at mine.",
+   "ts": "2026-09-11T09:30:00-05:00",
+   "channel": "#bookclub"
+  },
+  {
+   "id": "m_b0095",
+   "from": "@tomasz",
+   "text": "TMS is slow again for me, is it just me?",
+   "ts": "2026-09-11T11:25:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0096",
+   "from": "@chris.b",
+   "text": "Road report: ramp from 427 to 401 eastbound is slow, plan an extra 20 min.",
+   "ts": "2026-09-11T12:35:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0099",
+   "from": "@devon",
+   "text": "Loaded KF-62520, wrapped and strapped, leaving the yard 10 min early.",
+   "ts": "2026-09-11T12:35:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0093",
+   "from": "@tms-bot",
+   "text": "Reefer telemetry: unit KF-T223 reporting set point drift of 2.1C, no action required yet.",
+   "ts": "2026-09-11T13:05:00-05:00",
+   "channel": "#incidents"
+  },
+  {
+   "id": "m_b0097",
+   "from": "@tms-bot",
+   "text": "ELD sync delay detected for 4 units, retrying.",
+   "ts": "2026-09-11T13:35:00-05:00",
+   "channel": "#incidents"
+  },
+  {
+   "id": "m_b0101",
+   "from": "@marcus.b",
+   "text": "Fuel card for unit 2231 was declined at the Husky, finance is looking at it.",
+   "ts": "2026-09-11T14:00:00-05:00",
+   "channel": "#dispatch"
+  },
+  {
+   "id": "m_b0094",
+   "from": "@greg",
+   "text": "Reminder: expense reports for the month are due the 25th.",
+   "ts": "2026-09-11T16:35:00-05:00",
+   "channel": "#general"
+  },
+  {
+   "id": "m_b0116",
+   "from": "@amara",
+   "text": "Mama called me, she says you have to call her more. Haha.",
+   "ts": "2026-09-12T18:55:00-05:00",
+   "to": "@daniel"
+  },
+  {
+   "id": "m_b0117",
+   "from": "@mama",
+   "text": "My son, how is the work? Are you eating? Kiss the children for me. God bless you.",
+   "ts": "2026-09-13T15:00:00-05:00",
+   "to": "@daniel"
+  }
+ ],
+ "events": [
+  {
+   "id": "evt_opsreview_09-14",
+   "title": "Dispatch ops review",
+   "start": "2026-09-14T09:00:00-05:00",
+   "end": "2026-09-14T09:45:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_marcus_bell",
+    "p_hannah",
+    "p_tomasz"
+   ],
+   "location": "HQ dispatch room",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_marcus_bell",
+   "series": "evt_opsreview"
+  },
+  {
+   "id": "evt_opsreview_09-21",
+   "title": "Dispatch ops review",
+   "start": "2026-09-21T09:00:00-05:00",
+   "end": "2026-09-21T09:45:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_marcus_bell",
+    "p_hannah",
+    "p_tomasz"
+   ],
+   "location": "HQ dispatch room",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_marcus_bell",
+   "series": "evt_opsreview"
+  },
+  {
+   "id": "evt_opsreview_09-28",
+   "title": "Dispatch ops review",
+   "start": "2026-09-28T09:00:00-05:00",
+   "end": "2026-09-28T09:45:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_marcus_bell",
+    "p_hannah",
+    "p_tomasz"
+   ],
+   "location": "HQ dispatch room",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_marcus_bell",
+   "series": "evt_opsreview"
+  },
+  {
+   "id": "evt_opsreview_10-05",
+   "title": "Dispatch ops review",
+   "start": "2026-10-05T09:00:00-05:00",
+   "end": "2026-10-05T09:45:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_marcus_bell",
+    "p_hannah",
+    "p_tomasz"
+   ],
+   "location": "HQ dispatch room",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_marcus_bell",
+   "series": "evt_opsreview"
+  },
+  {
+   "id": "evt_opsreview_10-19",
+   "title": "Dispatch ops review",
+   "start": "2026-10-19T09:00:00-05:00",
+   "end": "2026-10-19T09:45:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_marcus_bell",
+    "p_hannah",
+    "p_tomasz"
+   ],
+   "location": "HQ dispatch room",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_marcus_bell",
+   "series": "evt_opsreview"
+  },
+  {
+   "id": "evt_opsreview_10-26",
+   "title": "Dispatch ops review",
+   "start": "2026-10-26T09:00:00-05:00",
+   "end": "2026-10-26T09:45:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_marcus_bell",
+    "p_hannah",
+    "p_tomasz"
+   ],
+   "location": "HQ dispatch room",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_marcus_bell",
+   "series": "evt_opsreview"
+  },
+  {
+   "id": "evt_1on1_2026-09-16",
+   "title": "1:1 Sandra / Daniel",
+   "start": "2026-09-16T10:00:00-05:00",
+   "end": "2026-09-16T10:30:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_sandra"
+   ],
+   "location": "Sandra's office",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_sandra",
+   "series": "evt_1on1"
+  },
+  {
+   "id": "evt_1on1_2026-09-23",
+   "title": "1:1 Sandra / Daniel",
+   "start": "2026-09-23T10:00:00-05:00",
+   "end": "2026-09-23T10:30:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_sandra"
+   ],
+   "location": "Sandra's office",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_sandra",
+   "series": "evt_1on1"
+  },
+  {
+   "id": "evt_1on1_2026-09-30",
+   "title": "1:1 Sandra / Daniel",
+   "start": "2026-09-30T10:00:00-05:00",
+   "end": "2026-09-30T10:30:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_sandra"
+   ],
+   "location": "Sandra's office",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_sandra",
+   "series": "evt_1on1"
+  },
+  {
+   "id": "evt_1on1_2026-10-07",
+   "title": "1:1 Sandra / Daniel",
+   "start": "2026-10-07T10:00:00-05:00",
+   "end": "2026-10-07T10:30:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_sandra"
+   ],
+   "location": "Sandra's office",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_sandra",
+   "series": "evt_1on1"
+  },
+  {
+   "id": "evt_1on1_2026-10-14",
+   "title": "1:1 Sandra / Daniel",
+   "start": "2026-10-14T10:00:00-05:00",
+   "end": "2026-10-14T10:30:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_sandra"
+   ],
+   "location": "Sandra's office",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_sandra",
+   "series": "evt_1on1"
+  },
+  {
+   "id": "evt_1on1_2026-10-21",
+   "title": "1:1 Sandra / Daniel",
+   "start": "2026-10-21T10:00:00-05:00",
+   "end": "2026-10-21T10:30:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_sandra"
+   ],
+   "location": "Sandra's office",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_sandra",
+   "series": "evt_1on1"
+  },
+  {
+   "id": "evt_1on1_2026-10-28",
+   "title": "1:1 Sandra / Daniel",
+   "start": "2026-10-28T10:00:00-05:00",
+   "end": "2026-10-28T10:30:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_sandra"
+   ],
+   "location": "Sandra's office",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_sandra",
+   "series": "evt_1on1"
+  },
+  {
+   "id": "evt_scorecard_2026-09-25",
+   "title": "Carrier scorecard review",
+   "start": "2026-09-25T15:00:00-05:00",
+   "end": "2026-09-25T15:45:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_hannah",
+    "p_marcus_bell"
+   ],
+   "location": "Teams",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_hannah",
+   "series": "evt_scorecard"
+  },
+  {
+   "id": "evt_scorecard_2026-10-02",
+   "title": "Carrier scorecard review",
+   "start": "2026-10-02T15:00:00-05:00",
+   "end": "2026-10-02T15:45:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_hannah",
+    "p_marcus_bell"
+   ],
+   "location": "Teams",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_hannah",
+   "series": "evt_scorecard"
+  },
+  {
+   "id": "evt_scorecard_2026-10-09",
+   "title": "Carrier scorecard review",
+   "start": "2026-10-09T15:00:00-05:00",
+   "end": "2026-10-09T15:45:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_hannah",
+    "p_marcus_bell"
+   ],
+   "location": "Teams",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_hannah",
+   "series": "evt_scorecard"
+  },
+  {
+   "id": "evt_scorecard_2026-10-16",
+   "title": "Carrier scorecard review",
+   "start": "2026-10-16T15:00:00-05:00",
+   "end": "2026-10-16T15:45:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_hannah",
+    "p_marcus_bell"
+   ],
+   "location": "Teams",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_hannah",
+   "series": "evt_scorecard"
+  },
+  {
+   "id": "evt_scorecard_2026-10-23",
+   "title": "Carrier scorecard review",
+   "start": "2026-10-23T15:00:00-05:00",
+   "end": "2026-10-23T15:45:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_hannah",
+    "p_marcus_bell"
+   ],
+   "location": "Teams",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_hannah",
+   "series": "evt_scorecard"
+  },
+  {
+   "id": "evt_scorecard_2026-10-30",
+   "title": "Carrier scorecard review",
+   "start": "2026-10-30T15:00:00-05:00",
+   "end": "2026-10-30T15:45:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_hannah",
+    "p_marcus_bell"
+   ],
+   "location": "Teams",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_hannah",
+   "series": "evt_scorecard"
+  },
+  {
+   "id": "evt_hockey_2026-09-20",
+   "title": "Thunder game (Pioneer Arena)",
+   "start": "2026-09-20T20:30:00-05:00",
+   "end": "2026-09-20T21:45:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_marcus_lee"
+   ],
+   "location": "Pioneer Arena, Etobicoke",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_marcus_lee",
+   "series": "evt_hockey"
+  },
+  {
+   "id": "evt_parents_09-20",
+   "title": "Call Mama and Papa",
+   "start": "2026-09-20T13:00:00-05:00",
+   "end": "2026-09-20T13:45:00-05:00",
+   "attendees": [
+    "p_daniel"
+   ],
+   "location": "Phone",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Sunday call with Lagos (7pm there).",
+   "series": "evt_parents"
+  },
+  {
+   "id": "evt_hockey_2026-09-27",
+   "title": "Thunder game (Pioneer Arena)",
+   "start": "2026-09-27T20:30:00-05:00",
+   "end": "2026-09-27T21:45:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_marcus_lee"
+   ],
+   "location": "Pioneer Arena, Etobicoke",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_marcus_lee",
+   "series": "evt_hockey"
+  },
+  {
+   "id": "evt_parents_09-27",
+   "title": "Call Mama and Papa",
+   "start": "2026-09-27T13:00:00-05:00",
+   "end": "2026-09-27T13:45:00-05:00",
+   "attendees": [
+    "p_daniel"
+   ],
+   "location": "Phone",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Sunday call with Lagos (7pm there).",
+   "series": "evt_parents"
+  },
+  {
+   "id": "evt_hockey_2026-10-04",
+   "title": "Thunder game (Pioneer Arena)",
+   "start": "2026-10-04T20:30:00-05:00",
+   "end": "2026-10-04T21:45:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_marcus_lee"
+   ],
+   "location": "Pioneer Arena, Etobicoke",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_marcus_lee",
+   "series": "evt_hockey"
+  },
+  {
+   "id": "evt_parents_10-04",
+   "title": "Call Mama and Papa",
+   "start": "2026-10-04T13:00:00-05:00",
+   "end": "2026-10-04T13:45:00-05:00",
+   "attendees": [
+    "p_daniel"
+   ],
+   "location": "Phone",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Sunday call with Lagos (7pm there).",
+   "series": "evt_parents"
+  },
+  {
+   "id": "evt_hockey_2026-10-11",
+   "title": "Thunder game (Pioneer Arena)",
+   "start": "2026-10-11T20:30:00-05:00",
+   "end": "2026-10-11T21:45:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_marcus_lee"
+   ],
+   "location": "Pioneer Arena, Etobicoke",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_marcus_lee",
+   "series": "evt_hockey"
+  },
+  {
+   "id": "evt_parents_10-11",
+   "title": "Call Mama and Papa",
+   "start": "2026-10-11T13:00:00-05:00",
+   "end": "2026-10-11T13:45:00-05:00",
+   "attendees": [
+    "p_daniel"
+   ],
+   "location": "Phone",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Sunday call with Lagos (7pm there).",
+   "series": "evt_parents"
+  },
+  {
+   "id": "evt_hockey_2026-10-18",
+   "title": "Thunder game (Pioneer Arena)",
+   "start": "2026-10-18T20:30:00-05:00",
+   "end": "2026-10-18T21:45:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_marcus_lee"
+   ],
+   "location": "Pioneer Arena, Etobicoke",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_marcus_lee",
+   "series": "evt_hockey"
+  },
+  {
+   "id": "evt_parents_10-18",
+   "title": "Call Mama and Papa",
+   "start": "2026-10-18T13:00:00-05:00",
+   "end": "2026-10-18T13:45:00-05:00",
+   "attendees": [
+    "p_daniel"
+   ],
+   "location": "Phone",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Sunday call with Lagos (7pm there).",
+   "series": "evt_parents"
+  },
+  {
+   "id": "evt_hockey_2026-10-25",
+   "title": "Thunder game (Pioneer Arena)",
+   "start": "2026-10-25T20:30:00-05:00",
+   "end": "2026-10-25T21:45:00-05:00",
+   "attendees": [
+    "p_daniel",
+    "p_marcus_lee"
+   ],
+   "location": "Pioneer Arena, Etobicoke",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "organizer": "p_marcus_lee",
+   "series": "evt_hockey"
+  },
+  {
+   "id": "evt_parents_10-25",
+   "title": "Call Mama and Papa",
+   "start": "2026-10-25T13:00:00-05:00",
+   "end": "2026-10-25T13:45:00-05:00",
+   "attendees": [
+    "p_daniel"
+   ],
+   "location": "Phone",
+   "status": "confirmed",
+   "my_response": "accepted",
+   "description": "Sunday call with Lagos (7pm there).",
+   "series": "evt_parents"
+  }
+ ],
+ "reminders": [],
+ "scheduled": [],
+ "emails": [
+  {
+   "id": "e_b001",
+   "thread_id": "e_b001",
+   "folder": "inbox",
+   "from": "egagnon@laurentidesdist.qc.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Commande hebdomadaire - confirmation",
+   "body": "Bonjour Daniel, je confirme notre commande habituelle de 22 palettes de pâte congelée pour le 17 août, créneau de réception à 6 h. Merci, Étienne",
+   "ts": "2026-08-14T10:20:00-05:00",
+   "labels": [
+    "customer"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b002",
+   "thread_id": "e_b002",
+   "folder": "sent",
+   "from": "daniel.okafor@kestrelfreight.ca",
+   "to": [
+    "egagnon@laurentidesdist.qc.ca"
+   ],
+   "cc": [],
+   "subject": "Re: Commande hebdomadaire - confirmation",
+   "body": "Bonjour Étienne, confirmé pour le 17 août à 6 h. Daniel",
+   "ts": "2026-08-14T11:05:00-05:00",
+   "labels": [
+    "sent",
+    "customer"
+   ]
+  },
+  {
+   "id": "e_b003",
+   "thread_id": "e_b003",
+   "folder": "inbox",
+   "from": "egagnon@laurentidesdist.qc.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Dock windows from Sept 21",
+   "body": "Hi Daniel, a heads up that from Monday Sept 21 our receiving windows change to 06:00-08:00 and 14:00-16:00. Please update your appointment sheet. Thanks, Etienne",
+   "ts": "2026-09-02T09:00:00-05:00",
+   "labels": [
+    "customer"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b004",
+   "thread_id": "e_b004",
+   "folder": "inbox",
+   "from": "jenna.kowalski@harbourline.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "July service summary",
+   "body": "Hi Daniel, July tender acceptance was 89 percent across your lanes. Detail is attached to the portal. Jenna",
+   "ts": "2026-08-25T13:10:00-05:00",
+   "labels": [
+    "vendor"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b005",
+   "thread_id": "e_b005",
+   "folder": "inbox",
+   "from": "jenna.kowalski@harbourline.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Winter schedule and holiday contacts",
+   "body": "Hi Daniel, our holiday contact list for the winter period is on the portal. Our night desk will be reachable from November. Jenna",
+   "ts": "2026-09-08T10:30:00-05:00",
+   "labels": [
+    "vendor"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b006",
+   "thread_id": "e_b006",
+   "folder": "sent",
+   "from": "daniel.okafor@kestrelfreight.ca",
+   "to": [
+    "jenna.kowalski@harbourline.ca"
+   ],
+   "cc": [
+    "greg.palmer@kestrelfreight.ca"
+   ],
+   "subject": "Re: Winter schedule and holiday contacts",
+   "body": "Thanks Jenna, noted. Please make sure the night desk number is on the list. Daniel",
+   "ts": "2026-09-09T11:00:00-05:00",
+   "labels": [
+    "sent",
+    "vendor"
+   ]
+  },
+  {
+   "id": "e_b007",
+   "thread_id": "e_b007",
+   "folder": "inbox",
+   "from": "greg.palmer@kestrelfreight.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Expense policy reminder",
+   "body": "Hi all, expense reports are due the 25th of each month. Receipts over $75 need an itemized copy. Greg",
+   "ts": "2026-09-01T08:30:00-05:00",
+   "labels": [
+    "work"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b008",
+   "thread_id": "e_b008",
+   "folder": "inbox",
+   "from": "greg.palmer@kestrelfreight.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Q3 accruals",
+   "body": "Daniel, please confirm the detention accrual for the Windsor lane by Monday. Thanks, Greg",
+   "ts": "2026-09-10T15:40:00-05:00",
+   "labels": [
+    "work"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b009",
+   "thread_id": "e_b009",
+   "folder": "inbox",
+   "from": "sandra.whitfield@kestrelfreight.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Thank you for Q2 and what is next",
+   "body": "Hi team, thanks for a strong end to Q2. Q3 close is Sept 30 and Q4 planning starts Sept 14. More soon. Sandra",
+   "ts": "2026-09-04T09:00:00-05:00",
+   "labels": [
+    "work"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b010",
+   "thread_id": "e_b010",
+   "folder": "inbox",
+   "from": "sandra.whitfield@kestrelfreight.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Q4 planning calendar",
+   "body": "Please hold Oct 14 for the leads workshop. I will send the formal invite once the room is confirmed. Sandra",
+   "ts": "2026-09-11T16:00:00-05:00",
+   "labels": [
+    "work"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b011",
+   "thread_id": "e_b011",
+   "folder": "inbox",
+   "from": "helen.park@gmail.com",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Book club season",
+   "body": "Hi all, we meet the last Thursday of each month. The September book is Half of a Yellow Sun. Helen",
+   "ts": "2026-08-30T20:15:00-05:00",
+   "labels": [
+    "work"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b012",
+   "thread_id": "e_b012",
+   "folder": "inbox",
+   "from": "c.lavoie@rosedalepark-ps.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Welcome to grade 3",
+   "body": "Dear parents, welcome to the year. Parent-teacher interviews will be held in October, details to follow. Mme Lavoie",
+   "ts": "2026-09-09T19:00:00-05:00",
+   "labels": [
+    "work"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b013",
+   "thread_id": "e_b013",
+   "folder": "inbox",
+   "from": "office@rosedalepark-ps.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Picture day",
+   "body": "Picture day is Friday September 25. Order forms went home in backpacks.",
+   "ts": "2026-09-10T14:00:00-05:00",
+   "labels": [
+    "school"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b014",
+   "thread_id": "e_b014",
+   "folder": "inbox",
+   "from": "membership@cityline-fitness.example",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Your Cityline membership",
+   "body": "Your annual membership renews on December 1. Manage your plan online.",
+   "ts": "2026-09-02T07:00:00-05:00",
+   "labels": [
+    "billing"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b015",
+   "thread_id": "e_b015",
+   "folder": "inbox",
+   "from": "billing@harbourline.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Invoice HL-20931 for August",
+   "body": "Harbourline invoice summary - August\n\n1. Market snapshot\nA roundup of warehouse automation: goods-to-person systems are finally paying back for mid-sized distribution centres, but the integration work with transport management systems is where projects stall.\n\n2. Technology\nTrailer theft alerts: police in Peel region warned of a spike in curtain-side trailers taken from unattended lots overnight. Operators are urged to use king-pin locks and GPS beacons that report even when the tractor is unhooked.\n\n3. Safety note\nWinter readiness checklists are circulating early this year. Expect guidance on reefer unit pre-trip checks, anti-gel additives, tire chain compliance on northern routes and trailer landing-gear heaters.\n\n4. Market snapshot\nEquipment lead times remain long. New reefer units are quoted at 14 to 18 weeks, and used 53-foot trailers in good condition are trading above their pre-2023 level. Preventive maintenance budgets should plan accordingly.\n\n5. Operations corner\nTariff and customs broker corner: new HS code guidance for packaged bakery goods and frozen dough, plus a reminder that CUSMA certificates of origin must be on file before the shipment crosses, not after.\n\nYou are receiving this because you subscribed with your work address. Manage preferences or unsubscribe at the bottom of the web version.",
+   "ts": "2026-09-03T10:00:00-05:00",
+   "labels": [
+    "vendor"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b016",
+   "thread_id": "e_b016",
+   "folder": "inbox",
+   "from": "editor@cargoweekly.example",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Cargo Weekly: Labour Day demand pull-forward",
+   "body": "Cargo Weekly - Monday 7 September\n\n1. Technology\nTariff and customs broker corner: new HS code guidance for packaged bakery goods and frozen dough, plus a reminder that CUSMA certificates of origin must be on file before the shipment crosses, not after.\n\n2. Market snapshot\nWinter readiness checklists are circulating early this year. Expect guidance on reefer unit pre-trip checks, anti-gel additives, tire chain compliance on northern routes and trailer landing-gear heaters.\n\n3. People and drivers\nA roundup of warehouse automation: goods-to-person systems are finally paying back for mid-sized distribution centres, but the integration work with transport management systems is where projects stall.\n\n4. Equipment and maintenance\nThe case for dock scheduling software: shippers often underestimate how much of a carrier's day is spent waiting. One survey put average dock dwell at 2.4 hours per stop, nearly double what carriers budget for.\n\n5. People and drivers\nIntermodal volumes out of Vaughan edged up 3 percent month over month. Rail ramps report dwell times back under 30 hours after the August congestion, though chassis availability still varies by terminal.\n\n6. Safety note\nInsurance renewals are hitting hard: several mid-size Ontario fleets report premium increases of 12 to 18 percent, with underwriters asking for telematics-backed safety scores as part of the submission.\n\n7. Equipment and maintenance\nSpot rates on the Toronto-Montreal lane firmed for a third straight week as shippers pulled forward fall inventory. Brokers report tender rejections near 9 percent, the highest since March, with reefer capacity tightest around the Greater Toronto Area.\n\n8. Operations corner\nFuel surcharge tables were updated again this week. Diesel at the Ontario rack averaged $1.71 per litre, up four cents, and most contract carriers are now applying the revised schedule retroactively to the first of the month.\n\n9. Regulation watch\nEquipment lead times remain long. New reefer units are quoted at 14 to 18 weeks, and used 53-foot trailers in good condition are trading above their pre-2023 level. Preventive maintenance budgets should plan accordingly.\n\nYou are receiving this because you subscribed with your work address. Manage preferences or unsubscribe at the bottom of the web version.",
+   "ts": "2026-09-07T10:00:00-05:00",
+   "labels": [
+    "newsletter"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b017",
+   "thread_id": "e_b017",
+   "folder": "inbox",
+   "from": "editor@cargoweekly.example",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Cargo Weekly: capacity outlook",
+   "body": "Cargo Weekly - Monday 31 August\n\n1. Market snapshot\nDriver retention is the quiet story of the quarter. Fleets that moved to predictable home-time schedules reported turnover roughly a fifth lower than peers, even at slightly lower per-mile pay. Dispatch planning matters as much as the pay cheque.\n\n2. Cross-border\nEquipment lead times remain long. New reefer units are quoted at 14 to 18 weeks, and used 53-foot trailers in good condition are trading above their pre-2023 level. Preventive maintenance budgets should plan accordingly.\n\n3. Technology\nInsurance renewals are hitting hard: several mid-size Ontario fleets report premium increases of 12 to 18 percent, with underwriters asking for telematics-backed safety scores as part of the submission.\n\n4. Regulation watch\nA roundup of warehouse automation: goods-to-person systems are finally paying back for mid-sized distribution centres, but the integration work with transport management systems is where projects stall.\n\n5. Safety note\nWeather outlook: an early cold snap is possible by the last week of October across northern Ontario and western Quebec. Carriers hauling temperature-sensitive loads should verify reefer set points and fuel levels before long runs.\n\n6. Equipment and maintenance\nFuel surcharge tables were updated again this week. Diesel at the Ontario rack averaged $1.71 per litre, up four cents, and most contract carriers are now applying the revised schedule retroactively to the first of the month.\n\n7. Operations corner\nCross-dock operations at three Quebec distribution centres have adopted appointment scheduling with a fifteen-minute window. Early adopters report a 22 percent drop in detention charges and happier drivers.\n\n8. Regulation watch\nTrailer theft alerts: police in Peel region warned of a spike in curtain-side trailers taken from unattended lots overnight. Operators are urged to use king-pin locks and GPS beacons that report even when the tractor is unhooked.\n\n9. Technology\nHours-of-service questions of the week: split sleeper berth provisions, when the 14-hour clock actually pauses, and how to log a ferry crossing. The short version is to read the provincial supplement before the federal summary.\n\nYou are receiving this because you subscribed with your work address. Manage preferences or unsubscribe at the bottom of the web version.",
+   "ts": "2026-08-31T07:20:00-05:00",
+   "labels": [
+    "newsletter"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b018",
+   "thread_id": "e_b018",
+   "folder": "inbox",
+   "from": "news@canadianshipper.example",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Canadian Shipper Daily: tariffs and tenders",
+   "body": "Canadian Shipper Daily - Saturday 5 September\n\n1. Safety note\nWeather outlook: an early cold snap is possible by the last week of October across northern Ontario and western Quebec. Carriers hauling temperature-sensitive loads should verify reefer set points and fuel levels before long runs.\n\n2. Safety note\nThe case for dock scheduling software: shippers often underestimate how much of a carrier's day is spent waiting. One survey put average dock dwell at 2.4 hours per stop, nearly double what carriers budget for.\n\n3. Operations corner\nTariff and customs broker corner: new HS code guidance for packaged bakery goods and frozen dough, plus a reminder that CUSMA certificates of origin must be on file before the shipment crosses, not after.\n\n4. Equipment and maintenance\nInsurance renewals are hitting hard: several mid-size Ontario fleets report premium increases of 12 to 18 percent, with underwriters asking for telematics-backed safety scores as part of the submission.\n\n5. Regulation watch\nA new federal rule on electronic logging device audits takes effect in the new year. Carriers with more than 50 power units will need to retain raw ELD data for twelve months and be able to produce it within five business days of a request.\n\n6. Market snapshot\nFuel surcharge tables were updated again this week. Diesel at the Ontario rack averaged $1.71 per litre, up four cents, and most contract carriers are now applying the revised schedule retroactively to the first of the month.\n\n7. Cross-border\nIntermodal volumes out of Vaughan edged up 3 percent month over month. Rail ramps report dwell times back under 30 hours after the August congestion, though chassis availability still varies by terminal.\n\n8. Operations corner\nSpot rates on the Toronto-Montreal lane firmed for a third straight week as shippers pulled forward fall inventory. Brokers report tender rejections near 9 percent, the highest since March, with reefer capacity tightest around the Greater Toronto Area.\n\n9. People and drivers\nA roundup of warehouse automation: goods-to-person systems are finally paying back for mid-sized distribution centres, but the integration work with transport management systems is where projects stall.\n\nYou are receiving this because you subscribed with your work address. Manage preferences or unsubscribe at the bottom of the web version.",
+   "ts": "2026-09-05T09:00:00-05:00",
+   "labels": [
+    "newsletter"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b019",
+   "thread_id": "e_b019",
+   "folder": "inbox",
+   "from": "news@canadianshipper.example",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Canadian Shipper Daily: winter outlook",
+   "body": "Canadian Shipper Daily - Saturday 12 September\n\n1. Technology\nHours-of-service questions of the week: split sleeper berth provisions, when the 14-hour clock actually pauses, and how to log a ferry crossing. The short version is to read the provincial supplement before the federal summary.\n\n2. Technology\nTariff and customs broker corner: new HS code guidance for packaged bakery goods and frozen dough, plus a reminder that CUSMA certificates of origin must be on file before the shipment crosses, not after.\n\n3. People and drivers\nEquipment lead times remain long. New reefer units are quoted at 14 to 18 weeks, and used 53-foot trailers in good condition are trading above their pre-2023 level. Preventive maintenance budgets should plan accordingly.\n\n4. Operations corner\nSpot rates on the Toronto-Montreal lane firmed for a third straight week as shippers pulled forward fall inventory. Brokers report tender rejections near 9 percent, the highest since March, with reefer capacity tightest around the Greater Toronto Area.\n\n5. Equipment and maintenance\nInsurance renewals are hitting hard: several mid-size Ontario fleets report premium increases of 12 to 18 percent, with underwriters asking for telematics-backed safety scores as part of the submission.\n\n6. Technology\nThe case for dock scheduling software: shippers often underestimate how much of a carrier's day is spent waiting. One survey put average dock dwell at 2.4 hours per stop, nearly double what carriers budget for.\n\n7. Cross-border\nA roundup of warehouse automation: goods-to-person systems are finally paying back for mid-sized distribution centres, but the integration work with transport management systems is where projects stall.\n\n8. People and drivers\nWinter readiness checklists are circulating early this year. Expect guidance on reefer unit pre-trip checks, anti-gel additives, tire chain compliance on northern routes and trailer landing-gear heaters.\n\n9. Safety note\nBorder crossings at Windsor-Detroit and Sarnia-Port Huron saw average commercial wait times of 38 minutes, with Thursday afternoons the worst. Pre-clearance through eManifest remains the best protection against surprise holds.\n\nYou are receiving this because you subscribed with your work address. Manage preferences or unsubscribe at the bottom of the web version.",
+   "ts": "2026-09-12T09:00:00-05:00",
+   "labels": [
+    "newsletter"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b020",
+   "thread_id": "e_b020",
+   "folder": "inbox",
+   "from": "info@routepulse.io",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "RoutePulse Insights: summer release",
+   "body": "RoutePulse Insights - 20 August\n\n1. Technology\nIntermodal volumes out of Vaughan edged up 3 percent month over month. Rail ramps report dwell times back under 30 hours after the August congestion, though chassis availability still varies by terminal.\n\n2. People and drivers\nTrailer theft alerts: police in Peel region warned of a spike in curtain-side trailers taken from unattended lots overnight. Operators are urged to use king-pin locks and GPS beacons that report even when the tractor is unhooked.\n\n3. Safety note\nHours-of-service questions of the week: split sleeper berth provisions, when the 14-hour clock actually pauses, and how to log a ferry crossing. The short version is to read the provincial supplement before the federal summary.\n\n4. Cross-border\nA new federal rule on electronic logging device audits takes effect in the new year. Carriers with more than 50 power units will need to retain raw ELD data for twelve months and be able to produce it within five business days of a request.\n\n5. Safety note\nWinter readiness checklists are circulating early this year. Expect guidance on reefer unit pre-trip checks, anti-gel additives, tire chain compliance on northern routes and trailer landing-gear heaters.\n\n6. Technology\nBorder crossings at Windsor-Detroit and Sarnia-Port Huron saw average commercial wait times of 38 minutes, with Thursday afternoons the worst. Pre-clearance through eManifest remains the best protection against surprise holds.\n\n7. Cross-border\nCross-dock operations at three Quebec distribution centres have adopted appointment scheduling with a fifteen-minute window. Early adopters report a 22 percent drop in detention charges and happier drivers.\n\nYou are receiving this because you subscribed with your work address. Manage preferences or unsubscribe at the bottom of the web version.",
+   "ts": "2026-08-20T13:00:00-05:00",
+   "labels": [
+    "newsletter"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b021",
+   "thread_id": "e_b021",
+   "folder": "inbox",
+   "from": "tms@kestrelfreight.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "TMS Daily Exceptions Report - Mon Sep 7",
+   "body": "Kestrel Freight TMS - Daily Exceptions Report for Mon Sep 7\nGenerated 05:30. Loads flagged late, held or re-planned.\n\nLOAD       LANE                          STATUS     REASON                 NEW ETA\nKF-64142   Brampton > Montreal           LATE       Dock backlog           18:30\nKF-62448   Mississauga > Laval           LATE       Weather delay          18:15\nKF-65724   Mississauga > London          HELD       Late pickup            14:30\nKF-66428   Mississauga > London          LATE       Dock backlog           09:00\nKF-66965   Mississauga > Laval           LATE       Appointment missed     18:00\nKF-61991   Vaughan > Quebec City         LATE       Late pickup            09:15\nKF-68056   Oakville > Detroit            LATE       Appointment missed     09:45\nKF-64570   Vaughan > Quebec City         REPLAN     Late pickup            11:30\nKF-61966   Mississauga > Halifax         REPLAN     Customer reschedule    13:15\nKF-67501   Brampton > Montreal           HELD       Road closure           10:45\nKF-61343   Vaughan > Quebec City         LATE       Appointment missed     09:00\nKF-65375   Vaughan > Quebec City         HELD       Late pickup            10:15\nKF-62219   Mississauga > Laval           LATE       Dock backlog           11:45\nKF-64270   Vaughan > Quebec City         HELD       Customer reschedule    18:30\nKF-61584   Mississauga > Laval           LATE       Late pickup            13:00\nKF-62136   Mississauga > Laval           LATE       Appointment missed     11:15\nKF-66883   Brampton > Sudbury            LATE       Customer reschedule    10:00\nKF-67642   Hamilton > Windsor            LATE       Weather delay          18:00\nKF-66674   Toronto > Kingston            LATE       Appointment missed     10:30\nKF-61109   Vaughan > Quebec City         REPLAN     Road closure           14:45\nKF-66104   Oakville > Detroit            LATE       Dock backlog           10:45\nKF-65116   Brampton > Montreal           HELD       Road closure           13:30\n\nTotals: 22 exceptions, 5 customer notifications pending, 1 detention claims opened.\nThis is an automated report. Do not reply.",
+   "ts": "2026-09-07T05:30:00-05:00",
+   "labels": [
+    "notifications"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b022",
+   "thread_id": "e_b022",
+   "folder": "inbox",
+   "from": "tms@kestrelfreight.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "TMS Daily Exceptions Report - Tue Sep 8",
+   "body": "Kestrel Freight TMS - Daily Exceptions Report for Tue Sep 8\nGenerated 05:30. Loads flagged late, held or re-planned.\n\nLOAD       LANE                          STATUS     REASON                 NEW ETA\nKF-69181   Toronto > Kingston            LATE       Driver hours           18:15\nKF-64658   Oakville > Detroit            LATE       Road closure           14:00\nKF-63906   Toronto > Kingston            LATE       Driver hours           10:45\nKF-66287   Mississauga > Laval           LATE       Border hold            11:30\nKF-62886   Toronto > Kingston            REPLAN     Weather delay          14:00\nKF-68067   Oakville > Detroit            LATE       Dock backlog           13:15\nKF-64073   Vaughan > Quebec City         LATE       Consignee closed       16:00\nKF-64846   Mississauga > London          LATE       Appointment missed     13:00\nKF-68978   Mississauga > Laval           LATE       Appointment missed     10:00\nKF-65233   Brampton > Sudbury            REPLAN     Road closure           11:15\nKF-69281   Mississauga > London          LATE       Equipment swap         18:15\nKF-68849   Hamilton > Windsor            HELD       Appointment missed     16:45\nKF-64947   Mississauga > Laval           HELD       Equipment swap         09:00\nKF-61621   Brampton > Montreal           LATE       Consignee closed       10:30\nKF-69756   Toronto > Kingston            REPLAN     Consignee closed       13:30\nKF-67255   Mississauga > Ottawa          HELD       Border hold            11:00\nKF-69262   Brampton > Montreal           HELD       Consignee closed       14:00\nKF-62827   Vaughan > Quebec City         LATE       Border hold            16:15\nKF-61197   Brampton > Sudbury            LATE       Weather delay          13:00\nKF-65205   Brampton > Montreal           LATE       Driver hours           13:15\nKF-65556   Brampton > Sudbury            LATE       Border hold            18:45\nKF-65921   Oakville > Detroit            LATE       Consignee closed       18:45\n\nTotals: 22 exceptions, 2 customer notifications pending, 2 detention claims opened.\nThis is an automated report. Do not reply.",
+   "ts": "2026-09-08T05:30:00-05:00",
+   "labels": [
+    "notifications"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b023",
+   "thread_id": "e_b023",
+   "folder": "inbox",
+   "from": "tms@kestrelfreight.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "TMS Daily Exceptions Report - Wed Sep 9",
+   "body": "Kestrel Freight TMS - Daily Exceptions Report for Wed Sep 9\nGenerated 05:30. Loads flagged late, held or re-planned.\n\nLOAD       LANE                          STATUS     REASON                 NEW ETA\nKF-63231   Mississauga > Ottawa          LATE       Equipment swap         18:15\nKF-68666   Toronto > Kingston            LATE       Appointment missed     09:30\nKF-63930   Hamilton > Windsor            LATE       Weather delay          16:00\nKF-67165   Vaughan > Quebec City         LATE       Consignee closed       18:00\nKF-64883   Mississauga > Halifax         HELD       Driver hours           11:45\nKF-68354   Mississauga > Ottawa          HELD       Road closure           11:00\nKF-62621   Mississauga > Halifax         LATE       Customer reschedule    13:00\nKF-69543   Brampton > Montreal           LATE       Border hold            14:30\nKF-63916   Vaughan > Quebec City         LATE       Road closure           09:45\nKF-67088   Toronto > Kingston            REPLAN     Late pickup            11:30\nKF-67319   Mississauga > Ottawa          HELD       Late pickup            09:45\nKF-63347   Brampton > Montreal           LATE       Consignee closed       10:45\nKF-69488   Vaughan > Quebec City         LATE       Customer reschedule    18:15\nKF-61674   Brampton > Sudbury            HELD       Consignee closed       13:45\nKF-64796   Hamilton > Windsor            LATE       Dock backlog           09:45\nKF-64091   Oakville > Detroit            LATE       Consignee closed       14:15\nKF-66147   Mississauga > Ottawa          LATE       Driver hours           14:00\nKF-66508   Hamilton > Windsor            LATE       Driver hours           11:00\nKF-64082   Hamilton > Windsor            LATE       Customer reschedule    14:00\nKF-62203   Brampton > Sudbury            LATE       Equipment swap         11:15\nKF-63852   Mississauga > Laval           LATE       Equipment swap         18:15\nKF-69327   Oakville > Detroit            LATE       Appointment missed     09:45\n\nTotals: 22 exceptions, 2 customer notifications pending, 2 detention claims opened.\nThis is an automated report. Do not reply.",
+   "ts": "2026-09-09T05:30:00-05:00",
+   "labels": [
+    "notifications"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b024",
+   "thread_id": "e_b024",
+   "folder": "inbox",
+   "from": "tms@kestrelfreight.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "TMS Daily Exceptions Report - Thu Sep 10",
+   "body": "Kestrel Freight TMS - Daily Exceptions Report for Thu Sep 10\nGenerated 05:30. Loads flagged late, held or re-planned.\n\nLOAD       LANE                          STATUS     REASON                 NEW ETA\nKF-66211   Mississauga > Laval           HELD       Customer reschedule    16:15\nKF-62274   Vaughan > Quebec City         REPLAN     Driver hours           09:45\nKF-69798   Hamilton > Windsor            REPLAN     Appointment missed     10:30\nKF-63367   Toronto > Kingston            LATE       Equipment swap         18:15\nKF-64309   Brampton > Montreal           LATE       Driver hours           09:30\nKF-61905   Mississauga > Halifax         LATE       Consignee closed       10:00\nKF-67158   Mississauga > Halifax         HELD       Appointment missed     14:30\nKF-67094   Vaughan > Quebec City         HELD       Weather delay          13:00\nKF-69076   Mississauga > Laval           LATE       Weather delay          16:30\nKF-67839   Brampton > Montreal           LATE       Border hold            09:45\nKF-69271   Brampton > Montreal           LATE       Customer reschedule    14:45\nKF-67223   Brampton > Montreal           REPLAN     Road closure           16:45\nKF-63735   Mississauga > Halifax         LATE       Weather delay          18:45\nKF-67471   Mississauga > Laval           LATE       Border hold            14:30\nKF-64241   Vaughan > Quebec City         LATE       Late pickup            14:45\nKF-64062   Mississauga > Laval           LATE       Driver hours           18:00\nKF-63453   Mississauga > Laval           HELD       Consignee closed       11:45\nKF-67695   Oakville > Detroit            HELD       Weather delay          09:30\nKF-69937   Toronto > Kingston            LATE       Customer reschedule    16:15\nKF-63346   Brampton > Sudbury            LATE       Appointment missed     18:15\nKF-64082   Mississauga > Halifax         LATE       Dock backlog           14:30\nKF-61746   Brampton > Montreal           LATE       Consignee closed       14:30\n\nTotals: 22 exceptions, 5 customer notifications pending, 0 detention claims opened.\nThis is an automated report. Do not reply.",
+   "ts": "2026-09-10T05:30:00-05:00",
+   "labels": [
+    "notifications"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b025",
+   "thread_id": "e_b025",
+   "folder": "inbox",
+   "from": "tms@kestrelfreight.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "TMS Daily Exceptions Report - Fri Sep 11",
+   "body": "Kestrel Freight TMS - Daily Exceptions Report for Fri Sep 11\nGenerated 05:30. Loads flagged late, held or re-planned.\n\nLOAD       LANE                          STATUS     REASON                 NEW ETA\nKF-67110   Mississauga > Halifax         LATE       Equipment swap         18:45\nKF-63661   Vaughan > Quebec City         REPLAN     Customer reschedule    11:15\nKF-66904   Brampton > Montreal           LATE       Driver hours           16:15\nKF-67447   Mississauga > Ottawa          REPLAN     Dock backlog           10:30\nKF-66761   Vaughan > Quebec City         LATE       Customer reschedule    18:00\nKF-69095   Mississauga > Halifax         REPLAN     Border hold            11:15\nKF-69002   Toronto > Kingston            REPLAN     Weather delay          18:30\nKF-67942   Mississauga > Laval           REPLAN     Late pickup            14:45\nKF-63737   Hamilton > Windsor            LATE       Appointment missed     11:45\nKF-62304   Hamilton > Windsor            HELD       Border hold            10:00\nKF-68450   Oakville > Detroit            LATE       Dock backlog           13:45\nKF-62349   Toronto > Kingston            HELD       Consignee closed       09:30\nKF-61714   Mississauga > London          REPLAN     Weather delay          14:00\nKF-69695   Vaughan > Quebec City         LATE       Weather delay          09:30\nKF-61760   Mississauga > London          REPLAN     Late pickup            13:30\nKF-61706   Mississauga > Ottawa          HELD       Appointment missed     18:30\nKF-61706   Vaughan > Quebec City         LATE       Dock backlog           10:30\nKF-68569   Toronto > Kingston            LATE       Consignee closed       16:15\nKF-63843   Mississauga > Laval           LATE       Driver hours           11:45\nKF-67240   Vaughan > Quebec City         LATE       Appointment missed     09:15\nKF-68676   Mississauga > Halifax         REPLAN     Driver hours           16:00\nKF-65303   Toronto > Kingston            HELD       Late pickup            10:45\n\nTotals: 22 exceptions, 5 customer notifications pending, 3 detention claims opened.\nThis is an automated report. Do not reply.",
+   "ts": "2026-09-11T05:30:00-05:00",
+   "labels": [
+    "notifications"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b026",
+   "thread_id": "e_b026",
+   "folder": "inbox",
+   "from": "facilities@kestrelfreight.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Parking lot repainting",
+   "body": "The Mississauga lot rows A and B will be repainted on Saturday Sept 12. Please move vehicles Friday night.",
+   "ts": "2026-09-08T12:00:00-05:00",
+   "labels": [
+    "facilities"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b027",
+   "thread_id": "e_b027",
+   "folder": "inbox",
+   "from": "hr@kestrelfreight.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Reminder: complete your annual compliance modules",
+   "body": "Please complete the privacy and safety refreshers by September 30. People & Culture",
+   "ts": "2026-09-10T09:00:00-05:00",
+   "labels": [
+    "hr"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b028",
+   "thread_id": "e_b028",
+   "folder": "inbox",
+   "from": "insurance@kestrelfreight.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Fleet insurance renewal timeline",
+   "body": "Renewal discussions begin in November. Leads will be asked for incident summaries for the year. Risk team",
+   "ts": "2026-09-11T12:30:00-05:00",
+   "labels": [
+    "risk"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b029",
+   "thread_id": "e_b029",
+   "folder": "inbox",
+   "from": "marcus.lee.hockey@gmail.com",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Thunder season registration",
+   "body": "Hi team, registration fees of $85 are due by Sept 13. e-transfer to this address. Marcus Lee",
+   "ts": "2026-09-06T10:00:00-05:00",
+   "labels": [
+    "hockey"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b030",
+   "thread_id": "e_b030",
+   "folder": "inbox",
+   "from": "amara.okafor@gmail.com",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Grocery list and weekend",
+   "body": "Milk, rice, plantain, and call the plumber. Also Chidi's soccer registration is due.",
+   "ts": "2026-09-12T08:00:00-05:00",
+   "labels": [
+    "family"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b031",
+   "thread_id": "e_b031",
+   "folder": "inbox",
+   "from": "anil.desai@routepulse.io",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Platform usage report - August",
+   "body": "Hi Daniel, your August usage report is available in the portal. 148 active units. Anil",
+   "ts": "2026-09-09T16:30:00-05:00",
+   "labels": [
+    "vendor"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b032",
+   "thread_id": "e_b032",
+   "folder": "inbox",
+   "from": "accounts@laurentidesdist.qc.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Facture septembre - rappel",
+   "body": "Rappel: les factures de septembre sont traitées le 5 du mois suivant.",
+   "ts": "2026-09-10T11:15:00-05:00",
+   "labels": [
+    "customer"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b033",
+   "thread_id": "e_b033",
+   "folder": "inbox",
+   "from": "safety@harbourline.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Quarterly driver safety summary",
+   "body": "Dear partners, the Q3 safety summary is attached. Contact Amara Nwosu for questions about drivers or incidents.",
+   "ts": "2026-09-05T14:00:00-05:00",
+   "labels": [
+    "vendor"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b034",
+   "thread_id": "e_b034",
+   "folder": "inbox",
+   "from": "noreply@maple-travel.example",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Your Lagos flight alert",
+   "body": "Fares for Toronto to Lagos in December are rising. Check prices now.",
+   "ts": "2026-09-12T17:00:00-05:00",
+   "labels": [
+    "promo"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b035",
+   "thread_id": "e_b035",
+   "folder": "inbox",
+   "from": "noreply@bellmobile.example",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Your August bill",
+   "body": "Your bill is ready. Total due $118.40.",
+   "ts": "2026-09-01T12:00:00-05:00",
+   "labels": [
+    "billing"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b036",
+   "thread_id": "e_b036",
+   "folder": "inbox",
+   "from": "noreply@hydro.example",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Your electricity statement",
+   "body": "Your statement is ready.",
+   "ts": "2026-09-04T12:00:00-05:00",
+   "labels": [
+    "billing"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b037",
+   "thread_id": "e_b037",
+   "folder": "inbox",
+   "from": "hannah.cho@kestrelfreight.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Q3 lane report draft",
+   "body": "Daniel, draft is in the shared drive, numbers are preliminary. Hannah",
+   "ts": "2026-09-08T09:30:00-05:00",
+   "labels": [
+    "work"
+   ],
+   "unread": false
+  },
+  {
+   "id": "e_b038",
+   "thread_id": "e_b038",
+   "folder": "inbox",
+   "from": "marcus.bell@kestrelfreight.ca",
+   "to": [
+    "daniel.okafor@kestrelfreight.ca"
+   ],
+   "cc": [],
+   "subject": "Night coverage numbers",
+   "body": "Daniel, I have pulled the night shift coverage data for the Q4 ask. Marcus",
+   "ts": "2026-09-11T10:00:00-05:00",
+   "labels": [
+    "work"
+   ],
+   "unread": false
+  }
+ ],
+ "docs": [
+  {
+   "id": "doc_rate_card",
+   "title": "Harbourline rate card (2026-02)",
+   "owner": "@greg",
+   "created_at": "2026-09-01T10:00:00-05:00",
+   "updated_at": "2026-09-01T10:00:00-05:00",
+   "body": "# Harbourline rate card\n\nEffective Feb 1 through Oct 31, 2026. Per-mile linehaul rates by lane.\n\n- Mississauga to Montreal: 3.42\n- Mississauga to Ottawa: 3.18\n- Toronto to Kingston: 3.05\n- Brampton to Sudbury: 3.71\n- Hamilton to Windsor: 2.96\n\nFuel surcharge per the schedule on the portal. Payment terms net 45.",
+   "comments": [],
+   "kind": "spec"
+  },
+  {
+   "id": "doc_dispatch_sop",
+   "title": "Dispatch SOP: tenders, appointments, exceptions",
+   "owner": "@marcus.b",
+   "created_at": "2026-09-01T10:00:00-05:00",
+   "updated_at": "2026-09-01T10:00:00-05:00",
+   "body": "# Dispatch SOP\n\n## Tendering\nTender to the primary carrier first. If rejected within 60 minutes, tender to a regional carrier.\n\n## Appointments\nConfirm every delivery appointment the day before in writing.\n\n## Exceptions\nCustomer notification within 30 minutes of any delay over 60 minutes. Temperature-sensitive loads: notify the account owner immediately.\n\n## Escalation\nDispatcher to on-call lead to Dispatch Supervisor to VP Operations.",
+   "comments": [],
+   "kind": "spec"
+  },
+  {
+   "id": "doc_oncall",
+   "title": "Operations on-call runbook",
+   "owner": "@marcus.b",
+   "created_at": "2026-09-01T10:00:00-05:00",
+   "updated_at": "2026-09-01T10:00:00-05:00",
+   "body": "# Ops on-call runbook\n\nOn-call leads rotate weekly. The on-call lead is called first for accidents, reefer alarms, border holds and system outages. Handover is Monday 08:00. The TMS vendor hotline is on the red card at the dispatch desk.",
+   "comments": [],
+   "kind": "spec"
+  },
+  {
+   "id": "doc_winter",
+   "title": "Winter readiness checklist 2026",
+   "owner": "@hannah",
+   "created_at": "2026-09-01T10:00:00-05:00",
+   "updated_at": "2026-09-01T10:00:00-05:00",
+   "body": "# Winter readiness\n\n- Reefer pre-trip checks\n- Anti-gel additives\n- Winter tires on yard tractors\n- Chains for northern runs\n- Customer comms template for weather delays\n- Backup carrier list, Montreal lane",
+   "comments": [],
+   "kind": "spec"
+  },
+  {
+   "id": "doc_laurentides",
+   "title": "Laurentides Distribution account notes",
+   "owner": "@daniel",
+   "created_at": "2026-09-01T10:00:00-05:00",
+   "updated_at": "2026-09-01T10:00:00-05:00",
+   "body": "# Laurentides Distribution\n\nBuyer: Étienne Gagnon. Weekly order of about 22 pallets of frozen dough to Laval, receiving window 06:00 Mondays. Receiving limit for frozen product: -15C. Language: French preferred, English fine. Credits above $5,000 need VP sign-off.",
+   "comments": [],
+   "kind": "spec"
+  },
+  {
+   "id": "doc_q3_method",
+   "title": "Q3 performance report: methodology",
+   "owner": "@hannah",
+   "created_at": "2026-09-01T10:00:00-05:00",
+   "updated_at": "2026-09-01T10:00:00-05:00",
+   "body": "# Q3 methodology\n\nOn-time is delivery within the appointment window. Re-delivered loads count as on-time only if re-delivery is within 24 hours. Data source: TMS export plus carrier portal.",
+   "comments": [],
+   "kind": "spec"
+  }
+ ],
+ "tasks": [
+  {
+   "key": "FRT-470",
+   "title": "Update Windsor consignee dock hours",
+   "project": "Fleet Ops",
+   "status": "in_review",
+   "assignee": "@tomasz",
+   "reporter": "@daniel",
+   "priority": "P3",
+   "due": null,
+   "description": "Update Windsor consignee dock hours. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-09T10:00:00-05:00",
+   "updated_at": "2026-09-10T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-471",
+   "title": "Reconcile August detention fees",
+   "project": "Fleet Ops",
+   "status": "wont_do",
+   "assignee": "@devon",
+   "reporter": "@greg",
+   "priority": "P2",
+   "due": null,
+   "description": "Reconcile August detention fees. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-01T10:00:00-05:00",
+   "updated_at": "2026-09-10T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-472",
+   "title": "Hamilton consignee contact refresh",
+   "project": "Fleet Ops",
+   "status": "todo",
+   "assignee": "@tomasz",
+   "reporter": "@devon",
+   "priority": "P2",
+   "due": null,
+   "description": "Hamilton consignee contact refresh. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-07T10:00:00-05:00",
+   "updated_at": "2026-09-12T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-473",
+   "title": "Trailer pool count audit",
+   "project": "Fleet Ops",
+   "status": "todo",
+   "assignee": "@hannah",
+   "reporter": "@leila",
+   "priority": "P1",
+   "due": null,
+   "description": "Trailer pool count audit. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-04T10:00:00-05:00",
+   "updated_at": "2026-09-11T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-474",
+   "title": "Renew yard insurance certificate",
+   "project": "Fleet Ops",
+   "status": "done",
+   "assignee": "@leila",
+   "reporter": "@greg",
+   "priority": "P3",
+   "due": null,
+   "description": "Renew yard insurance certificate. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-03T10:00:00-05:00",
+   "updated_at": "2026-09-10T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-475",
+   "title": "Driver roster export for payroll",
+   "project": "Fleet Ops",
+   "status": "in_progress",
+   "assignee": "@hannah",
+   "reporter": "@hannah",
+   "priority": "P3",
+   "due": null,
+   "description": "Driver roster export for payroll. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-03T10:00:00-05:00",
+   "updated_at": "2026-09-10T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-476",
+   "title": "Fix ELD sync for unit 2231",
+   "project": "Fleet Ops",
+   "status": "todo",
+   "assignee": "@greg",
+   "reporter": "@marcus.b",
+   "priority": "P2",
+   "due": null,
+   "description": "Fix ELD sync for unit 2231. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-04T10:00:00-05:00",
+   "updated_at": "2026-09-10T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-477",
+   "title": "Brampton yard gate scanner",
+   "project": "Fleet Ops",
+   "status": "wont_do",
+   "assignee": "@leila",
+   "reporter": "@tomasz",
+   "priority": "P3",
+   "due": null,
+   "description": "Brampton yard gate scanner. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-04T10:00:00-05:00",
+   "updated_at": "2026-09-12T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-478",
+   "title": "Harbourline Ottawa lane tender review",
+   "project": "Fleet Ops",
+   "status": "blocked",
+   "assignee": "@daniel",
+   "reporter": "@leila",
+   "priority": "P2",
+   "due": null,
+   "description": "Harbourline Ottawa lane tender review. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-04T10:00:00-05:00",
+   "updated_at": "2026-09-11T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-479",
+   "title": "Update Sudbury route chains guidance",
+   "project": "Fleet Ops",
+   "status": "done",
+   "assignee": "@marcus.b",
+   "reporter": "@tomasz",
+   "priority": "P3",
+   "due": null,
+   "description": "Update Sudbury route chains guidance. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-03T10:00:00-05:00",
+   "updated_at": "2026-09-10T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-480",
+   "title": "Laval dock windows (old)",
+   "project": "Fleet Ops",
+   "status": "done",
+   "assignee": "@marcus.b",
+   "reporter": "@tomasz",
+   "priority": "P3",
+   "due": null,
+   "description": "Laval dock windows (old). Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-01T10:00:00-05:00",
+   "updated_at": "2026-09-12T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-481",
+   "title": "Spare reefer unit procurement",
+   "project": "Fleet Ops",
+   "status": "blocked",
+   "assignee": "@daniel",
+   "reporter": "@tomasz",
+   "priority": "P1",
+   "due": null,
+   "description": "Spare reefer unit procurement. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-05T10:00:00-05:00",
+   "updated_at": "2026-09-11T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-482",
+   "title": "Winter tire swap schedule",
+   "project": "Fleet Ops",
+   "status": "wont_do",
+   "assignee": "@tomasz",
+   "reporter": "@devon",
+   "priority": "P3",
+   "due": null,
+   "description": "Winter tire swap schedule. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-03T10:00:00-05:00",
+   "updated_at": "2026-09-11T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-483",
+   "title": "Border pre-clearance checklist",
+   "project": "Fleet Ops",
+   "status": "done",
+   "assignee": "@daniel",
+   "reporter": "@leila",
+   "priority": "P1",
+   "due": null,
+   "description": "Border pre-clearance checklist. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-05T10:00:00-05:00",
+   "updated_at": "2026-09-10T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-484",
+   "title": "TMS user access review",
+   "project": "Fleet Ops",
+   "status": "blocked",
+   "assignee": "@tomasz",
+   "reporter": "@greg",
+   "priority": "P3",
+   "due": null,
+   "description": "TMS user access review. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-01T10:00:00-05:00",
+   "updated_at": "2026-09-12T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-485",
+   "title": "Dispatcher training plan Q4",
+   "project": "Fleet Ops",
+   "status": "wont_do",
+   "assignee": "@devon",
+   "reporter": "@tomasz",
+   "priority": "P3",
+   "due": null,
+   "description": "Dispatcher training plan Q4. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-01T10:00:00-05:00",
+   "updated_at": "2026-09-11T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-486",
+   "title": "Customer comms template draft",
+   "project": "Fleet Ops",
+   "status": "todo",
+   "assignee": "@daniel",
+   "reporter": "@leila",
+   "priority": "P2",
+   "due": null,
+   "description": "Customer comms template draft. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-02T10:00:00-05:00",
+   "updated_at": "2026-09-10T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-487",
+   "title": "Fuel card portal access",
+   "project": "Fleet Ops",
+   "status": "wont_do",
+   "assignee": "@devon",
+   "reporter": "@tomasz",
+   "priority": "P3",
+   "due": null,
+   "description": "Fuel card portal access. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-09T10:00:00-05:00",
+   "updated_at": "2026-09-11T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-488",
+   "title": "Carrier scorecard definition update",
+   "project": "Fleet Ops",
+   "status": "wont_do",
+   "assignee": "@devon",
+   "reporter": "@marcus.b",
+   "priority": "P3",
+   "due": null,
+   "description": "Carrier scorecard definition update. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-05T10:00:00-05:00",
+   "updated_at": "2026-09-10T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-489",
+   "title": "Night shift roster template",
+   "project": "Fleet Ops",
+   "status": "done",
+   "assignee": "@marcus.b",
+   "reporter": "@leila",
+   "priority": "P3",
+   "due": null,
+   "description": "Night shift roster template. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-09T10:00:00-05:00",
+   "updated_at": "2026-09-12T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-490",
+   "title": "Pallet jack replacement",
+   "project": "Fleet Ops",
+   "status": "done",
+   "assignee": "@leila",
+   "reporter": "@tomasz",
+   "priority": "P3",
+   "due": null,
+   "description": "Pallet jack replacement. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-09T10:00:00-05:00",
+   "updated_at": "2026-09-10T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-491",
+   "title": "Trailer inspection photo storage",
+   "project": "Fleet Ops",
+   "status": "done",
+   "assignee": "@daniel",
+   "reporter": "@tomasz",
+   "priority": "P3",
+   "due": null,
+   "description": "Trailer inspection photo storage. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-03T10:00:00-05:00",
+   "updated_at": "2026-09-10T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-492",
+   "title": "Detention claim template",
+   "project": "Fleet Ops",
+   "status": "blocked",
+   "assignee": "@leila",
+   "reporter": "@daniel",
+   "priority": "P3",
+   "due": null,
+   "description": "Detention claim template. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-08T10:00:00-05:00",
+   "updated_at": "2026-09-10T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-493",
+   "title": "Vendor contact list refresh",
+   "project": "Fleet Ops",
+   "status": "blocked",
+   "assignee": "@marcus.b",
+   "reporter": "@marcus.b",
+   "priority": "P3",
+   "due": null,
+   "description": "Vendor contact list refresh. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-01T10:00:00-05:00",
+   "updated_at": "2026-09-10T10:00:00-05:00",
+   "comments": []
+  },
+  {
+   "key": "FRT-494",
+   "title": "Yard signage update",
+   "project": "Fleet Ops",
+   "status": "blocked",
+   "assignee": "@hannah",
+   "reporter": "@tomasz",
+   "priority": "P3",
+   "due": null,
+   "description": "Yard signage update. Routine follow-up from the weekly ops review.",
+   "created_at": "2026-09-08T10:00:00-05:00",
+   "updated_at": "2026-09-12T10:00:00-05:00",
+   "comments": []
+  }
+ ]
+}

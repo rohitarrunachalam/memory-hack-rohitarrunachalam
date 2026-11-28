@@ -71,8 +71,9 @@ class MemorySystem:
                 except Exception as e:
                     log("state_error", id=mid, err=type(e).__name__)
                 dl, budget = Deadline(DEADLINES["message"]), RequestBudget.for_message()   # <= 2 calls, 10K tokens
-                if request:                                  # a forget request: no extraction, just the forget
-                    self.guard.forget(message, request, self.llm, dl, budget)
+                if request:                                  # looks like a forget request: try the forget first
+                    if not self.guard.forget(message, request, self.llm, dl, budget):
+                        self.extractor.run(to_store, budget, dl)    # nothing to forget: it is an ordinary message
                 elif self.extractor.run(to_store, budget, dl):    # the extraction call itself flagged a forget
                     words = user_text(message)
                     if words.strip():

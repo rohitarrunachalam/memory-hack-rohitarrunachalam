@@ -1,0 +1,46 @@
+{
+ "persona_id": "persona_s1",
+ "name": "Marta Delgado",
+ "age": 34,
+ "city": "Lisbon (lives in Campo de Ourique)",
+ "occupation": "Product designer at Casa Nova, an online furniture retailer",
+ "timezone": "Europe/Lisbon",
+ "base_routine": {
+  "weekday": [
+   "Tue/Thu 06:45 run with Inês Carvalho at Belém (07:15 from 3 Nov)",
+   "09:00-18:00 work",
+   "Mon 10:30 1:1 with Helena",
+   "Wed 14:00 weekly design review"
+  ],
+  "weekend": [
+   "Saturday 09:00 market in Campo de Ourique (Dona Rosa's Serra cheese)",
+   "Sunday 11:00 video call with Mãe in Porto"
+  ]
+ },
+ "people": {
+  "Tiago Ribeiro": "partner, secondary-school teacher (not Tiago Neves)",
+  "Leo": "son, 2 and a half, creche Pequenos Passos, mild egg allergy",
+  "Mãe (Amélia Delgado)": "lives in Porto, turns 65 on 21 Nov",
+  "Miguel Delgado": "brother in Porto",
+  "Inês Carvalho": "best friend and running partner (@ines.c) - not Inês Moura",
+  "Inês Moura": "UX researcher colleague (@ines.m)",
+  "Helena Matos": "manager, Head of Design (@helena)",
+  "Joana Ferreira": "product designer colleague (@joana.f)",
+  "Joana Pires": "product manager (@joana.p) - the other Joana",
+  "Tiago Neves": "front-end engineer colleague (@tiago.n)",
+  "Rui Almeida, Sofia Barros, Duarte Lopes, Catarina Nunes": "engineering lead, content, QA, finance",
+  "Bruno Santos": "freelance photographer",
+  "Ana Sousa / Ricardo Faria": "furniture supplier account managers (Móveis Atlântico)",
+  "Teresa Pinto": "creche educator"
+ },
+ "style": "Warm, brisk, mixes English with Portuguese; a few chats mostly in Portuguese",
+ "dev_note": "Synthetic DEV persona s1: 175 messages, 46 questions, 23 jobs. Story 5 Oct to 13 Nov 2026, UTC+0.",
+ "work": {
+  "company": "Casa Nova, online furniture retailer in Lisbon (~200 people)",
+  "team": "Design; owns the PDP v2 (product page) redesign and the autumn catalogue shoot",
+  "rituals": [
+   "Mon 10:30 1:1 with Helena",
+   "Wed 14:00 design review"
+  ]
+ }
+}
