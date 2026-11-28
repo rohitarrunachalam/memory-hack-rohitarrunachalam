@@ -284,3 +284,32 @@ then vectors: fastembed with MiniLM, downloaded at build time to /opt/models, ru
 ## Open / not built
 - Reconcile call; a model-free noise filter; rules with fields beyond quiet / never / cc; recurring plans
   (`rec`) are stored and shown but not used for busy windows.
+
+---
+
+# Changes driven by the synthetic persona runs (general causes only)
+
+First run of the dev persona S1 (LLM judge): 71.2 vs 99.6 on the practice persona. Parallel read-only diagnosis
+by Sonnet agents found general causes; each fix below is general, has tests, and uses no words from test data.
+
+## Where this DEVIATES from earlier decisions (participant to confirm)
+- **Rare single words in many notes.** Earlier: "rare terms are never dropped". Now: a rare SINGLE word found in
+  more than 3 kept notes (a colleague's name, a place) is not fingerprinted or swept, as in the original rule
+  "anything found in more than 3 kept notes is filtered out". Reason: fingerprinting a name redacted the person
+  everywhere and the sweep deleted unrelated notes. Identifiers (emails, phones, codes) and multi-word phrases
+  are unchanged.
+- **A retold fact unlocks the plain topic words of the same forget** (not names or identifiers). Reason: the
+  answer was correct but blocked because a topic word from the original forget stayed locked.
+- **Withdrawing a rule or plan is not an erase.** The confirm prompt returns nothing for it, extraction then
+  cancels the rule card; nothing is deleted and no fingerprints are made.
+
+## Other changes
+- Query-aware clipping of long notes in the answer context (head + tail + matching sentences) so a P.S. survives.
+- Tail-only second extraction pass for messages of 500+ tokens; salvage of cut-off JSON; 12 ops per message.
+- Only single-record objects (event, ticket, reminder) map to one card; an email or doc holds many facts.
+- The agent sees CANCELLED OR DONE plans; message writes about a cancelled plan are blocked in code unless the
+  text says it is off or a newer active plan exists; moving an event is exempt from its own plan card.
+- Routines (`rec`, e.g. "weekly tue,thu 07:15") become busy windows for the next 14 days.
+- Code-computed day offsets "(in 3 days)", importance shown, a PEOPLE line for shared first names.
+- The final reply never says nothing changed after a successful write.
+- Pattern audit (linear paste scan, tighter forget hint, identifiers exclude dates and handles, unicode keys).
