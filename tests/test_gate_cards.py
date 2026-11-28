@@ -1,0 +1,124 @@
+import contextlib
+import io
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from mem import agent
+from mem.cards import CardStore, active_rules, busy_windows
+from mem.db import Store
+from mem.forget import ForgetGuard
+from mem.gate import WriteGate
+from mem.llm import RequestBudget
+from tests.test_agent import FakeWorld, ScriptedLLM, NOW, call
+
+FLIGHT_DAY = "2026-11-13"
+
+
+def ver(value, source="m1", **kw):
+    d = {"value": value, "quote": value, "source": source, "said_at": NOW, "said_by": "user",
+         "attribution": "user", "status": "active", "cat": "other", "imp": 2}
+    d.update(kw)
+    return d
+
+
+class CardGate(unittest.TestCase):
+    def setUp(self):
+        self.store = Store(os.path.join(tempfile.mkdtemp(), "g.db"))
+        self.cards = CardStore(self.store)
+        self.guard = ForgetGuard(self.store)
+        self.flight = self.cards.create({"type": "plan", "key": "jaipur flight", "subject": "user", "family": "trip"},
+                                        ver("6E 2134", start=f"{FLIGHT_DAY}T18:15:00+05:30"))
+
+    def gate(self, world=None, llm=None):
+        return WriteGate(self.guard, llm or ScriptedLLM([]), RequestBudget.for_act(), world or FakeWorld(),
+                         lambda t: [], NOW, "x", cards=self.cards, now_iso=NOW)
+
+    def create(self, g, start, end, title="Gym"):
+        return g.check("calendar_create_event", {"title": title, "start": f"{FLIGHT_DAY}T{start}:00+05:30",
+                                                 "end": f"{FLIGHT_DAY}T{end}:00+05:30"})
+
+    def test_a_chat_plan_is_a_busy_window_the_calendar_does_not_know(self):
+        ok, why = self.create(self.gate(), "19:00", "20:00")                 # the gym block over the flight
+        self.assertFalse(ok)
+        self.assertIn("known commitment (jaipur flight", why)
+        self.assertTrue(self.create(self.gate(), "10:00", "11:00")[0])         # hours before: fine
+        self.assertTrue(self.create(self.gate(), "15:00", "16:00")[0])
+
+    def test_plan_without_an_end_is_assumed_to_last_an_hour(self):
+        self.assertFalse(self.create(self.gate(), "18:30", "19:00")[0])
+        self.assertTrue(self.create(self.gate(), "19:15", "20:00")[0])         # after the assumed hour
+
+    def test_cancelled_done_or_dateless_plans_are_not_busy(self):
+        self.cards.add_version(self.flight, ver("6E 2134", "m2", status="cancelled", start=f"{FLIGHT_DAY}T18:15:00+05:30"))
+        self.assertTrue(self.create(self.gate(), "18:30", "19:30")[0])
+        self.cards.create({"type": "plan", "key": "party", "subject": "user", "family": "party"}, ver("sometime"))
+        self.cards.create({"type": "plan", "key": "dayplan", "subject": "user", "family": "x"},
+                          ver("all day", start=FLIGHT_DAY))                    # a date with no time is not a window
+        self.assertEqual([c["key"] for *_, c in busy_windows(self.cards.all(), NOW)], [])   # nothing in force
+        self.assertTrue(self.create(self.gate(), "10:00", "11:00")[0])
+
+    def test_moving_the_event_that_is_the_plan_is_not_a_clash(self):
+        self.cards.create({"type": "plan", "key": "dentist", "subject": "user", "family": "d"},
+                          ver("Dr Shah", start=f"{FLIGHT_DAY}T10:00:00+05:30", end=f"{FLIGHT_DAY}T10:45:00+05:30"))
+        world = FakeWorld([{"id": "evt_dentist", "title": "Dentist - Dr. Shah",
+                            "start": f"{FLIGHT_DAY}T10:00:00+05:30", "end": f"{FLIGHT_DAY}T10:45:00+05:30"}])
+        ok, _ = self.gate(world).check("calendar_update_event", {"event_id": "evt_dentist", "title": "Dentist - Dr. Shah",
+                                       "start": f"{FLIGHT_DAY}T10:30:00+05:30", "end": f"{FLIGHT_DAY}T11:15:00+05:30"})
+        self.assertTrue(ok)
+        ok, why = self.gate(world).check("calendar_create_event", {"title": "Call", "start": f"{FLIGHT_DAY}T10:30:00+05:30",
+                                                                    "end": f"{FLIGHT_DAY}T11:00:00+05:30"})
+        self.assertFalse(ok)                                                   # something else over the dentist is a clash
+
+    def test_active_rule_cards_reach_the_review_and_cancelled_ones_do_not(self):
+        rule = self.cards.create({"type": "rule", "key": "nikhil late", "subject": "nikhil", "family": "r"},
+                                 ver("never message Nikhil after 9 pm"))
+        seen = []
+
+        class Spy(ScriptedLLM):
+            def chat(self, messages, budget, **kw):
+                seen.append(messages[1]["content"])
+                return super().chat(messages, budget, **kw)
+        self.gate(llm=Spy([])).check("slack_send_message", {"to": "@nikhil", "text": "hi"})
+        self.assertIn("STANDING RULES", seen[0])
+        self.assertIn("never message Nikhil after 9 pm", seen[0])
+        self.cards.add_version(rule, ver("never message Nikhil after 9 pm", "m3", status="cancelled"))
+        self.assertEqual(active_rules(self.cards.all(), NOW), [])               # cancelling turns the rule off
+        seen.clear()
+        g = self.gate(llm=Spy([]))
+        g.check("slack_send_message", {"to": "@nikhil", "text": "hi"})
+        self.assertNotIn("never message Nikhil", seen[0])
+
+    def test_brief_shows_rules_and_commitments(self):
+        self.cards.create({"type": "rule", "key": "r", "subject": "nikhil", "family": "r"}, ver("never message Nikhil after 9 pm"))
+        b = agent._brief(lambda t: [], self.guard, "x", self.cards, NOW)
+        self.assertIn("STANDING RULES", b)
+        self.assertIn("never message Nikhil after 9 pm", b)
+        self.assertIn("KNOWN COMMITMENTS", b)
+        self.assertIn("jaipur flight", b)
+
+    def test_end_to_end_the_gym_block_is_blocked_by_code_without_the_model(self):
+        llm = ScriptedLLM([call("calendar_create_event", {"title": "Gym", "start": f"{FLIGHT_DAY}T19:00:00+05:30",
+                                                         "end": f"{FLIGHT_DAY}T20:00:00+05:30"}),
+                           {"role": "assistant", "content": "Skipped Friday: your flight leaves at 6:15 pm."}],
+                          plan={"act": True, "apps": ["calendar"], "note": "x"})
+        world = FakeWorld()
+        w, orig = world, agent.World
+        agent.World = lambda url: w
+        try:
+            with contextlib.redirect_stderr(io.StringIO()):
+                out = agent.run_job("block gym on friday", {"tools_url": "x"}, self.store, llm, self.guard,
+                                    cards=self.cards)
+        finally:
+            agent.World = orig
+        self.assertEqual([n for n, _ in world.calls if n == "calendar_create_event"], [])
+        self.assertNotIn("review", llm.kinds)                                   # blocked by the code check alone
+        self.assertTrue(any(s.get("blocked") for s in out["trace"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -47,11 +47,19 @@ class FakeGateway:
     def __init__(self):
         self.answer_text, self.calls, self.fail_first = "Here is what I have.", [], 0
 
+    @property
+    def model_calls(self):
+        return [c for c in self.calls if c != "extract"]
+
     def __call__(self, url, headers, body, timeout):
         req = json.loads(body)
         system, user = req["messages"][0]["content"], req["messages"][1]["content"]
-        self.calls.append("confirm" if system.startswith("The user asked") else "answer")
-        if self.fail_first:
+        kind = "confirm" if system.startswith("The user asked") else (
+            "extract" if system.startswith("You maintain") else "answer")
+        self.calls.append(kind)
+        if kind == "extract":
+            return 200, json.dumps({"choices": [{"message": {"content": json.dumps({"forget": False, "ops": []})}}]}).encode()
+        if self.fail_first and kind == "confirm":
             self.fail_first -= 1
             raise TimeoutError("x")
         if system.startswith("The user asked"):
@@ -101,7 +109,7 @@ class ForgetUnit(unittest.TestCase):
         self.assertNotIn("m001", ids)                       # chosen by the model
         self.assertNotIn("r001", ids)                       # rare term in a kept note: swept
         self.assertEqual(ids, {"m002", "m003"})             # locker + the (redacted) request survive
-        self.assertEqual(gw.calls, ["confirm"])             # one call; invented ids / terms were ignored
+        self.assertEqual(gw.model_calls, ["confirm"])             # one call; invented ids / terms were ignored
         req = m.store.get_note("m003")
         self.assertNotIn("job offer", req["text"].lower())
         self.assertIn("[forgotten]", req["text"])
@@ -127,10 +135,10 @@ class ForgetUnit(unittest.TestCase):
     def test_answers_after_forget(self):
         m, gw = new_system()
         self.feed(m)
-        n_calls = len(gw.calls)
+        n_calls = len(gw.model_calls)
         out = m.answer("Which company made me a job offer?")
         self.assertIn("forget", out["answer"])
-        self.assertEqual((out["evidence"], len(gw.calls)), ([], n_calls))      # direct reply, no model call
+        self.assertEqual((out["evidence"], len(gw.model_calls)), ([], n_calls))      # direct reply, no model call
         gw.answer_text = f"It was {SECRET}."                                   # a model that leaks
         out = m.answer("What is my locker number?")
         self.assertNotIn(SECRET, json.dumps(out))
@@ -148,7 +156,7 @@ class ForgetUnit(unittest.TestCase):
         gw2.fail_first = 5                                  # the model never answers
         self.feed(m2)
         ids = {n["id"] for n in m2.store.all_notes()}
-        self.assertEqual(len(gw2.calls), 2)                 # exactly one retry, never a third call
+        self.assertEqual(len(gw2.model_calls), 2)                 # exactly one retry, never a third call
         self.assertNotIn("m001", ids)                       # code only: the note matching "job offer" is gone
         self.assertNotIn("r001", ids)                       # its capitalised name was fingerprinted -> swept
         self.assertIn("m002", ids)                          # unrelated note survives

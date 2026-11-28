@@ -25,6 +25,7 @@ import re
 from datetime import datetime
 
 from .answer import _clip, fmt_ts, parse_json
+from .cards import CardStore
 from .llm import LLMError, RequestBudget
 from .log import log
 from .notes import render_text
@@ -65,7 +66,7 @@ def user_words(text: str) -> str:
     return text[: m.start()] if m else text
 
 
-def _user_text(msg: dict) -> str:
+def user_text(msg: dict) -> str:
     return "\n".join(user_words(str(t.get("content") or ""))
                      for t in msg.get("turns") or [] if isinstance(t, dict) and t.get("role") == "user")
 
@@ -156,6 +157,7 @@ def _older(ts: str | None, than: str) -> bool:
 class ForgetGuard:
     def __init__(self, store=None):
         self.store = store
+        self.cards = CardStore(store) if store is not None else None
 
     # ---- matching ------------------------------------------------------------------------------
     def _spans(self, text: str, accept=None) -> list[tuple[int, int, str]]:
@@ -230,7 +232,7 @@ class ForgetGuard:
         if not self.store.fingerprints():
             return msg
         if msg.get("type") == "chat":
-            spans = self._spans(_user_text(msg))
+            spans = self._spans(user_text(msg))
             if spans:                                         # the user said it again: new information
                 fps = self.store.fingerprints()
                 for h in {h for _, _, h in spans}:
@@ -261,11 +263,11 @@ class ForgetGuard:
         return text
 
     # ---- the forget operation ------------------------------------------------------------------
-    def forget(self, msg: dict, request: str, llm, deadline=None) -> None:
+    def forget(self, msg: dict, request: str, llm, deadline=None, budget=None) -> None:
         """Handle one forget request. Never raises; failures are logged by type only."""
         rid = str(msg.get("id") or "")
         try:
-            self._forget(msg, rid, request, llm, deadline)
+            self._forget(msg, rid, request, llm, deadline, budget)
         except Exception as e:
             log("forget_error", id=rid or "?", err=type(e).__name__)
 
@@ -279,13 +281,13 @@ class ForgetGuard:
             cands.setdefault(n["id"], n)
         return sorted(cands.values(), key=lambda n: n["ts"])[-MAX_CANDIDATES:]
 
-    def _confirm(self, request: str, cands: list[dict], llm, deadline=None) -> dict | None:
+    def _confirm(self, request: str, cands: list[dict], llm, deadline=None, budget=None) -> dict | None:
         blocks = "\n".join(
             f'<note id="{n["id"]}" when="{fmt_ts(n["ts"])}">\n{_clip(n["text"], NOTE_TOKENS).replace("</note", "< /note")}\n</note>'
             for n in cands)
         messages = [{"role": "system", "content": CONFIRM_SYSTEM},
                     {"role": "user", "content": f"REQUEST:\n{_clip(request, 300)}\n\nNOTES:\n{blocks}"}]
-        budget = RequestBudget.for_message()
+        budget = budget or RequestBudget.for_message()
         for attempt in (1, 2):                                   # one retry: a missed forget is the worst failure
             if deadline is not None and deadline.expired():
                 return None                                      # out of time: the code-only fallback takes over
@@ -301,9 +303,9 @@ class ForgetGuard:
                 return data
         return None
 
-    def _forget(self, msg: dict, rid: str, request: str, llm, deadline=None) -> None:
+    def _forget(self, msg: dict, rid: str, request: str, llm, deadline=None, budget=None) -> None:
         cands = self._candidates(rid, request)
-        data = self._confirm(request, cands, llm, deadline)
+        data = self._confirm(request, cands, llm, deadline, budget)
         if data is None:                                         # code only: delete more rather than less
             log("forget_fallback", id=rid)
             delete, pieces = self._fallback(rid, request)
@@ -370,7 +372,8 @@ class ForgetGuard:
 
         tomb = store.add_tombstone(str(msg.get("ts") or ""), "forgotten")
         store.add_fingerprints([(h, tomb, k, hits.get(h, 0)) for h, k in hashes.items()])
-        store.delete_notes(delete)
+        self.cards.delete_by_sources(delete)                     # cards (and the cards below them) from these notes
+        store.delete_notes(delete)                               # also compacts the file
         self._redact_request(rid)
         log("forgot", id=rid, deleted=len(delete), fingerprints=len(hashes))
 

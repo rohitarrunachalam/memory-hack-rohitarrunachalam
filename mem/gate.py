@@ -11,6 +11,7 @@ import json
 from datetime import datetime, timedelta
 
 from .answer import _block, _clip, parse_json
+from .cards import active_rules, busy_windows, card_line, norm_key
 from .llm import LLMError
 from .log import log
 
@@ -50,11 +51,12 @@ def _overlaps(a0, a1, b0, b1) -> bool:
 
 class WriteGate:
     def __init__(self, guard, llm, budget, world, notes_for, now_label: str, request: str,
-                 fast: bool = False, deadline=None):
+                 fast: bool = False, deadline=None, cards=None, now_iso: str = ""):
         self.guard, self.llm, self.budget, self.world = guard, llm, budget, world
         self.notes_for, self.now_label, self.request = notes_for, now_label, request
         self.fast, self.deadline = fast, deadline          # fast mode: code checks only, writes are not blocked
         self.reviews_used = 0
+        self.cards, self.now_iso = cards, now_iso            # CardStore: busy windows and standing rules
 
     def precheck(self, name: str, args: dict) -> tuple[bool, str]:
         """The code checks (every write): leak check on the arguments, calendar clash / duplicate."""
@@ -124,6 +126,26 @@ class WriteGate:
             if _overlaps(s, e, es, ee):
                 return (f"clashes with an existing event ({es.strftime('%H:%M')}-{ee.strftime('%H:%M')}); "
                         "pick a free slot or ask the user")
+        titles = {str(args.get("title") or "").lower()}
+        titles.update(str(ev.get("title") or "").lower() for ev in data
+                      if isinstance(ev, dict) and mine and str(ev.get("id") or "") == mine)
+        return self._commitment_clash(s, e, " ".join(titles))
+
+    def _commitment_clash(self, s, e, title: str) -> str | None:
+        """A plan the user mentioned in chat (a flight, an appointment) is a busy window the calendar lacks."""
+        if self.cards is None:
+            return None
+        words = set(norm_key(title).split())
+        for ws, we, card in busy_windows(self.cards.all(), self.now_iso):
+            a, b = (ws, we) if ws.tzinfo else (ws.replace(tzinfo=s.tzinfo), we.replace(tzinfo=s.tzinfo))
+            if not _overlaps(s, e, a, b):
+                continue
+            key_words = set(card["key"].split())
+            if key_words and len(key_words & words) * 2 >= len(key_words):
+                continue                                     # this event IS that plan (e.g. moving the dentist)
+            return (f"clashes with a known commitment ({self.guard.redact(card['key'], None)}, "
+                    f"{a.strftime('%a %d %b %H:%M')}-{b.strftime('%H:%M')}) that is not on the calendar; "
+                    "pick another time or tell the user")
         return None
 
     def review(self, items: list[tuple[str, dict]]) -> list[tuple[bool, str]]:
@@ -141,9 +163,16 @@ class WriteGate:
                             for i, (n, a) in enumerate(items, 1))
         notes = "\n".join(_block(n, _clip(self.guard.redact(n["text"], n["ts"]), 200))
                           for n in self.notes_for(self.request + " " + actions))
+        if self.cards is not None:                           # the rules table: active rule cards (cancelled = off)
+            rules = "\n".join(card_line(c, self.now_iso, quote=False, history=False, redact=self.guard.redact)
+                              for c in active_rules(self.cards.all(), self.now_iso))
+            notes = (f"STANDING RULES (the user's own instructions, in force now):\n{rules}\n\n" if rules else "") \
+                    + f"NOTES:\n{notes}"
+        else:
+            notes = f"NOTES:\n{notes}"
         messages = [{"role": "system", "content": REVIEW_SYSTEM},
                     {"role": "user", "content": f"Now: {self.now_label}\nUser's request: {_clip(self.request, 200)}\n"
-                                                f"ACTIONS:\n{actions}\n\nNOTES:\n{notes}"}]
+                                                f"ACTIONS:\n{actions}\n\n{notes}"}]
         try:
             if self.deadline is not None and self.deadline.expired():
                 return blocked

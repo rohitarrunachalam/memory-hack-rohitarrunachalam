@@ -191,3 +191,53 @@ Retry once if there is time. If it still fails, fall back to code only:
 Extraction with cards first (updates and cancellations, attribution, rules, busy windows for the gate),
 then vectors: fastembed with MiniLM, downloaded at build time to /opt/models, run offline
 (HF_HUB_OFFLINE=1), verified with networking off.
+
+---
+
+# Decisions recorded for cards, review scope and timing
+
+## Review scope (`/act`)
+- Always reviewed: slack send/schedule, email send/reply, docs comment, `calendar_cancel_event` and
+  `calendar_respond` (both notify other people), and calendar create/update with attendees.
+- `tasks_update` is reviewed only when the task is shared: it changes the assignee, adds a comment, or the
+  task's reporter is someone other than its assignee. The user's own tasks get the code checks only, so the
+  2 reviews per job are not spent on them.
+- Reminders and the user's own calendar events (no attendees): code checks only.
+
+## Fast mode and deadlines (`mem/timeguard.py`)
+- A run-wide timer starts at `/reset`. After about 22 minutes: jobs skip the review call and rely on the
+  code checks alone (writes are NOT blocked), and messages skip reconcile.
+- Endpoint deadlines: message 25 s, answer 20 s, job 60 s. A model call is not started with under 3 s left.
+
+## Cards
+- Storage: a stable `cards` row (type, key, subject, family, parent, obj_id) and append-only
+  `card_versions` (value, quote, source note, said_at, said_by, attribution, effective_from, start, end, rec,
+  status, cat, imp). Nothing is overwritten. A version with a future `effective_from` keeps the old version
+  current until then.
+- Single-valued types: fact, preference, rule, progress, relationship (also "if I say X I mean Y"). The same
+  subject + key replaces the old value (a new version of the same card).
+- Multi-valued types: plan, todo. They change only through upd / cancel / done. There is NO busy type: a plan
+  has an optional start/end and `rec` for routines, and the gate derives busy windows from the plans. A
+  flight is a plan, so a gym block that evening is caught by the code clash check.
+- "Claim" is an attribution value (user / assistant / other / claim), not a type. Rules, preferences and
+  relationships are kept only from the user's own words; otherwise they become a `fact` with attribution
+  `claim`. Pasted text is always a claim and cannot change or cancel anything.
+- Statuses: active, cancelled, superseded, done. A cancel cascades through the family (cards below it by
+  parent link). Cancelling a rule turns it off.
+- Matching: the model names a candidate id; if it is wrong, fall back to type + key + subject; if that misses
+  too, log it and do not add a duplicate. The same object id (event, ticket, thread, doc) always means the
+  same card (a calendar `cancel_event` cancels its card in code).
+- `cat` is a topic from a fixed list (work, health, fitness, family, social, travel, finance, food, other) so
+  code can count "how many". `imp` (1-3) is its own field and ranks upcoming items.
+- Answer context order: calendar/ticket state (not built yet), upcoming items, matching cards, then raw note
+  snippets to fill what is left. A card id the model cites stands for its source messages.
+- Rule cards feed the gate's rules table (the review prompt and the agent brief); a cancelled rule is off.
+
+## Choices made while building (open to change)
+- A plan with a start but no end is assumed to last 1 hour (a date with no time of day is not a window).
+- Re-stating an active plan or to-do with the same key + subject is treated as an update, not a second card.
+- Extraction runs on every message except assistant echo events (one call); a forget request skips extraction.
+  Reconcile is not built: an unmatched upd/cancel is logged. Long messages are clipped, not split.
+- Rules are shown to the review model as text; they are not yet parsed into code-enforced fields.
+- Forget deletes whole cards that have a version from a deleted note, and the cards below them. The raw notes
+  those child cards came from are not deleted.

@@ -39,6 +39,18 @@ class Store:
             CREATE VIRTUAL TABLE IF NOT EXISTS notes_fts USING fts5(
                 id UNINDEXED, text, tokenize='porter unicode61');
             CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v BLOB);
+            CREATE TABLE IF NOT EXISTS cards(
+                n INTEGER PRIMARY KEY AUTOINCREMENT, cid TEXT UNIQUE NOT NULL, type TEXT NOT NULL,
+                key TEXT NOT NULL, subject TEXT NOT NULL, family TEXT NOT NULL DEFAULT '',
+                parent TEXT NOT NULL DEFAULT '', obj_id TEXT NOT NULL DEFAULT '');
+            CREATE TABLE IF NOT EXISTS card_versions(
+                cid TEXT NOT NULL, v INTEGER NOT NULL, value TEXT NOT NULL, quote TEXT NOT NULL,
+                source TEXT NOT NULL, said_at TEXT NOT NULL, said_by TEXT NOT NULL, attribution TEXT NOT NULL,
+                effective_from TEXT NOT NULL DEFAULT '', start TEXT NOT NULL DEFAULT '', end TEXT NOT NULL DEFAULT '',
+                rec TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, cat TEXT NOT NULL, imp INTEGER NOT NULL,
+                PRIMARY KEY(cid, v));
+            CREATE VIRTUAL TABLE IF NOT EXISTS cards_fts USING fts5(
+                cid UNINDEXED, text, tokenize='porter unicode61');
             CREATE TABLE IF NOT EXISTS tombstones(
                 id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, label TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS fingerprints(
@@ -164,6 +176,10 @@ class Store:
             except Exception:
                 db.execute("ROLLBACK")
                 raise
+            self._scrub()
+
+    def scrub(self) -> None:
+        with self._lock:
             self._scrub()
 
     def _scrub(self) -> None:

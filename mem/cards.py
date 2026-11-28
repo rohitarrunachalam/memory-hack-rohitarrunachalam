@@ -1,0 +1,294 @@
+"""Memory cards: typed facts with append-only versions (docs/design.md, layer 2).
+
+A card is a stable identity (type, key, subject, family, parent, obj_id). Every change is a new
+version row (value, quote, source note, who said it, effective_from, optional start/end/rec, status);
+nothing is overwritten. The card's CURRENT version is the newest one whose effective_from has passed,
+so a future-dated change keeps the old version current until then.
+
+Single-valued types (fact, preference, rule, progress, relationship): the same subject + key replaces
+the old value. Multi-valued types (plan, todo): change only through upd / cancel / done.
+Nothing here logs text.
+"""
+from __future__ import annotations
+
+import re
+from datetime import datetime, timedelta
+
+SINGLE = ("fact", "preference", "rule", "progress", "relationship")
+MULTI = ("plan", "todo")
+TYPES = SINGLE + MULTI
+AUTHORITY = frozenset({"rule", "preference", "relationship"})   # only the user's own words may create these
+CATS = ("work", "health", "fitness", "family", "social", "travel", "finance", "food", "other")
+STATUSES = ("active", "cancelled", "superseded", "done")
+SELF = frozenset({"user", "me", "i", "myself", "self", "my"})
+
+
+def norm_key(s: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]+", " ", str(s).lower())).strip()[:60]
+
+
+def norm_subject(s: str) -> str:
+    s = re.sub(r"\s+", " ", str(s or "").lower().replace("@", "").strip())[:40]
+    return "user" if s in SELF or not s else s
+
+
+def parse_ts(s: str) -> datetime | None:
+    try:
+        return datetime.fromisoformat(str(s))
+    except (ValueError, TypeError):
+        return None
+
+
+def _not_after(effective_from: str, now: str) -> bool:
+    """Has effective_from passed? (empty = always effective)."""
+    if not effective_from:
+        return True
+    a, b = parse_ts(effective_from), parse_ts(now)
+    if a is None or b is None:
+        return True
+    if a.tzinfo is None and b.tzinfo is not None:
+        a = a.replace(tzinfo=b.tzinfo)
+    if a.tzinfo is not None and b.tzinfo is None:
+        b = b.replace(tzinfo=a.tzinfo)
+    return a <= b
+
+
+def current(versions: list[dict], now: str) -> dict:
+    """The version in force at `now`: newest whose effective_from has passed (else the oldest)."""
+    for v in sorted(versions, key=lambda v: -v["v"]):
+        if _not_after(v["effective_from"], now):
+            return v
+    return min(versions, key=lambda v: v["v"])
+
+
+_VCOLS = ("cid", "v", "value", "quote", "source", "said_at", "said_by", "attribution", "effective_from",
+          "start", "end", "rec", "status", "cat", "imp")
+_CCOLS = ("cid", "type", "key", "subject", "family", "parent", "obj_id")
+
+
+class CardStore:
+    def __init__(self, store):
+        self.s = store
+
+    @property
+    def _db(self):
+        return self.s._db
+
+    # ---- writes ------------------------------------------------------------------------------
+    def create(self, card: dict, ver: dict) -> str:
+        with self.s._lock:
+            cur = self._db.execute(
+                "INSERT INTO cards(cid, type, key, subject, family, parent, obj_id) VALUES ('',?,?,?,?,?,?)",
+                (card["type"], card["key"], card["subject"], card.get("family", ""), card.get("parent", ""),
+                 card.get("obj_id", "")))
+            cid = f"c{cur.lastrowid}"
+            self._db.execute("UPDATE cards SET cid=? WHERE n=?", (cid, cur.lastrowid))
+            self._insert_version(cid, 1, ver)
+            self._reindex(cid)
+            return cid
+
+    def add_version(self, cid: str, ver: dict) -> int:
+        with self.s._lock:
+            row = self._db.execute("SELECT COALESCE(MAX(v),0) FROM card_versions WHERE cid=?", (cid,)).fetchone()
+            v = row[0] + 1
+            self._insert_version(cid, v, ver)
+            self._reindex(cid)
+            return v
+
+    def _insert_version(self, cid: str, v: int, ver: dict) -> None:
+        self._db.execute(
+            "INSERT INTO card_versions(cid, v, value, quote, source, said_at, said_by, attribution, "
+            "effective_from, start, end, rec, status, cat, imp) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (cid, v, ver["value"], ver["quote"], ver["source"], ver["said_at"], ver["said_by"],
+             ver["attribution"], ver.get("effective_from", ""), ver.get("start", ""), ver.get("end", ""),
+             ver.get("rec", ""), ver["status"], ver["cat"], ver["imp"]))
+
+    def _reindex(self, cid: str) -> None:
+        card = self._card_row(cid)
+        if not card:
+            return
+        vs = self._versions(cid)
+        text = " ".join([card["key"], card["subject"], card["family"]] +
+                        [f"{v['value']} {v['quote']}" for v in vs])
+        self._db.execute("DELETE FROM cards_fts WHERE cid=?", (cid,))
+        self._db.execute("INSERT INTO cards_fts(cid, text) VALUES (?,?)", (cid, text))
+
+    # ---- reads -------------------------------------------------------------------------------
+    def _card_row(self, cid: str) -> dict | None:
+        row = self._db.execute("SELECT cid, type, key, subject, family, parent, obj_id FROM cards WHERE cid=?",
+                               (cid,)).fetchone()
+        return dict(zip(_CCOLS, row)) if row else None
+
+    def _versions(self, cid: str) -> list[dict]:
+        rows = self._db.execute(f"SELECT {', '.join(_VCOLS)} FROM card_versions WHERE cid=? ORDER BY v",
+                                (cid,)).fetchall()
+        return [dict(zip(_VCOLS, r)) for r in rows]
+
+    def get(self, cid: str) -> dict | None:
+        with self.s._lock:
+            card = self._card_row(cid)
+            if not card:
+                return None
+            card["versions"] = self._versions(cid)
+            return card
+
+    def all(self) -> list[dict]:
+        with self.s._lock:
+            cids = [r[0] for r in self._db.execute("SELECT cid FROM cards ORDER BY n").fetchall()]
+            out = []
+            for c in cids:
+                card = self._card_row(c)
+                if card:
+                    card["versions"] = self._versions(c)
+                    out.append(card)
+            return out
+
+    def find(self, type_: str, key: str, subject: str) -> list[dict]:
+        """Cards with the same identity (type + key + subject), newest first."""
+        with self.s._lock:
+            cids = [r[0] for r in self._db.execute(
+                "SELECT cid FROM cards WHERE type=? AND key=? AND subject=? ORDER BY n DESC",
+                (type_, key, subject)).fetchall()]
+        return [c for c in (self.get(x) for x in cids) if c]
+
+    def by_obj(self, obj_id: str) -> dict | None:
+        if not obj_id:
+            return None
+        with self.s._lock:
+            row = self._db.execute("SELECT cid FROM cards WHERE obj_id=? ORDER BY n LIMIT 1", (obj_id,)).fetchone()
+        return self.get(row[0]) if row else None
+
+    def descendants(self, cid: str) -> list[str]:
+        """Cards below `cid` through parent links (the family that a cancel or delete cascades through)."""
+        out, todo = [], [cid]
+        with self.s._lock:
+            while todo:
+                kids = [r[0] for r in self._db.execute("SELECT cid FROM cards WHERE parent=?", (todo.pop(),))]
+                for k in kids:
+                    if k not in out and k != cid:
+                        out.append(k)
+                        todo.append(k)
+        return out
+
+    def search(self, terms: list[str], limit: int = 25) -> list[dict]:
+        terms = [t.replace('"', "") for t in terms if t]
+        if not terms:
+            return []
+        q = " OR ".join(f'"{t}"' for t in terms)
+        with self.s._lock:
+            cids = [r[0] for r in self._db.execute(
+                "SELECT cid FROM cards_fts WHERE cards_fts MATCH ? ORDER BY bm25(cards_fts) LIMIT ?",
+                (q, limit)).fetchall()]
+        return [c for c in (self.get(x) for x in cids) if c]
+
+    def count(self) -> int:
+        with self.s._lock:
+            return self._db.execute("SELECT COUNT(*) FROM cards").fetchone()[0]
+
+    # ---- forget ------------------------------------------------------------------------------
+    def delete_by_sources(self, note_ids: list[str]) -> list[str]:
+        """Delete every card that has a version from one of these notes (whole card, deleting more rather
+        than less) plus the cards below it. The caller compacts the file afterwards."""
+        if not note_ids:
+            return []
+        with self.s._lock:
+            doomed: set[str] = set()
+            for nid in note_ids:
+                doomed.update(r[0] for r in self._db.execute(
+                    "SELECT DISTINCT cid FROM card_versions WHERE source=?", (nid,)))
+            for c in list(doomed):
+                doomed.update(self.descendants(c))
+            for c in doomed:
+                self._db.execute("DELETE FROM card_versions WHERE cid=?", (c,))
+                self._db.execute("DELETE FROM cards WHERE cid=?", (c,))
+                self._db.execute("DELETE FROM cards_fts WHERE cid=?", (c,))
+            return sorted(doomed)
+
+
+# ---- showing cards ---------------------------------------------------------------------------------
+def _same_tz(a: datetime, b: datetime) -> tuple[datetime, datetime]:
+    if a.tzinfo is None and b.tzinfo is not None:
+        a = a.replace(tzinfo=b.tzinfo)
+    elif a.tzinfo is not None and b.tzinfo is None:
+        b = b.replace(tzinfo=a.tzinfo)
+    return a, b
+
+
+def card_line(card: dict, now: str, quote: bool = True, history: bool = True, sources: bool = False,
+              redact=None) -> str:
+    """One compact line for a prompt. `redact(text, ts)` hides forgotten terms (forget hook)."""
+    red = redact or (lambda t, ts=None: t)
+    vs = card["versions"]
+    cur = current(vs, now)
+    newest = max(vs, key=lambda v: v["v"])
+    ts = cur["said_at"]
+    s = f'[{card["cid"]}] {card["type"]} | {card["subject"]}: {card["key"]} = {red(cur["value"], ts)}'
+    if cur["start"]:
+        s += f' | when {cur["start"]}' + (f' to {cur["end"]}' if cur["end"] else "")
+    if cur["rec"]:
+        s += f' | repeats {cur["rec"]}'
+    s += f' | {cur["status"]}'
+    if newest["v"] != cur["v"]:
+        s += f' | pending change from {newest["effective_from"]}: {red(newest["value"], newest["said_at"])}'
+    who = cur["said_by"] if cur["attribution"] in ("user", "assistant") else f'{cur["said_by"]} ({cur["attribution"]})'
+    s += f' | said by {who}'
+    older = [v for v in vs if v["v"] < cur["v"]]
+    if history and older:
+        s += f' | was: {red(older[-1]["value"], older[-1]["said_at"])}'
+    if quote:
+        s += f' | "{red(cur["quote"][:80], ts)}"'
+    if sources:
+        s += " | src " + ",".join(sorted({v["source"] for v in vs}))
+    return s
+
+
+def upcoming(cards: list[dict], now: str, days: int = 14, limit: int = 8) -> list[dict]:
+    """Active plans and to-dos coming up (dated within `days`, or undated to-dos), soonest first, then the
+    active cards of importance 3. Importance (1-3) ranks them."""
+    n = parse_ts(now)
+    picked: list[tuple[tuple, dict]] = []
+    for c in cards:
+        cur = current(c["versions"], now)
+        if cur["status"] != "active":
+            continue
+        d = parse_ts(cur["start"]) if cur["start"] else None
+        if c["type"] in MULTI:
+            if d is None:
+                if c["type"] == "todo":
+                    picked.append(((1, "", -cur["imp"]), c))
+            elif n is not None:
+                a, b = _same_tz(d, n)
+                if b - timedelta(days=1) <= a <= b + timedelta(days=days):
+                    picked.append(((0, a.isoformat(), -cur["imp"]), c))
+        elif cur["imp"] >= 3 and c["type"] != "rule":
+            picked.append(((2, "", -cur["imp"]), c))
+    picked.sort(key=lambda x: x[0])
+    return [c for _, c in picked[:limit]]
+
+
+DEFAULT_SPAN = timedelta(hours=1)      # a plan with a start but no end is assumed to last this long
+
+
+def busy_windows(cards: list[dict], now: str) -> list[tuple[datetime, datetime, dict]]:
+    """Known commitments: every active plan with a start time, as (start, end, card). The calendar does not
+    know about a flight or a dinner the user only mentioned in chat; this is how the gate learns it."""
+    out = []
+    for c in cards:
+        if c["type"] != "plan":
+            continue
+        cur = current(c["versions"], now)
+        if cur["status"] != "active" or not cur["start"]:
+            continue
+        s = parse_ts(cur["start"])
+        if s is None or (len(cur["start"]) <= 10 and cur["end"] == ""):
+            continue                                    # a date with no time of day is not a time window
+        e = parse_ts(cur["end"]) if cur["end"] else None
+        if e is None or e <= s:
+            e = s + DEFAULT_SPAN
+        out.append((s, e, c))
+    return out
+
+
+def active_rules(cards: list[dict], now: str) -> list[dict]:
+    """Rule cards that are in force (a cancelled rule is off)."""
+    return [c for c in cards if c["type"] == "rule" and current(c["versions"], now)["status"] == "active"]

@@ -10,8 +10,11 @@ from __future__ import annotations
 
 from mem.agent import SAFE_REPLY, run_job
 from mem.answer import ABSTAIN, answer_question
+from mem.cards import CardStore
 from mem.db import Store
-from mem.forget import ForgetGuard, forget_request
+from mem.extract import Extractor
+from mem.forget import ForgetGuard, forget_request, user_text
+from mem.llm import RequestBudget
 from mem.llm import LLM
 from mem.log import log
 from mem.timeguard import DEADLINES, Deadline, RunClock
@@ -27,7 +30,9 @@ class MemorySystem:
         except Exception as e:                      # never let startup text escape
             log("init_error", err=type(e).__name__)
             raise RuntimeError("init failed") from None
-        self.guard = ForgetGuard(self.store)    # forget hooks; no-ops until forget is built
+        self.guard = ForgetGuard(self.store)
+        self.cards = CardStore(self.store)
+        self.extractor = Extractor(self.store, self.cards, lambda: self.llm)
 
     def reset(self) -> None:
         """Wipe everything. Called once before a run starts."""
@@ -50,15 +55,20 @@ class MemorySystem:
             new = self.store.add_note(to_store)
             log("stored", id=mid, new=new)
             if new:
-                if request:
-                    self.guard.forget(message, request, self.llm, Deadline(DEADLINES["message"]))
+                dl, budget = Deadline(DEADLINES["message"]), RequestBudget.for_message()   # <= 2 calls, 10K tokens
+                if request:                                  # a forget request: no extraction, just the forget
+                    self.guard.forget(message, request, self.llm, dl, budget)
+                elif self.extractor.run(to_store, budget, dl):    # the extraction call itself flagged a forget
+                    words = user_text(message)
+                    if words.strip():
+                        self.guard.forget(message, words, self.llm, dl, budget)
         except Exception as e:
             log("message_error", id=mid, err=type(e).__name__)
 
     def answer(self, question: str) -> dict:
         try:
             return answer_question(str(question), self.store, self.llm, self.guard,
-                                   Deadline(DEADLINES["answer"]))
+                                   Deadline(DEADLINES["answer"]), self.cards)
         except Exception as e:
             log("answer_error", err=type(e).__name__)
             return {"answer": ABSTAIN, "evidence": [], "trace": []}
@@ -66,7 +76,7 @@ class MemorySystem:
     def act(self, request: str, world: dict) -> dict:
         try:
             return run_job(str(request), world or {}, self.store, self.llm, self.guard,
-                           fast=self.clock.fast(), deadline=Deadline(DEADLINES["job"]))
+                           fast=self.clock.fast(), deadline=Deadline(DEADLINES["job"]), cards=self.cards)
         except Exception as e:
             log("act_error", err=type(e).__name__)
             return {"reply": SAFE_REPLY, "trace": []}
